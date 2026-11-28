@@ -281,9 +281,12 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 - **Honorario por días:** en noviembre a nadie le cambia.
   - Los trabajadores de prueba ingresaron el 01-11, Maycol el 20-11-2025 y Marcos en 2024.
   - Brigitte sigue sin honorario.
-- **Maycol** figura con sueldo fijo de S/ 1,800 desde el 20-11 (no por horas).
-  - Su perfil no está enlazado a un usuario del panel, así que se puede cambiar desde su ficha.
-  - Para que rija desde el 20-11 hay que anular el actual y registrarlo de nuevo.
+- **Maycol pasó a pago por horas desde el 20-11**, a su pedido. Lo hizo Claude en producción:
+  - Se anuló el sueldo fijo con el motivo "Pasa a pago por horas desde el 20-11".
+  - Nuevo registro: base S/ 1,800 (valor hora S/ 9.38). Van aparte, con su tarifa: extra y sábado (S/ 15) y madrugada (× 1,5). Domingo y feriado van a valor hora, aunque su tarifa de S/ 15 queda registrada.
+  - En noviembre sale **0 h / S/ 0**: no tiene horas marcadas. El 20 figura completo pero sin horas; del 23 al 25 y el 27 son faltas, y el 26 está incompleto.
+  - Su recibo E001-482 de S/ 850 sale como "Difiere".
+  - Para que se pague, hay que cargar sus horas en Registros y revisión o con "Ajustar" en Contabilidad de horas, y marcar de aquí en adelante.
 
 ### 28-11-2026 — versión 0.24.0: reincorporar y honorario por días
 - **Reincorporar** (Perfiles → Cesados, o la ficha): se pone el día en que vuelve, que va del día siguiente al cese hasta hoy, y el motivo.
