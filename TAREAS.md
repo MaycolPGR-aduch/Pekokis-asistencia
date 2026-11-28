@@ -273,6 +273,15 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
+### 28-11-2026 — 0.25.0 en producción
+- Maycol la subió. Verificado sin tocar datos:
+  - sw.js dice pka-0.25.0 y "Estado del sistema" está en orden.
+  - Cargan sin errores 83 páginas: panel, las 7 pestañas de Seguridad y reglas, fichas de las 7 personas y /gerencia/. La cadena de la auditoría está íntegra.
+- **Pestaña Prueba piloto:** está en curso y muestra lo que hay hoy (10 marcas, 3 correcciones y 1 recibo, todo de noviembre).
+  - Listas para elegir al terminar la prueba: las 4 personas y los 4 usuarios de prueba, y la red "Casa de Maycol". No se borró nada.
+- **Ojo con el hosting:** al pedir varias páginas a la vez, a veces una responde 500. Pedida sola carga bien (pasó con la 0.24.0 y otra vez ahora). Con el uso normal no debería notarse; si se repite, revisar los límites de procesos del plan de Hostinger.
+- **GitHub al día:** main local = origin/main, sin cambios sueltos ni stash. Los zip de dist/ no se suben a propósito.
+
 ### 28-11-2026 — versión 0.25.0: borrar la prueba piloto
 - **Seguridad y reglas → Prueba piloto**, solo para el administrador. Mientras dura la prueba se puede borrar lo registrado:
   - **Siempre:** la asistencia (marcas, correcciones, revisiones, tardanzas, ajustes de horas, ausencias terminadas, avisos y solicitudes de celular).
