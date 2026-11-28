@@ -273,6 +273,18 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
+### 28-11-2026 — 0.24.0 en producción
+- Maycol la subió. Verificado sin tocar datos:
+  - sw.js dice pka-0.24.0 y "Estado del sistema" está en orden.
+  - Cargan sin errores 80 páginas (panel, fichas y edición de las 7 personas, Contabilidad de horas por persona) y 11 de /gerencia/.
+  - Cuatro páginas de Brigitte dieron 500 al pedir 6 a la vez. Pedidas de a una, cargan bien: fue la carga del hosting.
+- **Honorario por días:** en noviembre a nadie le cambia.
+  - Los trabajadores de prueba ingresaron el 01-11, Maycol el 20-11-2025 y Marcos en 2024.
+  - Brigitte sigue sin honorario.
+- **Maycol** figura con sueldo fijo de S/ 1,800 desde el 20-11 (no por horas).
+  - Su perfil no está enlazado a un usuario del panel, así que se puede cambiar desde su ficha.
+  - Para que rija desde el 20-11 hay que anular el actual y registrarlo de nuevo.
+
 ### 28-11-2026 — versión 0.24.0: reincorporar y honorario por días
 - **Reincorporar** (Perfiles → Cesados, o la ficha): se pone el día en que vuelve, que va del día siguiente al cese hasta hoy, y el motivo.
   - Vuelve a estar activo. Los días entre el cese y la vuelta no cuentan: no hay jornadas, ni faltas, ni honorario.
