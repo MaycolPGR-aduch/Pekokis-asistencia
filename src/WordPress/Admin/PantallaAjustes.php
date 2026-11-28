@@ -40,6 +40,7 @@ final class PantallaAjustes {
 		add_action( 'admin_post_pka_probar_avisos', array( self::class, 'probarAvisos' ) );
 		add_action( 'admin_post_pka_guardar_campana', array( self::class, 'guardarCampana' ) );
 		add_action( 'admin_post_pka_guardar_pin', array( self::class, 'guardarPin' ) );
+		add_action( 'admin_post_pka_piloto_borrar', array( PantallaPiloto::class, 'borrar' ) );
 	}
 
 	/** Campos numéricos de las reglas de horas: clave => [etiqueta, mínimo, máximo, ayuda]. */
@@ -623,6 +624,7 @@ final class PantallaAjustes {
 		'campana'   => 'Avisos de campaña',
 		'pin'       => 'PIN de ingreso',
 		'empresa'   => 'Empresa y datos personales',
+		'piloto'    => 'Prueba piloto',
 	);
 
 	public static function url( string $pestana = 'presencia' ): string {
@@ -650,6 +652,11 @@ final class PantallaAjustes {
 
 			<nav class="pk-pestanas pk-mt-s" aria-label="Secciones de los ajustes">
 				<?php foreach ( self::PESTANAS as $clave => $titulo ) : ?>
+					<?php
+					if ( 'piloto' === $clave && ! current_user_can( 'manage_options' ) ) {
+						continue; // Solo el administrador.
+					}
+					?>
 					<a href="<?php echo esc_url( self::url( $clave ) ); ?>" class="<?php echo $clave === $pestana ? 'activa' : ''; ?>" <?php echo $clave === $pestana ? 'aria-current="page"' : ''; ?>><?php echo esc_html( $titulo ); ?></a>
 				<?php endforeach; ?>
 			</nav>
@@ -661,6 +668,7 @@ final class PantallaAjustes {
 				'campana' => self::campana(),
 				'pin'     => self::pin(),
 				'empresa' => self::empleadorYAviso(),
+				'piloto'  => PantallaPiloto::pintar(),
 				default   => self::presencia(),
 			};
 			?>

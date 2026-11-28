@@ -111,6 +111,22 @@ final class Respaldo {
 	}
 
 	/**
+	 * Solo la copia a la nube, sin correo (antes de borrar la prueba piloto).
+	 *
+	 * @return bool|null null si no hay webhook configurado.
+	 */
+	public static function aLaNube( string $mes, string $generadoPor ): ?bool {
+		$archivo = Exportes::registroMensual( $mes, $generadoPor );
+		$nube    = self::alWebhook( $archivo, $mes );
+
+		if ( null !== $nube ) {
+			Auditoria::registrar( 'respaldo.enviar', 'respaldo', null, null, array( 'mes' => $mes, 'hash' => $archivo['hash'], 'nube' => $nube ) );
+		}
+
+		return $nube;
+	}
+
+	/**
 	 * POST multipart al webhook con el archivo (campo "archivo") y sus datos.
 	 * Lleva una firma HMAC del hash en la cabecera X-PKA-Firma para que el
 	 * receptor pueda comprobar que viene de este sistema.

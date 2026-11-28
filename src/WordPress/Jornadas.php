@@ -169,14 +169,15 @@ final class Jornadas {
 
 	/**
 	 * Días del rango en que la persona trabajaba aquí (desde su ingreso o su alta en el sistema, hasta su cese).
-	 * Dentro de ese periodo, delRango salta además los días entre un cese y la vuelta.
+	 * Dentro de ese periodo, delRango salta además los días entre un cese y la vuelta. Si se
+	 * borró la prueba piloto, nada empieza antes del día desde el que cuenta el registro.
 	 *
 	 * @param array<string, mixed> $t
 	 * @return array{0: string, 1: string}
 	 */
 	public static function periodoDe( array $t, string $desde, string $hasta ): array {
 		$alta   = Ajustes::local( (string) $t['creado_en'] );
-		$inicio = max( $desde, (string) ( $t['fecha_ingreso'] ?? '' ), $alta );
+		$inicio = max( $desde, (string) ( $t['fecha_ingreso'] ?? '' ), $alta, PruebaPiloto::inicio() );
 		$fin    = empty( $t['fecha_cese'] ) ? $hasta : min( $hasta, (string) $t['fecha_cese'] );
 
 		return array( $inicio, $fin );

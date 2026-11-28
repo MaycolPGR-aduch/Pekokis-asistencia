@@ -273,6 +273,24 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
+### 28-11-2026 — versión 0.25.0: borrar la prueba piloto
+- **Seguridad y reglas → Prueba piloto**, solo para el administrador. Mientras dura la prueba se puede borrar lo registrado:
+  - **Siempre:** la asistencia (marcas, correcciones, revisiones, tardanzas, ajustes de horas, ausencias terminadas, avisos y solicitudes de celular).
+  - **Marcado de entrada:** pagos y descuentos.
+  - **Opcional:** recibos y constancias con sus PDF.
+  - **Uno por uno:** personas, usuarios del panel y redes de prueba.
+- **Lo que se conserva:**
+  - Las personas reales, con su celular activado.
+  - Horarios, feriados, redes, pantalla, ajustes y honorarios.
+  - La auditoría, con una entrada que dice qué se borró.
+- **Respaldo:** un botón por mes para descargar el registro. Al borrar, además, se envía una copia de cada mes a la nube (si está configurada).
+- **Inicio del registro:** se elige desde qué día cuenta (de hoy a 31 días). Antes de ese día no hay jornadas ni faltas.
+- **Al terminar la prueba piloto,** la herramienta se cierra para siempre: el registro se conserva 5 años.
+- **Pruebas:** 183 unitarias (`ValidacionPilotoTest`, nueva) y 372 de punta a punta (sección 28, nueva). La pestaña se revisó en el navegador local.
+- **Pendiente:**
+  - Subirla.
+  - Usarla al terminar la prueba (fila 44 de la guía). Esa misma limpieza quita los datos de prueba (Julia, Ana, Beto, Carla, sus usuarios y la red de la casa).
+
 ### 28-11-2026 — 0.24.0 en producción
 - Maycol la subió. Verificado sin tocar datos:
   - sw.js dice pka-0.24.0 y "Estado del sistema" está en orden.
@@ -454,6 +472,7 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
   - Modo opcional "pago por horas" (horas × honorario ÷ 192, con extra, madrugada y domingo o feriado opcionales).
 - [x] **Bloque 3**, en la 0.23.0: varias áreas por persona (sin jefe) con filtros; constancia de retención de 4.ª o 5.ª que sube el trabajador, aprobada como los recibos y con aviso de vencimiento.
 - [x] **Bloque 4:** la comida flexible ya funciona así; no hay cambios.
+- [x] **Prueba piloto (pedido de Maycol, 28-11)**, en la 0.25.0: Seguridad y reglas → *Prueba piloto* para borrar lo registrado en la prueba y empezar de cero, con respaldo por mes, confirmación y cierre definitivo al pasar al uso real.
 - [x] **Cese (pedido de Maycol, 28-11)**, en la 0.24.0: **Reincorporar** a quien cesó, y el honorario del mes de ingreso, cese o vuelta se cuenta solo por los días en que trabajó aquí. Eliminar personas sigue sin existir, a propósito (registro laboral).
 
 ### 24-11-2026 — revisión general antes de la presentación

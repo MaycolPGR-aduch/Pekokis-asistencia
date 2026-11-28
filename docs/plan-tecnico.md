@@ -295,6 +295,21 @@ Decidido el 14-11-2026, siguiendo las maquetas entregadas por Pekokis (`CONTEXTO
 - **Mis horas (T5/T6):** horas, extra y días completos (sin dinero), "Te falta marcar", calendario con cada día tocable y el detalle con sus pasos, otras salidas y correcciones pedidas. "Pedir corrección" manda la hora, qué pasó y un comentario a `POST /correcciones`.
 - **Perfil (T7):** DNI oculto; "Ver" lo trae con `POST /yo/dni` y queda en el historial.
 
+### 6.19 Prueba piloto: borrar y empezar de cero (versión 0.25.0)
+
+- `WordPress\PruebaPiloto`:
+  - Estado en la opción `pka_piloto` (terminada, por, inicio, limpiezas, ultima).
+  - `activa()`, `inicio()`, `conteos()`, `mesesConMarcas()`, `personas()`, `usuariosDePrueba()` (roles pka_*, nunca administradores ni uno mismo) y `redes()`.
+- `borrar( $o )`:
+  - Antes de borrar, valida con `Nucleo\ValidacionPiloto` (escribir BORRAR; el inicio va de hoy a hoy + 31) y manda una copia a la nube de cada mes con marcas (`Respaldo::aLaNube`).
+  - Siempre borra la actividad entera con DELETE (no TRUNCATE, para no reutilizar ids): marcas, revisiones, correcciones, tardanzas, horas_ajustes, sobretiempo, avisos y solicitudes_celular, más las ausencias con `hasta` < hoy.
+  - Opcionales: pagos y descuentos; recibos y constancias con sus PDF; personas, que se quitan con credenciales, dispositivos, activaciones, sueldos, reingresos, cambios de horario y ausencias; usuarios (`wp_delete_user`, sus llaves de gerencia, y deja en NULL `user_id` y `jefe_user_id`); y redes.
+  - Registra `piloto.borrar` en la auditoría, que no se borra.
+  - Con `terminar`, la herramienta queda cerrada para siempre.
+- La cadena de hashes de las marcas sigue sana porque la tabla se vacía entera: la siguiente marca vuelve a partir de GENESIS.
+- `PruebaPiloto::inicio()` acota `Jornadas::periodoDe()` y `Seguimiento::pendientes()`: antes de ese día no hay jornadas ni faltas. No toca el honorario (`Vinculo`).
+- Panel: `Admin\PantallaPiloto` es la pestaña `piloto` de Seguridad y reglas, visible solo con `manage_options`. Usa la acción `pka_piloto_borrar` y descarga cada mes con `pka_descargar_registro`.
+
 ### 6.18 Reincorporación y honorario por días (versión 0.24.0)
 
 - `Nucleo\Vinculo` (ingreso, cese y pausas `[cese, vuelta]`):

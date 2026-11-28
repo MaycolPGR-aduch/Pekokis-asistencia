@@ -47,6 +47,11 @@ $api = static function ( string $metodo, string $ruta, array $cuerpo = array() )
 foreach ( array( 'trabajadores', 'marcas', 'auditoria', 'credenciales', 'dispositivos', 'activaciones', 'redes', 'correcciones', 'pantallas', 'revisiones', 'calendario', 'ausencias', 'sueldos', 'avisos', 'pagos', 'recibos', 'solicitudes_celular', 'llaves_gerencia', 'horario_cambios', 'tardanzas', 'descuentos', 'horas_ajustes', 'constancias', 'reingresos' ) as $tabla ) {
 	$wpdb->query( 'TRUNCATE TABLE ' . Tablas::nombre( $tabla ) ); // phpcs:ignore
 }
+delete_option( \Pekokis\Asistencia\WordPress\PruebaPiloto::OPCION );
+if ( $u = get_user_by( 'login', 'prueba28' ) ) { // De una corrida anterior que se cortó.
+	require_once ABSPATH . 'wp-admin/includes/user.php';
+	wp_delete_user( $u->ID );
+}
 $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_pka\\_%' OR option_name LIKE '\\_transient\\_timeout\\_pka\\_%'" ); // phpcs:ignore
 $_COOKIE = array();
 $ajustesPrueba = get_option( \Pekokis\Asistencia\WordPress\Ajustes::OPCION, array() );
@@ -1644,6 +1649,66 @@ $comprobar( 'Pantallas: formulario para reincorporar, enlace en la lista de cesa
 	wp_strip_all_tags( substr( $htmlR27, 0, 300 ) )
 );
 $TR::cesar( (int) $b27, $hoy, 'Prueba' );
+
+// ---- 28. Prueba piloto: borrar lo registrado y empezar de cero (28-11).
+WP_CLI::line( '28. Prueba piloto: borrar lo registrado y empezar de cero' );
+wp_set_current_user( 1 );
+$PP     = \Pekokis\Asistencia\WordPress\PruebaPiloto::class;
+$hoyL28 = wp_date( 'Y-m-d', null, \Pekokis\Asistencia\WordPress\Ajustes::zona() );
+$p28    = Trabajadores::guardar( array( 'dni' => '77000033', 'nombres' => 'Persona', 'apellidos' => 'De Prueba', 'horario_id' => $hb26, 'cumpleanos_dia' => '1', 'cumpleanos_mes' => '1' ) );
+\Pekokis\Asistencia\WordPress\Sueldos::agregar( (int) $p28, $tarifas );
+$wpdb->insert( Tablas::nombre( 'redes' ), array( 'red' => '198.51.100.0/24', 'nombre' => 'Casa de prueba', 'activa' => 1, 'creada_por' => 1, 'creado_en' => gmdate( 'Y-m-d H:i:s' ) ) );
+$red28 = (int) $wpdb->insert_id;
+$u28   = wp_insert_user( array( 'user_login' => 'prueba28', 'user_pass' => wp_generate_password(), 'user_email' => 'prueba28@example.test', 'role' => \Pekokis\Asistencia\WordPress\Capacidades::ROL_GERENCIA ) );
+$cuenta28 = static fn( string $tabla, int $id ): int => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . Tablas::nombre( $tabla ) . ' WHERE trabajador_id = %d', $id ) ); // phpcs:ignore
+$credL28  = $cuenta28( 'credenciales', $id2 );
+$antes28  = $PP::conteos();
+$html28   = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaPiloto::class, 'pintar' ) );
+$comprobar( 'Prueba piloto: en curso, con datos que borrar; la pestaña muestra lo que hay, el respaldo por mes y las personas, usuarios y redes de prueba',
+	$PP::activa() && $antes28['marcas'] > 0 && str_contains( $html28, 'Lo que hay ahora' ) && str_contains( $html28, 'name="mes"' ) && str_contains( $html28, 'De Prueba, Persona' ) && str_contains( $html28, 'prueba28' ) && str_contains( $html28, 'Casa de prueba' ),
+	wp_json_encode( $antes28 )
+);
+$ayer28 = ( new DateTimeImmutable( $hoyL28 ) )->modify( '-1 day' )->format( 'Y-m-d' );
+$comprobar( 'Pide escribir BORRAR y un día de inicio desde hoy; si no, no borra nada',
+	$PP::borrar( array( 'palabra' => 'no', 'inicio' => $hoyL28 ) ) instanceof WP_Error
+	&& $PP::borrar( array( 'palabra' => 'BORRAR', 'inicio' => $ayer28 ) ) instanceof WP_Error
+	&& $antes28['marcas'] === $PP::conteos()['marcas']
+);
+$r28 = $PP::borrar( array( 'palabra' => 'borrar', 'inicio' => $hoyL28, 'pagos' => true, 'trabajadores' => array( (int) $p28 ), 'usuarios' => array( (int) $u28 ), 'redes' => array( $red28 ) ) );
+$d28 = $PP::conteos();
+$comprobar( 'Borra toda la actividad: marcas, correcciones, revisiones, tardanzas, ajustes de horas, pagos y descuentos',
+	is_array( $r28 ) && $antes28['marcas'] === $r28['borrado']['marcas'] && 0 === $d28['marcas'] + $d28['correcciones'] + $d28['revisiones'] + $d28['tardanzas'] + $d28['horas_ajustes'] + $d28['pagos'] + $d28['descuentos'] + $d28['solicitudes_celular'],
+	wp_json_encode( array( $r28 instanceof WP_Error ? $r28->get_error_message() : $r28['borrado'], $d28 ) )
+);
+$comprobar( 'Recibos y constancias se quedan si no se marcan', $antes28['recibos'] === $d28['recibos'] && $antes28['constancias'] === $d28['constancias'] );
+$comprobar( 'Quita a la persona, el usuario y la red de prueba; las personas reales siguen con su celular y su honorario',
+	null === Trabajadores::buscar( (int) $p28 ) && 0 === $cuenta28( 'sueldos', (int) $p28 ) && false === get_userdata( (int) $u28 )
+	&& null === $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . Tablas::nombre( 'redes' ) . ' WHERE id = %d', $red28 ) ) // phpcs:ignore
+	&& null !== Trabajadores::buscar( $id2 ) && $credL28 === $cuenta28( 'credenciales', $id2 ) && null !== \Pekokis\Asistencia\WordPress\Sueldos::vigente( $id2 )
+);
+$comprobar( 'Queda en la auditoría quién borró y qué',
+	1 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM " . Tablas::nombre( 'auditoria' ) . " WHERE accion = 'piloto.borrar'" ) // phpcs:ignore
+	&& null === InsercionEncadenada::verificar( 'auditoria' )
+);
+$J28 = \Pekokis\Asistencia\WordPress\Jornadas::class;
+$comprobar( 'El registro cuenta desde el día indicado: antes no hay jornadas ni faltas',
+	$hoyL28 === $PP::inicio() && $hoyL28 === $J28::periodoDe( Trabajadores::buscar( $id2 ), '2026-01-01', $hoyL28 )[0]
+	&& array() === \Pekokis\Asistencia\WordPress\Seguimiento::pendientes( array( $id2 ), $hoy )
+);
+$CM::marcaManual( $id2, $hoy, '09:00', $A::ENTRADA, null, 'Primera marca del uso real' );
+$comprobar( 'La cadena de marcas empieza de nuevo y está sana', 1 === (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . Tablas::nombre( 'marcas' ) ) && null === InsercionEncadenada::verificar( 'marcas' ) ); // phpcs:ignore
+$pdf28 = array_merge(
+	array_map( array( \Pekokis\Asistencia\WordPress\Recibos::class, 'ruta' ), (array) $wpdb->get_results( 'SELECT * FROM ' . Tablas::nombre( 'recibos' ), ARRAY_A ) ), // phpcs:ignore
+	array_map( array( \Pekokis\Asistencia\WordPress\Constancias::class, 'ruta' ), (array) $wpdb->get_results( 'SELECT * FROM ' . Tablas::nombre( 'constancias' ), ARRAY_A ) ) // phpcs:ignore
+);
+$r28b = $PP::borrar( array( 'palabra' => 'BORRAR', 'inicio' => $hoyL28, 'terminar' => true, 'documentos' => true ) );
+$comprobar( 'Con "Recibos y constancias" marcado, se borran también sus PDF', $pdf28 && 0 === $PP::conteos()['recibos'] + $PP::conteos()['constancias'] && ! array_filter( $pdf28, 'is_file' ), (string) count( $pdf28 ) );
+$comprobar( 'Al terminar la prueba, la herramienta deja de estar disponible',
+	is_array( $r28b ) && ! $PP::activa() && $PP::borrar( array( 'palabra' => 'BORRAR', 'inicio' => $hoyL28 ) ) instanceof WP_Error
+	&& str_contains( $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaPiloto::class, 'pintar' ) ), 'La prueba piloto terminó' )
+	&& str_contains( \Pekokis\Asistencia\WordPress\Admin\PantallaPiloto::resumen( $r28b ), 'desde ahora es el uso real' )
+);
+delete_option( $PP::OPCION );
 
 $comprobar( 'presencia por IP del taller', ( $_SERVER['REMOTE_ADDR'] = '203.0.113.10' ) && Presencia::enRedDelTaller() );
 

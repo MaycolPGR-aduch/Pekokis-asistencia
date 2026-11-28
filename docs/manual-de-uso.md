@@ -283,7 +283,7 @@ Estas pantallas las usa RR.HH. o el administrador para preparar el sistema y man
 
 **Ausencias (solo gerencia):** registrar una **falta justificada**, vacaciones, descanso médico, licencia, permiso u otra ausencia justificada, desde y hasta qué día, con una nota. Esos días salen como *Ausencia justificada* en Hoy y en la app de la persona. Se pueden **Anular** con un motivo. En **Registros y revisión**, los días con falta tienen el botón **Justificar falta**, que abre este formulario con la persona y el día ya elegidos.
 
-**Seguridad y reglas** (6 pestañas; lo cambiado se resalta y avisa si sales sin guardar)
+**Seguridad y reglas** (7 pestañas; lo cambiado se resalta y avisa si sales sin guardar)
 
 | Pestaña | Qué se configura |
 | --- | --- |
@@ -293,8 +293,33 @@ Estas pantallas las usa RR.HH. o el administrador para preparar el sistema y man
 | Avisos de campaña | Un recordatorio en la app antes de marcar, entre dos fechas y a partir de una hora (ej. temporada escolar) |
 | PIN de ingreso | Si el PIN está permitido y cuántos números tiene (6) |
 | Empresa y datos personales | Razón social, RUC y domicilio, y el texto del aviso de datos personales (Ley 29733). Si se cambia el texto, todos lo vuelven a aceptar al marcar |
+| Prueba piloto | Solo el administrador: borrar lo registrado en la prueba y empezar de cero (ver abajo) |
 
 Arriba de esta pantalla está **Estado del sistema**: si dice *✔ todo en orden*, el cron, la base de datos y la configuración funcionan.
+
+**Prueba piloto** (Seguridad y reglas → pestaña *Prueba piloto*, solo el administrador)
+
+Mientras dura la prueba piloto, se puede borrar lo registrado para empezar de cero.
+
+1. **Lo que hay ahora:** cuántas marcas, correcciones, tardanzas, pagos, recibos y demás hay.
+2. **Respaldo:** un botón por mes para descargar el registro en Excel. Hay que guardarlo fuera del sistema. Al borrar, si está configurada la copia a la nube (Exportar), también se envía una copia de cada mes.
+3. **Qué borrar:**
+   - **Asistencia**, siempre: marcas, correcciones y revisiones, tardanzas, ajustes de horas, ausencias ya terminadas, avisos y solicitudes de celular. Las ausencias de hoy en adelante, como vacaciones ya planeadas, se quedan.
+   - **Pagos marcados y descuentos**, marcado de entrada.
+   - **Recibos y constancias, con sus PDF**, sin marcar: son documentos reales de SUNAT.
+   - **Personas, usuarios del panel y redes de prueba**, opcional: se eligen uno por uno. Nunca aparece un administrador ni tu propio usuario.
+4. **El registro cuenta desde el:** antes de ese día no hay jornadas, faltas ni horas. Lo ideal es el día 1 de un mes.
+5. **Terminar la prueba piloto**, marcado de entrada: desde ese momento la herramienta desaparece y ya no se puede borrar nada.
+6. Para confirmar se escribe **BORRAR**.
+
+Se conservan:
+- las personas, con su celular ya activado, así nadie vuelve a activar;
+- horarios, feriados, redes del taller y la pantalla del QR;
+- ajustes y honorarios.
+
+La Auditoría no se borra: anota qué se borró y quién lo hizo.
+
+**Ojo:** la norma pide conservar el registro de asistencia 5 años. Borra solo si durante la prueba la asistencia oficial se llevó de otra forma (cuaderno u otro sistema). Si no, descarga antes el registro de cada mes y guárdalo.
 
 **Delegar permisos:** **+ Delegar a un trabajador** le da a una persona (con correo) acceso solo a lo que se elija, por ejemplo aprobar a su equipo. Le llega un correo para crear su contraseña. **Quitar todos** se lo retira.
 
