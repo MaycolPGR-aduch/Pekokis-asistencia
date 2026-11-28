@@ -135,7 +135,7 @@ final class PantallaHoras {
 		$jornadas = $datos['jornadas'][ $id ] ?? array();
 		$semanas  = $datos['semanas'][ $id ] ?? array();
 		$sueldo   = current_user_can( Capacidades::VER_SUELDOS ) ? Sueldos::vigente( $id, $datos['hasta'] ) : null;
-		$fila     = PrePlanilla::calcular( $jornadas, $sueldo ? array( $sueldo ) : array(), \Pekokis\Asistencia\WordPress\Ajustes::reglasPago(), $semanas );
+		$fila     = PrePlanilla::calcular( $jornadas, $sueldo ? array( $sueldo ) : array(), \Pekokis\Asistencia\WordPress\Ajustes::reglasPago(), $semanas, 0, $datos['vinculos'][ $id ] ?? null );
 		$ajustes  = HorasAjustes::deTrabajador( $id, $datos['desde'], $datos['hasta'] );
 		$h        = static fn( int $m ): string => PrePlanilla::horas( $m );
 		$puede    = ! Trabajadores::esPropio( $id );

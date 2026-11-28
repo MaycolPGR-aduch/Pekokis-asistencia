@@ -44,7 +44,7 @@ $api = static function ( string $metodo, string $ruta, array $cuerpo = array() )
 };
 
 // ---- Preparación: tablas vacías, una red autorizada y la IP del "WiFi del taller".
-foreach ( array( 'trabajadores', 'marcas', 'auditoria', 'credenciales', 'dispositivos', 'activaciones', 'redes', 'correcciones', 'pantallas', 'revisiones', 'calendario', 'ausencias', 'sueldos', 'avisos', 'pagos', 'recibos', 'solicitudes_celular', 'llaves_gerencia', 'horario_cambios', 'tardanzas', 'descuentos', 'horas_ajustes', 'constancias' ) as $tabla ) {
+foreach ( array( 'trabajadores', 'marcas', 'auditoria', 'credenciales', 'dispositivos', 'activaciones', 'redes', 'correcciones', 'pantallas', 'revisiones', 'calendario', 'ausencias', 'sueldos', 'avisos', 'pagos', 'recibos', 'solicitudes_celular', 'llaves_gerencia', 'horario_cambios', 'tardanzas', 'descuentos', 'horas_ajustes', 'constancias', 'reingresos' ) as $tabla ) {
 	$wpdb->query( 'TRUNCATE TABLE ' . Tablas::nombre( $tabla ) ); // phpcs:ignore
 }
 $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_pka\\_%' OR option_name LIKE '\\_transient\\_timeout\\_pka\\_%'" ); // phpcs:ignore
@@ -1569,6 +1569,81 @@ $comprobar( 'Áreas: "PRODUCCION" se guarda como la existente "Producción" y el
 Trabajadores::cesar( (int) $t26, gmdate( 'Y-m-d' ), 'Prueba' );
 Trabajadores::cesar( (int) $o26, gmdate( 'Y-m-d' ), 'Prueba' );
 $comprobar( 'Áreas: quien cesó sigue entrando en el filtro del mes (Calculadora)', in_array( (int) $t26, (array) $FA26::ids( 'Producción' ), true ) );
+
+// ---- 27. Cese y reincorporación; honorario por días (28-11).
+WP_CLI::line( '27. Reincorporación y honorario por los días en que trabajó aquí' );
+wp_set_current_user( 1 );
+$TR    = Trabajadores::class;
+$mes27 = ( new DateTimeImmutable( $hoy ) )->modify( 'first day of last month' )->format( 'Y-m' );
+$tot27 = (int) ( new DateTimeImmutable( $mes27 . '-01' ) )->format( 't' );
+$t27   = $TR::guardar( array( 'dni' => '77000030', 'nombres' => 'Vuelve', 'apellidos' => 'Otra Vez', 'horario_id' => $hb26, 'fecha_ingreso' => '2026-01-05', 'cumpleanos_dia' => '1', 'cumpleanos_mes' => '1' ) );
+$wpdb->update( Tablas::nombre( 'trabajadores' ), array( 'creado_en' => '2026-01-05 12:00:00' ), array( 'id' => (int) $t27 ) );
+\Pekokis\Asistencia\WordPress\Sueldos::agregar( (int) $t27, $tarifas );
+$TR::cesar( (int) $t27, $mes27 . '-10', 'Fin de campaña' );
+$vuelta27 = $mes27 . '-20';
+$comprobar( 'Reincorporar: pide una fecha después del cese, no futura, y un motivo',
+	$TR::reincorporar( (int) $t27, $mes27 . '-10', 'x' ) instanceof WP_Error
+	&& $TR::reincorporar( (int) $t27, ( new DateTimeImmutable( $hoy ) )->modify( '+2 days' )->format( 'Y-m-d' ), 'x' ) instanceof WP_Error
+	&& $TR::reincorporar( (int) $t27, $vuelta27, ' ' ) instanceof WP_Error
+);
+$r27 = $TR::reincorporar( (int) $t27, $vuelta27, 'Vuelve para la campaña' );
+$f27 = $TR::buscar( (int) $t27 );
+$comprobar( 'Reincorporar: vuelve a estar activo, sin fecha de cese, con su vuelta y la auditoría',
+	true === $r27 && 'activo' === $f27['estado'] && null === $f27['fecha_cese'] && 1 === count( $TR::reingresos( (int) $t27 ) )
+	&& 1 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . Tablas::nombre( 'auditoria' ) . " WHERE accion = 'trabajador.reincorporar' AND entidad_id = %d", $t27 ) ) // phpcs:ignore
+	&& $TR::reincorporar( (int) $t27, $vuelta27, 'otra vez' ) instanceof WP_Error,
+	wp_json_encode( array( $r27, $f27['estado'] ?? null ) )
+);
+$comprobar( 'El siguiente cese no puede ser antes de la vuelta', $TR::cesar( (int) $t27, $mes27 . '-15', 'x' ) instanceof WP_Error );
+
+$J27    = \Pekokis\Asistencia\WordPress\Jornadas::class;
+$dias27 = $J27::delRango( array( $f27 ), $mes27 . '-01', $mes27 . '-' . $tot27 )[ (int) $t27 ] ?? array();
+$comprobar( 'Entre el cese y la vuelta no hay días (ni faltas): del 11 al 19 no aparecen',
+	isset( $dias27[ $mes27 . '-10' ], $dias27[ $vuelta27 ] ) && ! isset( $dias27[ $mes27 . '-11' ] ) && ! isset( $dias27[ $mes27 . '-19' ] ) && $tot27 - 9 === count( $dias27 ),
+	(string) count( $dias27 )
+);
+$pp27  = $J27::prePlanilla( array( $f27 ), $mes27 )[ (int) $t27 ];
+$esp27 = (int) round( 180000 * ( $tot27 - 9 ) / $tot27 );
+$comprobar( 'Calculadora: el honorario del mes se cuenta por los días en que trabajó aquí',
+	$esp27 === $pp27->montos['honorario'] && array( $tot27 - 9, $tot27 ) === $pp27->diasVinculo && str_contains( implode( ' ', $pp27->explicacion() ), 'y volvió el 20/' ),
+	wp_json_encode( array( $esp27, $pp27->montos['honorario'], $pp27->diasVinculo ) )
+);
+
+// Seguimiento: los días en que estuvo cesado no son faltas.
+$b27 = $TR::guardar( array( 'dni' => '77000031', 'nombres' => 'Pausa', 'apellidos' => 'Corta', 'horario_id' => $hb26, 'cumpleanos_dia' => '1', 'cumpleanos_mes' => '1' ) );
+$wpdb->update( Tablas::nombre( 'trabajadores' ), array( 'creado_en' => '2026-01-05 12:00:00' ), array( 'id' => (int) $b27 ) );
+$h27 = static fn( int $n ): string => ( new DateTimeImmutable( $hoy ) )->modify( '-' . $n . ' days' )->format( 'Y-m-d' );
+$TR::cesar( (int) $b27, $h27( 8 ), 'Prueba' );
+$TR::reincorporar( (int) $b27, $h27( 1 ), 'Prueba' );
+$seg27 = array_map( static fn( array $p ): string => $p['dia'], \Pekokis\Asistencia\WordPress\Seguimiento::pendientes( array( (int) $b27 ), $hoy ) );
+$comprobar( 'Seguimiento: los días en que estuvo cesado no salen como faltas (el día que volvió, sí)',
+	! array_intersect( $seg27, array( $h27( 7 ), $h27( 6 ), $h27( 5 ), $h27( 4 ), $h27( 3 ), $h27( 2 ) ) )
+	&& ( ! \Pekokis\Asistencia\WordPress\Horarios::deTrabajador( $TR::buscar( (int) $b27 ), $h27( 1 ) )->laborable || in_array( $h27( 1 ), $seg27, true ) ),
+	wp_json_encode( $seg27 )
+);
+$c27 = $TR::guardar( array( 'dni' => '77000032', 'nombres' => 'Todo', 'apellidos' => 'El Mes Fuera', 'horario_id' => $hb26, 'cumpleanos_dia' => '1', 'cumpleanos_mes' => '1' ) );
+$wpdb->update( Tablas::nombre( 'trabajadores' ), array( 'creado_en' => '2026-01-05 12:00:00' ), array( 'id' => (int) $c27 ) );
+$TR::cesar( (int) $c27, ( new DateTimeImmutable( $mes27 . '-01' ) )->modify( '-1 day' )->format( 'Y-m-d' ), 'Prueba' );
+$TR::reincorporar( (int) $c27, $hoy, 'Prueba' );
+$ids27 = array_map( static fn( array $t ): int => (int) $t['id'], \Pekokis\Asistencia\WordPress\PrePlanillas::trabajadoresDelMes( $mes27 ) );
+$comprobar( 'Planilla del mes: quien estuvo cesado todo el mes no entra; quien volvió en el mes, sí', ! in_array( (int) $c27, $ids27, true ) && in_array( (int) $t27, $ids27, true ) );
+$TR::cesar( (int) $c27, $hoy, 'Prueba' );
+
+// Pantallas.
+$TR::cesar( (int) $t27, $hoy, 'Prueba' );
+$_GET    = array( 'vista' => 'reincorporar', 'id' => (int) $t27 );
+$htmlR27 = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaTrabajadores::class, 'pintar' ) );
+$_GET    = array( 'estado' => 'cesado' );
+$htmlL27 = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaTrabajadores::class, 'pintar' ) );
+$_GET    = array();
+$htmlF27 = $dibujar( static fn() => \Pekokis\Asistencia\WordPress\Admin\PantallaFicha::pintar( $TR::buscar( (int) $t27 ) ) );
+$comprobar( 'Pantallas: formulario para reincorporar, enlace en la lista de cesados y la ficha con su cese y su vuelta',
+	str_contains( $htmlR27, 'Reincorporar a Vuelve Otra Vez' ) && str_contains( $htmlR27, 'min="' . \Pekokis\Asistencia\Nucleo\Vinculo::siguiente( $hoy ) . '"' )
+	&& str_contains( $htmlL27, '>Reincorporar</a>' )
+	&& str_contains( $htmlF27, 'y volvió el ' . $TR::fechaCorta( $vuelta27 ) ) && str_contains( $htmlF27, '>Reincorporar</a>' ),
+	wp_strip_all_tags( substr( $htmlR27, 0, 300 ) )
+);
+$TR::cesar( (int) $b27, $hoy, 'Prueba' );
 
 $comprobar( 'presencia por IP del taller', ( $_SERVER['REMOTE_ADDR'] = '203.0.113.10' ) && Presencia::enRedDelTaller() );
 

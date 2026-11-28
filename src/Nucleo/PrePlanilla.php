@@ -18,7 +18,8 @@ namespace Pekokis\Asistencia\Nucleo;
  * elija (extra, madrugada, domingo y feriado) con su propia tarifa.
  *
  * Cada día usa el sueldo vigente ese día. El honorario es el vigente al final
- * del periodo. El pago solo se frena por una incidencia de asistencia sin
+ * del periodo, y se cuenta solo por los días del mes en que trabajó aquí si
+ * ingresó, cesó o volvió a mitad de mes (ver Vinculo). El pago solo se frena por una incidencia de asistencia sin
  * resolver (un día incompleto o una marca por revisar).
  */
 final class PrePlanilla {
@@ -96,14 +97,22 @@ final class PrePlanilla {
 	/** Días del mes con sueldo fijo, si el mes mezcla sueldo fijo y por horas (null = no mezcla). @var array{0: int, 1: int}|null */
 	public ?array $diasFijo = null;
 
+	/** Días del mes en que trabajó aquí, si no fueron todos (null = todo el mes). @var array{0: int, 1: int}|null */
+	public ?array $diasVinculo = null;
+
+	/** Por qué no trabajó aquí todo el mes ("ingresó el 10/11/2026"…). @var string[] */
+	public array $motivosVinculo = array();
+
 	/**
 	 * @param array<string, CalculoJornada>                                         $jornadas   Día (Y-m-d) => cálculo.
 	 * @param Sueldo[]                                                              $historial  Honorarios y tarifas del trabajador.
 	 * @param array<string, array{esperados: int, trabajados: int, completa: bool}>|null $semanas Lunes => semana (ver semanas()); si no
 	 *                                                                              se pasa, se calcula con estas mismas jornadas.
 	 * @param int                                                                   $descuentos Céntimos a descontar del mes.
+	 * @param Vinculo|null                                                          $vinculo    Días en que trabajó aquí (ingreso, cese y
+	 *                                                                              reincorporaciones); sin él, todo el mes.
 	 */
-	public static function calcular( array $jornadas, array $historial, ?ReglasPago $reglas = null, ?array $semanas = null, int $descuentos = 0 ): self {
+	public static function calcular( array $jornadas, array $historial, ?ReglasPago $reglas = null, ?array $semanas = null, int $descuentos = 0, ?Vinculo $vinculo = null ): self {
 		ksort( $jornadas );
 
 		$reglas ??= new ReglasPago();
@@ -173,18 +182,28 @@ final class PrePlanilla {
 		$fila->montos['sabado']     = $fila->montos['sabado_extra'] + $fila->montos['sabado_normal'];
 		$fila->montos['honorario']  = $fila->sueldoFinal && ! $fila->sueldoFinal->porHoras() ? $fila->sueldoFinal->honorarioCentimos : 0;
 
-		// Si en el mes cambió entre sueldo fijo y por horas, el honorario se cuenta
-		// solo por los días del mes con sueldo fijo (si no, se pagaría dos veces o nunca).
+		// El honorario es de un mes completo. Si en el mes cambió entre sueldo fijo y
+		// por horas, se cuenta solo por los días con sueldo fijo (si no, se pagaría dos
+		// veces o nunca); si ingresó, cesó o volvió a mitad de mes, solo por los días
+		// en que trabajó aquí.
 		if ( $jornadas && $historial ) {
-			$primero = (string) array_key_first( $jornadas );
-			$inicio  = substr( $primero, 0, 7 ) . '-01';
+			$mes     = substr( (string) array_key_first( $jornadas ), 0, 7 );
+			$inicio  = $mes . '-01';
 			$totalD  = (int) gmdate( 't', (int) strtotime( $inicio . ' 12:00 UTC' ) );
 			$fijos   = 0;
 			$porH    = 0;
 			$montoF  = 0;
+			$aqui    = 0;
 
 			for ( $d = 0; $d < $totalD; $d++ ) {
-				$s = Sueldo::vigenteEn( $historial, gmdate( 'Y-m-d', (int) strtotime( $inicio . ' 12:00 UTC' ) + $d * 86400 ) );
+				$fecha = gmdate( 'Y-m-d', (int) strtotime( $inicio . ' 12:00 UTC' ) + $d * 86400 );
+
+				if ( $vinculo && ! $vinculo->activo( $fecha ) ) {
+					continue;
+				}
+
+				++$aqui;
+				$s = Sueldo::vigenteEn( $historial, $fecha );
 
 				if ( $s && $s->porHoras() ) {
 					++$porH;
@@ -197,6 +216,13 @@ final class PrePlanilla {
 			if ( $porH && $fijos ) {
 				$fila->diasFijo            = array( $fijos, $totalD );
 				$fila->montos['honorario'] = (int) round( $montoF );
+			} elseif ( $aqui < $totalD ) {
+				$fila->montos['honorario'] = (int) round( $fila->montos['honorario'] * $aqui / $totalD );
+			}
+
+			if ( $vinculo && $aqui < $totalD ) {
+				$fila->diasVinculo    = array( $aqui, $totalD );
+				$fila->motivosVinculo = $vinculo->motivos( $mes );
 			}
 		}
 		$fila->montos['descuentos'] = max( 0, $descuentos );
@@ -387,8 +413,12 @@ final class PrePlanilla {
 
 		$lineas[] = 'Total: ' . Sueldo::soles( $this->montos['total'] ) . '.';
 
+		if ( $this->diasVinculo && ( ! $s->porHoras() || $this->diasFijo ) ) {
+			$lineas[] = sprintf( 'Este mes trabajó aquí %d de %d días%s: el honorario se cuenta solo por esos días.', $this->diasVinculo[0], $this->diasVinculo[1], $this->motivosVinculo ? ' (' . implode( '; ', $this->motivosVinculo ) . ')' : '' );
+		}
+
 		if ( $this->diasFijo ) {
-			$lineas[] = sprintf( 'Este mes cambió entre sueldo fijo y pago por horas: el honorario se cuenta solo por los %d de %d días con sueldo fijo (%s).', $this->diasFijo[0], $this->diasFijo[1], Sueldo::soles( $this->montos['honorario'] ) );
+			$lineas[] = sprintf( 'Este mes cambió entre sueldo fijo y pago por horas: el honorario se cuenta solo por los %d de %d días con sueldo fijo%s (%s).', $this->diasFijo[0], $this->diasFijo[1], $this->diasVinculo ? ' en que trabajó aquí' : '', Sueldo::soles( $this->montos['honorario'] ) );
 		}
 
 		if ( $this->cambioDeSueldo ) {

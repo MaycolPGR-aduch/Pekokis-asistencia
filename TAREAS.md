@@ -273,6 +273,22 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
+### 28-11-2026 — versión 0.24.0: reincorporar y honorario por días
+- **Reincorporar** (Perfiles → Cesados, o la ficha): se pone el día en que vuelve, que va del día siguiente al cese hasta hoy, y el motivo.
+  - Vuelve a estar activo. Los días entre el cese y la vuelta no cuentan: no hay jornadas, ni faltas, ni honorario.
+  - Si el cese fue un error, se pone el día siguiente al cese y no queda ningún día fuera.
+  - El celular y la llave siguen desactivados: hay que enviarle un enlace de activación.
+  - Queda en la Auditoría ("Reincorporación"), y la ficha muestra "Cesó el… y volvió el…".
+  - Un cese posterior no puede tener una fecha anterior a la vuelta.
+- **Honorario por días:** en el mes en que alguien ingresa, cesa o vuelve, el honorario es honorario × días en que trabajó aquí ÷ días del mes.
+  - Para el ingreso se usa la fecha de ingreso del perfil. Si está vacía, se paga el mes completo, como antes.
+  - Lo explican "Ver cálculo" y las Observaciones del Excel. El simulador cuenta igual.
+  - Quien estuvo cesado todo el mes no sale en la Calculadora de ese mes.
+- Base de datos v15 (tabla `reingresos`).
+- **Pruebas:** pasan 181 unitarias (`VinculoTest`, nueva) y 362 comprobaciones de punta a punta (sección 27, nueva).
+- **Al subirla:** quien tenga su fecha de ingreso en un mes ya calculado verá su honorario por días en ese mes. Hay que revisar en producción si a alguien le pasa en noviembre.
+- **Pendiente:** fila 43 de la guía de despliegue.
+
 ### 28-11-2026 — 0.23.2 en producción
 - Maycol la subió. Verificado:
   - sw.js dice pka-0.23.2 y "Estado del sistema" está en orden.
@@ -423,6 +439,7 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
   - Modo opcional "pago por horas" (horas × honorario ÷ 192, con extra, madrugada y domingo o feriado opcionales).
 - [x] **Bloque 3**, en la 0.23.0: varias áreas por persona (sin jefe) con filtros; constancia de retención de 4.ª o 5.ª que sube el trabajador, aprobada como los recibos y con aviso de vencimiento.
 - [x] **Bloque 4:** la comida flexible ya funciona así; no hay cambios.
+- [x] **Cese (pedido de Maycol, 28-11)**, en la 0.24.0: **Reincorporar** a quien cesó, y el honorario del mes de ingreso, cese o vuelta se cuenta solo por los días en que trabajó aquí. Eliminar personas sigue sin existir, a propósito (registro laboral).
 
 ### 24-11-2026 — revisión general antes de la presentación
 - **Pruebas automáticas:** pasan las 159 unitarias y las 290 comprobaciones de punta a punta, en 27 áreas (perfil, activación, marcas, QR, revisión, aviso de datos, correcciones, sesión, exportes, cese, integridad, historial, IP nueva, horarios, feriados y ausencias, permisos, horas y pagos, dashboard, avisos, recibos, medianoche, registro propio y PIN, panel, registros y sueldos, acceso de gerencia y celular, G5/G7/G9/G16, tablet y simulador).

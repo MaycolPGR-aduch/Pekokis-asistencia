@@ -9,6 +9,7 @@ use Pekokis\Asistencia\Nucleo\PrePlanilla;
 use Pekokis\Asistencia\Nucleo\ReglasPago;
 use Pekokis\Asistencia\Nucleo\SimulacionPago;
 use Pekokis\Asistencia\Nucleo\Sueldo;
+use Pekokis\Asistencia\Nucleo\Vinculo;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -94,6 +95,9 @@ final class SimulacionPagoTest extends TestCase {
 	}
 
 	public function test_el_honorario_cuenta_aunque_el_mes_no_tenga_dias(): void {
+		$medio = SimulacionPago::conJornadas( array( '2026-11-20' => $this->dia( '2026-11-20', '19:30' ) ), 180000, array( 'extra' => 1200 ), array(), null, null, 0, Sueldo::FIJO, array(), new Vinculo( '2026-11-16' ) );
+		$this->assertSame( 90000, $medio['montos']['honorario'], 'Como en la planilla: ingresó el 16, 15 de 30 días' );
+
 		$r = SimulacionPago::conJornadas( array(), 150000, array() );
 
 		$this->assertSame( 150000, $r['montos']['total'] );

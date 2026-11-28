@@ -186,6 +186,8 @@ El pago del mes es el **honorario mensual** más las **horas adicionales × su t
 
 El **valor hora** es el honorario ÷ **192** (por ejemplo, S/ 1,800 ÷ 192 = S/ 9.38). Es informativo en el sueldo fijo, y se usa para el sábado sin semana completa y para la madrugada.
 
+**Mes incompleto:** si la persona **ingresó**, **cesó** o **volvió** (reincorporación) a mitad de mes, el honorario se cuenta solo por los días del mes en que trabajó aquí. Por ejemplo, si cesó el 10 de noviembre: S/ 1,800 × 10 ÷ 30 = S/ 600. *Ver cálculo* lo explica, y el Excel lo anota en Observaciones. Para el mes de ingreso, se usa la **fecha de ingreso** del perfil; si está vacía, se paga el mes completo.
+
 **Sueldos y tarifas** (se configura una vez y se cambia cuando haya aumentos)
 
 - Una fila por persona: honorario mensual, 3 tarifas por hora (extra, domingo y feriado) y el valor hora, que se recalcula al escribir el honorario. El sábado ya no tiene tarifa propia.
@@ -272,7 +274,8 @@ Estas pantallas las usa RR.HH. o el administrador para preparar el sistema y man
 - **Áreas:** una persona puede estar en **varias** (casillas, y *Otra área* para crear una nueva). Ninguna área tiene jefe: todo lo aprueba gerencia. En **Perfiles**, **Asistencia de hoy**, la **Calculadora de pagos** y la **Contabilidad de horas** hay un selector *Todas las áreas* para ver solo un área (en la Calculadora, los totales también son del área).
 - La **ficha** de cada persona tiene pestañas: **Resumen**, **Asistencia**, **Pagos y recibos** (cálculo del mes, descuentos e historial de pagos), **Tardanzas**, **Celular** y **Cambios**. El DNI se ve con **Mostrar**, y eso queda en la Auditoría.
 - Si un jefe o alguien de RR.HH. también marca, se enlaza su perfil con su usuario del panel, para que no pueda aprobar sus propias marcas.
-- **Cesar** a una persona desactiva su celular y su llave; su historial se conserva.
+- **Cesar** a una persona desactiva su celular y su llave; su historial se conserva. Pasa a la pestaña **Cesados**. No se pueden borrar personas: sus marcas y pagos son registro laboral.
+- **Reincorporar** (en *Cesados* o en su ficha): para quien vuelve a trabajar, o si el cese fue un error. Se pone el día en que vuelve y el motivo. Los días entre el cese y la vuelta no cuentan (no son faltas ni se pagan); si el cese fue un error, se pone el día siguiente al cese y no queda ningún día fuera. Su celular sigue desactivado: después se le envía un **enlace de activación**. Su ficha muestra cuándo cesó y cuándo volvió.
 
 **Horarios:** la pestaña **Por persona** muestra el horario de cada persona en la semana (‹ › cambia de semana). Ahí se cambia el **horario base** de cada uno (pide motivo). Con **+ Cambio por un día o un periodo** se carga un horario distinto (por ejemplo, un sábado de refuerzo de 9:00 a 14:00) o un día libre: sale en azul, cuenta para tardanzas y horas, y se anula con motivo. En **Horarios base** se editan los horarios tipo: días, entrada y salida, refrigerio y tolerancia. El horario base es 9:00–19:30.
 

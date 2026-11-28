@@ -9,6 +9,7 @@ use Pekokis\Asistencia\Nucleo\PrePlanilla;
 use Pekokis\Asistencia\Nucleo\ReglasPago;
 use Pekokis\Asistencia\Nucleo\Sueldo;
 use Pekokis\Asistencia\Nucleo\ValidacionPago;
+use Pekokis\Asistencia\Nucleo\Vinculo;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -231,6 +232,47 @@ final class PrePlanillaTest extends TestCase {
 		$this->assertStringContainsString( 'Descuentos: − S/ 50.00.', $texto );
 
 		$this->assertSame( 0, PrePlanilla::calcular( array(), array( $this->tarifa() ), null, null, 999999 )->montos['total'], 'El total nunca es negativo' );
+	}
+
+	public function test_honorario_por_dias_en_el_mes_de_ingreso_o_cese(): void {
+		$dias = array( '2026-11-10' => $this->dia( '2026-11-10' ), '2026-11-17' => $this->dia( '2026-11-17' ) );
+
+		$sin = PrePlanilla::calcular( $dias, array( $this->tarifa() ) );
+		$this->assertSame( 180000, $sin->montos['honorario'], 'Sin datos de ingreso ni cese, el mes completo' );
+		$this->assertNull( $sin->diasVinculo );
+
+		$entro = PrePlanilla::calcular( $dias, array( $this->tarifa() ), null, null, 0, new Vinculo( '2026-11-10' ) );
+		$this->assertSame( 126000, $entro->montos['honorario'], 'Ingresó el 10: 21 de 30 días' );
+		$this->assertSame( array( 21, 30 ), $entro->diasVinculo );
+		$this->assertStringContainsString( 'trabajó aquí 21 de 30 días (ingresó el 10/11/2026)', implode( "\n", $entro->explicacion() ) );
+		$this->assertSame( 126000 + $entro->costoExtra(), $entro->montos['total'] );
+
+		$salio = PrePlanilla::calcular( array( '2026-11-10' => $this->dia( '2026-11-10' ) ), array( $this->tarifa() ), null, null, 0, new Vinculo( '2025-03-01', '2026-11-10' ) );
+		$this->assertSame( 60000, $salio->montos['honorario'], 'Cesó el 10: 10 de 30 días' );
+
+		$volvio = PrePlanilla::calcular( $dias, array( $this->tarifa() ), null, null, 0, new Vinculo( null, null, array( array( '2026-11-03', '2026-11-17' ) ) ) );
+		$this->assertSame( 102000, $volvio->montos['honorario'], 'Cesó el 3 y volvió el 17: 17 de 30 días' );
+
+		$todo = PrePlanilla::calcular( $dias, array( $this->tarifa() ), null, null, 0, new Vinculo( '2025-03-01' ) );
+		$this->assertSame( 180000, $todo->montos['honorario'] );
+		$this->assertNull( $todo->diasVinculo );
+	}
+
+	public function test_cese_en_un_mes_que_cambia_de_fijo_a_por_horas(): void {
+		$historial = array(
+			new Sueldo( 180000, 1200, 1200, 2000, 2400, '2026-01-01', '2026-11-15', 1, Sueldo::HORAS ),
+			new Sueldo( 180000, 1200, 1200, 2000, 2400, '2026-11-16', null, 2 ),
+		);
+		$fila = PrePlanilla::calcular( array( '2026-11-10' => $this->dia( '2026-11-10' ), '2026-11-17' => $this->dia( '2026-11-17' ) ), $historial, null, null, 0, new Vinculo( null, '2026-11-20' ) );
+
+		$this->assertSame( 30000, $fila->montos['honorario'], 'Con sueldo fijo del 16 al 20: 5 de 30 días' );
+		$this->assertSame( array( 5, 30 ), $fila->diasFijo );
+		$this->assertSame( array( 20, 30 ), $fila->diasVinculo );
+		$this->assertStringContainsString( 'días con sueldo fijo en que trabajó aquí', implode( "\n", $fila->explicacion() ) );
+
+		$porHoras = PrePlanilla::calcular( array( '2026-11-10' => $this->dia( '2026-11-10' ) ), array( new Sueldo( 180000, 1200, 1200, 2000, 2400, '2026-01-01', null, 1, Sueldo::HORAS ) ), null, null, 0, new Vinculo( null, '2026-11-10' ) );
+		$this->assertSame( 0, $porHoras->montos['honorario'] );
+		$this->assertStringNotContainsString( 'trabajó aquí', implode( "\n", $porHoras->explicacion() ), 'Por horas no tiene honorario que contar por días' );
 	}
 
 	public function test_cambio_de_por_horas_a_fijo_en_el_mes(): void {

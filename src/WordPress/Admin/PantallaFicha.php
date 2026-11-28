@@ -84,6 +84,9 @@ final class PantallaFicha {
 				<?php if ( current_user_can( Capacidades::VER_SUELDOS ) ) : ?>
 					<a class="button" href="<?php echo esc_url( self::url( $id, 'pagos' ) ); ?>">Ver cálculo de pago</a>
 				<?php endif; ?>
+				<?php if ( Trabajadores::CESADO === $t['estado'] && current_user_can( Capacidades::GESTIONAR_PERSONAL ) ) : ?>
+					<a class="button" href="<?php echo esc_url( PantallaTrabajadores::urlReincorporar( $id ) ); ?>">Reincorporar</a>
+				<?php endif; ?>
 			</div>
 		</div>
 
@@ -132,6 +135,12 @@ final class PantallaFicha {
 					<div><dt>Cumpleaños</dt><dd><?php echo '' !== (string) $t['cumpleanos'] ? esc_html( wp_date( 'j \d\e F', strtotime( '2024-' . $t['cumpleanos'] . ' 12:00:00' ) ) ) : '<span class="description">Sin registrar</span>'; ?></dd></div>
 					<div><dt>Horario</dt><dd><?php echo esc_html( $horario ); ?></dd></div>
 					<div><dt>Ingreso</dt><dd><?php echo esc_html( $t['fecha_ingreso'] ? wp_date( 'j \d\e F \d\e Y', strtotime( $t['fecha_ingreso'] . ' 12:00:00' ) ) : '—' ); ?></dd></div>
+					<?php foreach ( Trabajadores::reingresos( $id ) as $r ) : ?>
+						<div><dt>Reincorporación</dt><dd><?php echo esc_html( 'Cesó el ' . Trabajadores::fechaCorta( (string) $r['cese'] ) . ' y volvió el ' . Trabajadores::fechaCorta( (string) $r['reingreso'] ) ); ?></dd></div>
+					<?php endforeach; ?>
+					<?php if ( ! empty( $t['fecha_cese'] ) ) : ?>
+						<div><dt>Cese</dt><dd><?php echo esc_html( Trabajadores::fechaCorta( (string) $t['fecha_cese'] ) ); ?></dd></div>
+					<?php endif; ?>
 				</dl>
 				<p class="description pk-mt-s">Mostrar el DNI queda registrado en la auditoría.</p>
 			</div>

@@ -217,8 +217,8 @@ final class PantallaSimulador {
 		$mesD     = Jornadas::delMes( $personas, $e['mes'] );
 		$jornadas = $mesD['jornadas'];
 		$sueldos  = Sueldos::deTrabajadores( array_map( static fn( array $t ): int => (int) $t['id'], $personas ) );
-		$conMes   = static fn( int $id, int $honorario, array $tarifas, ?Sueldo $base ): array => SimulacionPago::conJornadas( $jornadas[ $id ] ?? array(), $honorario, $tarifas, array_map( 'intval', $e['horas'] ), $reglas, $mesD['semanas'][ $id ] ?? array(), $mesD['descuentos'][ $id ] ?? 0, $base ? $base->modo : Sueldo::FIJO, $base ? $base->aparte : array() );
-		$real     = static fn( int $id ): PrePlanilla => PrePlanilla::calcular( $jornadas[ $id ] ?? array(), $sueldos[ $id ] ?? array(), $reglas, $mesD['semanas'][ $id ] ?? array(), $mesD['descuentos'][ $id ] ?? 0 );
+		$conMes   = static fn( int $id, int $honorario, array $tarifas, ?Sueldo $base ): array => SimulacionPago::conJornadas( $jornadas[ $id ] ?? array(), $honorario, $tarifas, array_map( 'intval', $e['horas'] ), $reglas, $mesD['semanas'][ $id ] ?? array(), $mesD['descuentos'][ $id ] ?? 0, $base ? $base->modo : Sueldo::FIJO, $base ? $base->aparte : array(), $mesD['vinculos'][ $id ] ?? null );
+		$real     = static fn( int $id ): PrePlanilla => PrePlanilla::calcular( $jornadas[ $id ] ?? array(), $sueldos[ $id ] ?? array(), $reglas, $mesD['semanas'][ $id ] ?? array(), $mesD['descuentos'][ $id ] ?? 0, $mesD['vinculos'][ $id ] ?? null );
 
 		if ( 'equipo' === $e['pestana'] ) {
 			$filas = array();

@@ -295,6 +295,30 @@ Decidido el 14-11-2026, siguiendo las maquetas entregadas por Pekokis (`CONTEXTO
 - **Mis horas (T5/T6):** horas, extra y días completos (sin dinero), "Te falta marcar", calendario con cada día tocable y el detalle con sus pasos, otras salidas y correcciones pedidas. "Pedir corrección" manda la hora, qué pasó y un comentario a `POST /correcciones`.
 - **Perfil (T7):** DNI oculto; "Ver" lo trae con `POST /yo/dni` y queda en el historial.
 
+### 6.18 Reincorporación y honorario por días (versión 0.24.0)
+
+- `Nucleo\Vinculo` (ingreso, cese y pausas `[cese, vuelta]`):
+  - `activo( $dia )`: el día de ingreso, el del cese y el de la vuelta cuentan; los que están entre un cese y su vuelta, no.
+  - `diasDelMes()`, `algunDia()` y `motivos()` ("ingresó el…", "cesó el… y volvió el…").
+- Tabla `reingresos` (BD v15): trabajador, cese, reingreso, motivo, creado_por, creado_en.
+- `Trabajadores`:
+  - `reincorporar( $id, $fecha, $motivo )`: la vuelta va del día siguiente al cese hasta hoy. Guarda la fila, deja el estado `activo` y `fecha_cese` en NULL, y registra `trabajador.reincorporar` en la auditoría. No restaura celulares ni llaves.
+  - `cesar()` no acepta una fecha anterior a la última vuelta.
+  - `vinculos( $trabajadores )` arma un `Vinculo` por persona con una sola consulta.
+- `Jornadas::delRango()` salta los días en que no estaba vinculado. `delMes()` devuelve `vinculos`, y `prePlanilla()` se los pasa a `PrePlanilla::calcular( …, ?Vinculo $vinculo )`.
+- `PrePlanilla`:
+  - El honorario se cuenta por los días vinculados del mes: honorario × días ÷ días del mes.
+  - Si el mes también mezcla sueldo fijo y por horas, solo por los días fijos vinculados.
+  - Deja `diasVinculo` y `motivosVinculo` para "Ver cálculo" y las Observaciones del Excel.
+  - El inicio usa `fecha_ingreso`, no la fecha de alta en el sistema.
+- También usan el vínculo:
+  - `SimulacionPago::conJornadas( …, ?Vinculo )`.
+  - `Seguimiento::pendientes()`: no hay faltas mientras estuvo cesado.
+  - `PrePlanillas::trabajadoresDelMes()`: quien estuvo cesado todo el mes no entra.
+- Panel:
+  - Acción `pka_reincorporar_trabajador` y vista `reincorporar` en Perfiles, con el enlace en la pestaña *Cesados*.
+  - En la ficha, el botón *Reincorporar* y las filas "Reincorporación" y "Cese".
+
 ### 6.17 Avisos a gerencia (versión 0.23.1)
 
 - `ReglasAvisos`:

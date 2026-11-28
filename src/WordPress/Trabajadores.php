@@ -4,6 +4,7 @@ namespace Pekokis\Asistencia\WordPress;
 
 use Pekokis\Asistencia\Nucleo\ValidacionIdentidad;
 use Pekokis\Asistencia\Nucleo\ValidacionTrabajador;
+use Pekokis\Asistencia\Nucleo\Vinculo;
 use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
@@ -182,6 +183,13 @@ final class Trabajadores {
 			return new WP_Error( 'pka_motivo', 'Escribe el motivo del cese.' );
 		}
 
+		$vueltas = self::reingresos( $id );
+		$vuelta  = $vueltas ? (string) $vueltas[ array_key_last( $vueltas ) ]['reingreso'] : '';
+
+		if ( '' !== $vuelta && $fecha < $vuelta ) {
+			return new WP_Error( 'pka_fecha', 'La fecha de cese no puede ser antes de su vuelta (el ' . self::fechaCorta( $vuelta ) . ').' );
+		}
+
 		$wpdb->update(
 			Tablas::nombre( 'trabajadores' ),
 			array( 'estado' => self::CESADO, 'fecha_cese' => $fecha, 'actualizado_en' => Peticion::ahoraUtc() ),
@@ -200,6 +208,138 @@ final class Trabajadores {
 		);
 
 		return true;
+	}
+
+	/**
+	 * Reincorporación de alguien cesado: vuelve a estar activo desde ese día. Los
+	 * días entre el cese y la vuelta no cuentan (no son faltas ni se pagan). Si el
+	 * cese fue un error, la vuelta es el día siguiente al cese y no queda ningún
+	 * día fuera. Su celular y su llave siguen desactivados: necesita un enlace de
+	 * activación nuevo.
+	 */
+	public static function reincorporar( int $id, string $fecha, string $motivo ): true|WP_Error {
+		global $wpdb;
+
+		$antes = self::buscar( $id );
+
+		if ( null === $antes || self::CESADO !== $antes['estado'] ) {
+			return new WP_Error( 'pka_no_existe', 'Ese trabajador no existe o no está cesado.' );
+		}
+
+		if ( ! ValidacionTrabajador::esFecha( $fecha ) ) {
+			return new WP_Error( 'pka_fecha', 'La fecha en que vuelve no es válida.' );
+		}
+
+		$cese          = (string) $antes['fecha_cese'];
+		[ $min, $max ] = self::rangoVuelta( $antes );
+
+		if ( $fecha < $min ) {
+			return new WP_Error( 'pka_fecha', 'Debe ser después del cese (el ' . self::fechaCorta( $cese ) . ').' );
+		}
+
+		if ( $fecha > $max ) {
+			return new WP_Error( 'pka_fecha', 'No puede ser un día futuro: reincorpórelo el día en que vuelve.' );
+		}
+
+		if ( '' === trim( $motivo ) ) {
+			return new WP_Error( 'pka_motivo', 'Escribe el motivo de la reincorporación.' );
+		}
+
+		$fila = array(
+			'trabajador_id' => $id,
+			'cese'          => $cese,
+			'reingreso'     => $fecha,
+			'motivo'        => $motivo,
+			'creado_por'    => get_current_user_id(),
+			'creado_en'     => Peticion::ahoraUtc(),
+		);
+
+		if ( '' !== $cese && false === $wpdb->insert( Tablas::nombre( 'reingresos' ), $fila ) ) {
+			return new WP_Error( 'pka_bd', 'No se pudo guardar la reincorporación.' );
+		}
+
+		$wpdb->update(
+			Tablas::nombre( 'trabajadores' ),
+			array( 'estado' => self::ACTIVO, 'fecha_cese' => null, 'actualizado_en' => Peticion::ahoraUtc() ),
+			array( 'id' => $id )
+		);
+
+		Auditoria::registrar(
+			'trabajador.reincorporar',
+			'trabajador',
+			$id,
+			array( 'estado' => self::CESADO, 'fecha_cese' => $cese ),
+			array( 'estado' => self::ACTIVO, 'reingreso' => $fecha ),
+			$motivo
+		);
+
+		return true;
+	}
+
+	/**
+	 * Días que se pueden poner como vuelta: desde el siguiente al cese hasta hoy
+	 * (o hasta el siguiente al cese, si el cese es de hoy o futuro).
+	 *
+	 * @param array<string, mixed> $t
+	 * @return array{0: string, 1: string}
+	 */
+	public static function rangoVuelta( array $t ): array {
+		$hoy = wp_date( 'Y-m-d', null, Ajustes::zona() );
+		$min = '' !== (string) $t['fecha_cese'] ? Vinculo::siguiente( (string) $t['fecha_cese'] ) : $hoy;
+
+		return array( $min, max( $hoy, $min ) );
+	}
+
+	/**
+	 * Veces que cesó y volvió, de la más antigua a la más reciente.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function reingresos( int $id ): array {
+		global $wpdb;
+
+		$tabla = Tablas::nombre( 'reingresos' );
+
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$tabla} WHERE trabajador_id = %d ORDER BY cese, id", $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	}
+
+	/**
+	 * Los días en que cada persona trabajó aquí: ingreso, cese y reincorporaciones.
+	 *
+	 * @param array<int, array<string, mixed>> $trabajadores
+	 * @return array<int, Vinculo> id => vínculo
+	 */
+	public static function vinculos( array $trabajadores ): array {
+		global $wpdb;
+
+		$ids    = array_map( static fn( array $t ): int => (int) $t['id'], $trabajadores );
+		$pausas = array();
+
+		if ( $ids ) {
+			$tabla = Tablas::nombre( 'reingresos' );
+			$filas = $wpdb->get_results( "SELECT trabajador_id, cese, reingreso FROM {$tabla} WHERE trabajador_id IN (" . implode( ',', array_map( 'intval', $ids ) ) . ') ORDER BY cese', ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+			foreach ( (array) $filas as $f ) {
+				$pausas[ (int) $f['trabajador_id'] ][] = array( (string) $f['cese'], (string) $f['reingreso'] );
+			}
+		}
+
+		$vinculos = array();
+
+		foreach ( $trabajadores as $t ) {
+			$vinculos[ (int) $t['id'] ] = new Vinculo(
+				empty( $t['fecha_ingreso'] ) ? null : (string) $t['fecha_ingreso'],
+				empty( $t['fecha_cese'] ) ? null : (string) $t['fecha_cese'],
+				$pausas[ (int) $t['id'] ] ?? array()
+			);
+		}
+
+		return $vinculos;
+	}
+
+	/** 2026-11-05 → "05/11/2026". */
+	public static function fechaCorta( string $dia ): string {
+		return '' !== $dia ? wp_date( 'd/m/Y', strtotime( $dia . ' 12:00:00' ) ) : '';
 	}
 
 	/**

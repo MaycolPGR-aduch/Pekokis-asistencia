@@ -30,7 +30,10 @@ final class Seguimiento {
 		$ausencias  = Ausencias::delRango( $alcance, $desde, $hasta );
 		$pendientes = array();
 
-		foreach ( Trabajadores::listar() as $t ) {
+		$lista      = Trabajadores::listar();
+		$vinculos   = Trabajadores::vinculos( $lista );
+
+		foreach ( $lista as $t ) {
 			$id = (int) $t['id'];
 
 			if ( is_array( $alcance ) && ! in_array( $id, $alcance, true ) ) {
@@ -45,6 +48,10 @@ final class Seguimiento {
 
 				if ( $dia < $inicio ) {
 					break;
+				}
+
+				if ( ! $vinculos[ $id ]->activo( $dia ) ) {
+					continue; // Estaba cesado (volvió después).
 				}
 
 				$delDia = $marcas[ $id ][ $dia ] ?? array();

@@ -33,6 +33,7 @@ final class Jornadas {
 		$ausencias  = Ausencias::delRango( $ids, $desde, $hasta );
 		$revisiones = self::revisiones( $ids, $desde, $hasta );
 		$ajustes    = HorasAjustes::delRango( $ids, $desde, $hasta );
+		$vinculos   = Trabajadores::vinculos( $trabajadores );
 		$resultado  = array();
 
 		foreach ( $trabajadores as $t ) {
@@ -41,6 +42,11 @@ final class Jornadas {
 
 			for ( $d = new DateTimeImmutable( $inicio ); $d->format( 'Y-m-d' ) <= $fin; $d = $d->modify( '+1 day' ) ) {
 				$dia = $d->format( 'Y-m-d' );
+
+				// Entre un cese y la vuelta (reincorporación) no trabajaba aquí.
+				if ( ! $vinculos[ $id ]->activo( $dia ) ) {
+					continue;
+				}
 
 				$resultado[ $id ][ $dia ] = CalculoJornada::calcular(
 					$marcas[ $id ][ $dia ] ?? array(),
@@ -84,7 +90,7 @@ final class Jornadas {
 
 		foreach ( $trabajadores as $t ) {
 			$id           = (int) $t['id'];
-			$filas[ $id ] = PrePlanilla::calcular( $datos['jornadas'][ $id ] ?? array(), $sueldos[ $id ] ?? array(), $reglas, $datos['semanas'][ $id ] ?? array(), $datos['descuentos'][ $id ] ?? 0 );
+			$filas[ $id ] = PrePlanilla::calcular( $datos['jornadas'][ $id ] ?? array(), $sueldos[ $id ] ?? array(), $reglas, $datos['semanas'][ $id ] ?? array(), $datos['descuentos'][ $id ] ?? 0, $datos['vinculos'][ $id ] ?? null );
 		}
 
 		return $filas;
@@ -93,15 +99,16 @@ final class Jornadas {
 	/**
 	 * Lo que necesita el pago de un mes: los días ya terminados, las semanas
 	 * (de lunes a viernes, aunque empiecen el mes anterior: el sábado depende de
-	 * ellas) y los descuentos.
+	 * ellas), los descuentos y los días en que cada uno trabajó aquí (el honorario
+	 * se cuenta por ellos).
 	 *
 	 * @param array<int, array<string, mixed>> $trabajadores
-	 * @return array{jornadas: array<int, array<string, CalculoJornada>>, semanas: array<int, array<string, array{esperados: int, trabajados: int, completa: bool}>>, descuentos: array<int, int>, desde: string, hasta: string}
+	 * @return array{jornadas: array<int, array<string, CalculoJornada>>, semanas: array<int, array<string, array{esperados: int, trabajados: int, completa: bool}>>, descuentos: array<int, int>, vinculos: array<int, \Pekokis\Asistencia\Nucleo\Vinculo>, desde: string, hasta: string}
 	 */
 	public static function delMes( array $trabajadores, string $mes ): array {
 		$desde = $mes . '-01';
 		$hasta = min( ( new DateTimeImmutable( $desde ) )->format( 'Y-m-t' ), self::ayer() );
-		$vacio = array( 'jornadas' => array(), 'semanas' => array(), 'descuentos' => array(), 'desde' => $desde, 'hasta' => $hasta );
+		$vacio = array( 'jornadas' => array(), 'semanas' => array(), 'descuentos' => array(), 'vinculos' => array(), 'desde' => $desde, 'hasta' => $hasta );
 
 		if ( $hasta < $desde || ! $trabajadores ) {
 			return $vacio;
@@ -115,6 +122,7 @@ final class Jornadas {
 		}
 
 		$vacio['descuentos'] = Descuentos::totales( array_map( static fn( array $t ): int => (int) $t['id'], $trabajadores ), $mes );
+		$vacio['vinculos']   = Trabajadores::vinculos( $trabajadores );
 
 		return $vacio;
 	}
@@ -161,6 +169,7 @@ final class Jornadas {
 
 	/**
 	 * Días del rango en que la persona trabajaba aquí (desde su ingreso o su alta en el sistema, hasta su cese).
+	 * Dentro de ese periodo, delRango salta además los días entre un cese y la vuelta.
 	 *
 	 * @param array<string, mixed> $t
 	 * @return array{0: string, 1: string}

@@ -49,16 +49,18 @@ final class SimulacionPago {
 	 * @param array<string, int>            $ajuste   Minutos a sumar (o restar) por tipo.
 	 * @param array<string, array{esperados: int, trabajados: int, completa: bool}>|null $semanas
 	 * @param string[]                      $aparte   Modo por horas: lo que va con su tarifa.
+	 * @param Vinculo|null                  $vinculo  Días en que trabajó aquí: el honorario se cuenta por ellos, como en la planilla.
 	 * @return array{minutos: array<string, int>, montos: array<string, int>}
 	 */
-	public static function conJornadas( array $jornadas, int $honorario, array $tarifas, array $ajuste = array(), ?ReglasPago $reglas = null, ?array $semanas = null, int $descuentos = 0, string $modo = Sueldo::FIJO, array $aparte = array() ): array {
+	public static function conJornadas( array $jornadas, int $honorario, array $tarifas, array $ajuste = array(), ?ReglasPago $reglas = null, ?array $semanas = null, int $descuentos = 0, string $modo = Sueldo::FIJO, array $aparte = array(), ?Vinculo $vinculo = null ): array {
 		$reglas ??= new ReglasPago();
 		$sueldo   = self::sueldo( $honorario, $tarifas, $modo, $aparte );
-		$fila     = PrePlanilla::calcular( $jornadas, array( $sueldo ), $reglas, $semanas, $descuentos );
+		$fila     = PrePlanilla::calcular( $jornadas, array( $sueldo ), $reglas, $semanas, $descuentos, $vinculo );
 		$r        = self::deReal( $fila );
 
-		// El honorario cuenta aunque el mes todavía no tenga días calculados.
-		$r['montos']['honorario'] = $sueldo->porHoras() ? 0 : $sueldo->honorarioCentimos;
+		// El honorario cuenta aunque el mes todavía no tenga días calculados
+		// (por los días en que trabajó aquí, si ingresó, cesó o volvió en el mes).
+		$r['montos']['honorario'] = $sueldo->porHoras() ? 0 : ( $fila->diasVinculo ? (int) round( $sueldo->honorarioCentimos * $fila->diasVinculo[0] / $fila->diasVinculo[1] ) : $sueldo->honorarioCentimos );
 
 		foreach ( self::TIPOS as $tipo ) {
 			$suma = (int) ( $ajuste[ $tipo ] ?? 0 );

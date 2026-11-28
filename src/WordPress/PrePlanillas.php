@@ -32,15 +32,17 @@ final class PrePlanillas {
 	public static function trabajadoresDelMes( string $mes ): array {
 		$desde = $mes . '-01';
 		$hasta = ( new DateTimeImmutable( $desde ) )->format( 'Y-m-t' );
-		$todos = array_merge( Trabajadores::listar( Trabajadores::ACTIVO ), Trabajadores::listar( Trabajadores::CESADO ) );
+		$todos    = array_merge( Trabajadores::listar( Trabajadores::ACTIVO ), Trabajadores::listar( Trabajadores::CESADO ) );
+		$vinculos = Trabajadores::vinculos( $todos );
 
 		return array_values(
 			array_filter(
 				$todos,
-				static function ( array $t ) use ( $desde, $hasta ): bool {
+				static function ( array $t ) use ( $desde, $hasta, $vinculos ): bool {
 					[ $inicio, $fin ] = Jornadas::periodoDe( $t, $desde, $hasta );
 
-					return $inicio <= $fin;
+					// Si estuvo cesado todo el mes (y volvió después), no entra.
+					return $inicio <= $fin && $vinculos[ (int) $t['id'] ]->algunDia( $inicio, $fin );
 				}
 			)
 		);
@@ -109,7 +111,9 @@ final class PrePlanillas {
 				$obs[] = 'cobra por horas';
 			}
 
-			if ( Trabajadores::CESADO === $t['estado'] ) {
+			if ( $f->diasVinculo ) {
+				$obs[] = 'honorario por ' . $f->diasVinculo[0] . ' de ' . $f->diasVinculo[1] . ' días' . ( $f->motivosVinculo ? ' (' . implode( '; ', $f->motivosVinculo ) . ')' : '' );
+			} elseif ( Trabajadores::CESADO === $t['estado'] ) {
 				$obs[] = 'cesó el ' . $t['fecha_cese'];
 			}
 

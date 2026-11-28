@@ -31,6 +31,7 @@ final class PantallaTrabajadores {
 		add_action( 'admin_post_pka_guardar_trabajador', array( self::class, 'guardar' ) );
 		add_action( 'admin_post_pka_enlace_activacion', array( self::class, 'enlace' ) );
 		add_action( 'admin_post_pka_cesar_trabajador', array( self::class, 'cesar' ) );
+		add_action( 'admin_post_pka_reincorporar_trabajador', array( self::class, 'reincorporar' ) );
 		add_action( 'admin_post_pka_sueldo_agregar', array( self::class, 'agregarSueldo' ) );
 		add_action( 'admin_post_pka_sueldo_anular', array( self::class, 'anularSueldo' ) );
 	}
@@ -52,6 +53,8 @@ final class PantallaTrabajadores {
 			self::formulario( $id ? Trabajadores::buscar( $id ) : null );
 		} elseif ( 'cesar' === $vista && $id ) {
 			self::formularioCese( Trabajadores::buscar( $id ) );
+		} elseif ( 'reincorporar' === $vista && $id ) {
+			self::formularioReincorporar( Trabajadores::buscar( $id ) );
 		} else {
 			self::lista();
 		}
@@ -107,7 +110,8 @@ final class PantallaTrabajadores {
 								Enlace de activación</a> |
 							<a href="<?php echo esc_url( add_query_arg( array( 'vista' => 'cesar', 'id' => $t['id'] ), $base ) ); ?>" class="pk-txt-error">Cesar</a>
 						<?php else : ?>
-							Cesado el <?php echo esc_html( (string) $t['fecha_cese'] ); ?>
+							Cesado el <?php echo esc_html( Trabajadores::fechaCorta( (string) $t['fecha_cese'] ) ); ?> |
+							<a href="<?php echo esc_url( self::urlReincorporar( (int) $t['id'] ) ); ?>">Reincorporar</a>
 						<?php endif; ?>
 						| <a href="<?php echo esc_url( PantallaAusencias::url( array( 'trabajador' => $t['id'] ) ) ); ?>">Ausencias</a>
 						<?php if ( current_user_can( Capacidades::AUDITORIA ) ) : ?>
@@ -405,6 +409,52 @@ final class PantallaTrabajadores {
 			<?php submit_button( 'Cesar', 'delete' ); ?>
 		</form>
 		<?php
+	}
+
+	public static function urlReincorporar( int $id ): string {
+		return add_query_arg( array( 'page' => self::SLUG, 'vista' => 'reincorporar', 'id' => $id ), admin_url( 'admin.php' ) );
+	}
+
+	/** @param array<string, mixed>|null $t */
+	private static function formularioReincorporar( ?array $t ): void {
+		if ( ! $t || Trabajadores::CESADO !== $t['estado'] ) {
+			echo '<p>Ese trabajador no existe o no está cesado.</p>';
+			return;
+		}
+
+		[ $min, $max ] = Trabajadores::rangoVuelta( $t );
+		?>
+		<h1>Reincorporar a <?php echo esc_html( Trabajadores::nombreCompleto( $t ) ); ?></h1>
+		<p>Vuelve a estar activo desde el día que indique. Los días entre su cese (el <?php echo esc_html( Trabajadores::fechaCorta( (string) $t['fecha_cese'] ) ); ?>) y su vuelta no cuentan: no son faltas y no se pagan. Su historial anterior se conserva.</p>
+		<p class="description">Si el cese fue un error, ponga el día siguiente al cese: así no queda ningún día fuera. Su celular y su llave siguen desactivados: después de reincorporarlo, envíele un enlace de activación. Si su honorario cambió, regístrelo en "Cómo se le paga".</p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="pka_reincorporar_trabajador">
+			<input type="hidden" name="id" value="<?php echo esc_attr( $t['id'] ); ?>">
+			<?php wp_nonce_field( 'pka_reincorporar_trabajador' ); ?>
+			<table class="form-table" role="presentation">
+				<tr><th scope="row"><label for="pka-fecha">Vuelve a trabajar el</label></th><td><input type="date" id="pka-fecha" name="fecha" required min="<?php echo esc_attr( $min ); ?>" max="<?php echo esc_attr( $max ); ?>" value="<?php echo esc_attr( $max ); ?>"></td></tr>
+				<tr><th scope="row"><label for="pka-motivo">Motivo</label></th><td><input type="text" id="pka-motivo" name="motivo" class="regular-text" required placeholder="Por ejemplo: vuelve para la campaña"></td></tr>
+			</table>
+			<?php submit_button( 'Reincorporar' ); ?>
+		</form>
+		<?php
+	}
+
+	public static function reincorporar(): void {
+		self::exigir( 'pka_reincorporar_trabajador' );
+
+		$id     = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
+		$fecha  = isset( $_POST['fecha'] ) ? sanitize_text_field( wp_unslash( $_POST['fecha'] ) ) : '';
+		$motivo = isset( $_POST['motivo'] ) ? sanitize_text_field( wp_unslash( $_POST['motivo'] ) ) : '';
+		$result = Trabajadores::reincorporar( $id, $fecha, $motivo );
+
+		if ( $result instanceof WP_Error ) {
+			Avisos::agregar( 'error', esc_html( $result->get_error_message() ) );
+			Menu::volver( self::SLUG, array( 'vista' => 'reincorporar', 'id' => $id ) );
+		}
+
+		Avisos::agregar( 'success', 'Reincorporado desde el ' . esc_html( Trabajadores::fechaCorta( $fecha ) ) . '. Para que vuelva a marcar, envíele un enlace de activación (abajo, en "Acceso").' );
+		Menu::volverA( PantallaFicha::url( $id, 'celular' ) );
 	}
 
 	public static function guardar(): void {

@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  * lo que RR.HH. haya cambiado.
  */
 final class Instalador {
-	public const VERSION_BD = '14';
+	public const VERSION_BD = '15';
 
 	private const OPCION_VERSION = 'pka_version_bd';
 
@@ -69,7 +69,7 @@ final class Instalador {
 		$c = $wpdb->get_charset_collate();
 		$t = array();
 
-		foreach ( array( 'trabajadores', 'horarios', 'horario_dias', 'motivos', 'marcas', 'revisiones', 'correcciones', 'credenciales', 'dispositivos', 'activaciones', 'redes', 'pantallas', 'auditoria', 'calendario', 'ausencias', 'sueldos', 'sobretiempo', 'avisos', 'pagos', 'recibos', 'solicitudes_celular', 'llaves_gerencia', 'horario_cambios', 'tardanzas', 'descuentos', 'horas_ajustes', 'constancias' ) as $tabla ) {
+		foreach ( array( 'trabajadores', 'horarios', 'horario_dias', 'motivos', 'marcas', 'revisiones', 'correcciones', 'credenciales', 'dispositivos', 'activaciones', 'redes', 'pantallas', 'auditoria', 'calendario', 'ausencias', 'sueldos', 'sobretiempo', 'avisos', 'pagos', 'recibos', 'solicitudes_celular', 'llaves_gerencia', 'horario_cambios', 'tardanzas', 'descuentos', 'horas_ajustes', 'constancias', 'reingresos' ) as $tabla ) {
 			$t[ $tabla ] = Tablas::nombre( $tabla );
 		}
 
@@ -446,6 +446,19 @@ final class Instalador {
 				motivo_anulacion varchar(255) NOT NULL DEFAULT '',
 				PRIMARY KEY  (id),
 				KEY trabajador_dia (trabajador_id,estado,dia)
+			) {$c};",
+
+			// Reincorporaciones (versión 15): cesó y volvió. Los días entre las dos fechas no cuentan.
+			"CREATE TABLE {$t['reingresos']} (
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				trabajador_id bigint(20) unsigned NOT NULL,
+				cese date NOT NULL,
+				reingreso date NOT NULL,
+				motivo varchar(255) NOT NULL DEFAULT '',
+				creado_por bigint(20) unsigned NOT NULL,
+				creado_en datetime NOT NULL,
+				PRIMARY KEY  (id),
+				KEY trabajador (trabajador_id)
 			) {$c};",
 
 			// En desuso desde la versión 5: las horas extra ya no se autorizan (son automáticas).
