@@ -273,6 +273,15 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
+### 01-12-2026 — versión 0.29.0: días de evento
+- **Control → Eventos**, solo gerencia. Se registra antes: nombre, fecha y quiénes van (áreas enteras o personas).
+- **Ese día cuenta su horario:** sin tardanza, sin comida descontada y sin extra. Las marcas reales se guardan igual.
+- **No se cuenta como falta ni tardanza:** no hay aviso de "no llegó" ni falta en el seguimiento. En Asistencia de hoy sale como Justificado, con el nombre del evento.
+- **Anular:** con motivo; vuelven a contar las marcas reales. BD v17.
+- **Por decidir con gerencia:** si el evento cae en el día libre de alguien (sábado, domingo o feriado), hoy no suma horas y se ajusta a mano.
+- **Arreglo durante la prueba:** en Asistencia de hoy, quien marcaba tarde en un evento salía "tarde". Ahora ese día se ignoran sus marcas.
+- **Pruebas:** 186 unitarias (`DiaDeEventoTest`, nueva) y 404 de punta a punta (sección 32, nueva).
+
 ### 01-12-2026 — versión 0.28.0: filtros
 - **Barra de filtros** en ocho pantallas: Dashboard, Asistencia de hoy, Registros, Resumen del mes, Informes, Calculadora, Contabilidad de horas y Perfiles.
   - Filtra por áreas (varias), persona, cargo, horario y forma de pago.
@@ -523,7 +532,7 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
   - [x] **Áreas:** pantalla Personas → Áreas, en la 0.26.0.
   - [x] **Roles y permisos** por módulo y por área, en la 0.27.0.
   - [x] **Filtros** en reportes y dashboards, en la 0.28.0: áreas (varias), persona, cargo, horario y forma de pago; los informes también por rango de fechas.
-  - [ ] **Día de evento:** se registra antes, solo gerencia, sin horas extra.
+  - [x] **Día de evento**, en la 0.29.0: se registra antes, solo gerencia, sin horas extra. Por decidir: si el evento cae en un día libre, hoy no suma horas.
   - [ ] **Cambio de feriado:** se pide antes, sin plazo, para cualquier feriado, día completo; lo aprueba gerencia.
   - [ ] **Cumpleaños:** calendario en la app y el panel. Se muestra por defecto, con opción de ocultarlo, y avisa a gerencia el día anterior.
 - [x] **Prueba piloto (pedido de Maycol, 28-11)**, en la 0.25.0: Seguridad y reglas → *Prueba piloto* para borrar lo registrado en la prueba y empezar de cero, con respaldo por mes, confirmación y cierre definitivo al pasar al uso real.

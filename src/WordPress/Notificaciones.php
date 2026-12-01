@@ -97,6 +97,7 @@ final class Notificaciones {
 		$ids       = array_map( static fn( array $t ): int => (int) $t['id'], $personas );
 		$marcas    = Marcas::delRango( $ids, $dia, $dia );
 		$ausencias = Ausencias::delRango( $ids, $dia, $dia );
+		$eventos   = Eventos::delRango( $ids, $dia, $dia );
 		$antes     = self::contar();
 
 		foreach ( $personas as $t ) {
@@ -104,8 +105,8 @@ final class Notificaciones {
 			$horario = Horarios::deTrabajador( $t, $dia );
 			$r       = ResumenDia::calcular( $marcas[ $id ][ $dia ] ?? array(), $horario, $dia, $zona, $ahora, $ausencias[ $id ][ $dia ] ?? null );
 
-			// Alguien que se dio de alta hoy no "faltó" esta mañana.
-			if ( Ajustes::local( (string) $t['creado_en'] ) > $dia ) {
+			// Alguien que se dio de alta hoy no "faltó" esta mañana; quien está en un evento, tampoco.
+			if ( Ajustes::local( (string) $t['creado_en'] ) > $dia || isset( $eventos[ $id ][ $dia ] ) ) {
 				continue;
 			}
 

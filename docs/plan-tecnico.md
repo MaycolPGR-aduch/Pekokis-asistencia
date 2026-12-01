@@ -295,6 +295,23 @@ Decidido el 14-11-2026, siguiendo las maquetas entregadas por Pekokis (`CONTEXTO
 - **Mis horas (T5/T6):** horas, extra y días completos (sin dinero), "Te falta marcar", calendario con cada día tocable y el detalle con sus pasos, otras salidas y correcciones pedidas. "Pedir corrección" manda la hora, qué pasó y un comentario a `POST /correcciones`.
 - **Perfil (T7):** DNI oculto; "Ver" lo trae con `POST /yo/dni` y queda en el historial.
 
+### 6.23 Días de evento (versión 0.29.0)
+
+- Tablas `eventos` (nombre, fecha, nota, estado, creado y anulado) y `evento_personas` (BD v17).
+- `WordPress\Eventos`:
+  - `crear()`: solo con fecha de hoy en adelante, con personas o áreas (todas sus personas activas). Llama a `Tardanzas::resincronizar` y registra `evento.crear`.
+  - `anular()` pide motivo y registra `evento.anular`.
+  - Consultas: `delRango( $ids, $desde, $hasta )` (trabajador => día => evento) y `de( $id, $dia )`.
+- `Nucleo\DiaDeEvento::marcas( $horario, $dia, $zona )`: entrada y fin de jornada a la hora del horario. Son solo para el cálculo y no se guardan. En un día libre no devuelve marcas.
+- `CalculoJornada::calcular( …, string $evento )`: guarda la propiedad `evento`, y el detalle dice "Evento: …".
+- `Jornadas::delRango()`: con evento, calcula con esas marcas y sin ausencia. Así no hay tardanza, extra ni comida descontada.
+- Además:
+  - `Tardanzas::sincronizar` no registra tardanza ese día.
+  - `Seguimiento` no lo cuenta como falta.
+  - `Notificaciones::revisar` no avisa "no llegó".
+  - `PantallaHoy::datos()` lo muestra como justificado con el nombre del evento.
+- Panel: `Admin\PantallaEventos` (`pka-eventos`, Control, `manage_options`), con la acción `pka_evento` (crear o anular).
+
 ### 6.22 Filtros en reportes y dashboards (versión 0.28.0)
 
 - `Admin\Filtros`:

@@ -61,7 +61,7 @@ final class Tardanzas {
 		}
 
 		$horario = Horarios::deTrabajador( $t, $dia );
-		$minutos = $entrada ? ResumenDia::minutosTardanza( $entrada->marcadoUtc, $horario, $dia, Ajustes::zona() ) : 0;
+		$minutos = $entrada && ! Eventos::de( $trabajadorId, $dia ) ? ResumenDia::minutosTardanza( $entrada->marcadoUtc, $horario, $dia, Ajustes::zona() ) : 0;
 
 		if ( $minutos <= 0 ) {
 			if ( $fila && self::VIGENTE === $fila['estado'] ) {

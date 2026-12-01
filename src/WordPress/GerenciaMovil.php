@@ -869,6 +869,7 @@ final class GerenciaMovil {
 				array( 'Horarios', $a( 'pka-horarios' ), Capacidades::HORARIOS ),
 				array( 'Feriados', $a( 'pka-calendario' ), Capacidades::HORARIOS ),
 				array( 'Ausencias', $a( 'pka-ausencias' ), Capacidades::GESTIONAR_PERSONAL ),
+				array( 'Eventos', $a( 'pka-eventos' ), 'manage_options' ),
 				array( 'Auditoría', $a( 'pka-historial' ), Capacidades::AUDITORIA ),
 			),
 			'Pagos'    => array(

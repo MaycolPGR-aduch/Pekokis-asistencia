@@ -44,7 +44,7 @@ $api = static function ( string $metodo, string $ruta, array $cuerpo = array() )
 };
 
 // ---- Preparación: tablas vacías, una red autorizada y la IP del "WiFi del taller".
-foreach ( array( 'trabajadores', 'marcas', 'auditoria', 'credenciales', 'dispositivos', 'activaciones', 'redes', 'correcciones', 'pantallas', 'revisiones', 'calendario', 'ausencias', 'sueldos', 'avisos', 'pagos', 'recibos', 'solicitudes_celular', 'llaves_gerencia', 'horario_cambios', 'tardanzas', 'descuentos', 'horas_ajustes', 'constancias', 'reingresos', 'areas' ) as $tabla ) {
+foreach ( array( 'trabajadores', 'marcas', 'auditoria', 'credenciales', 'dispositivos', 'activaciones', 'redes', 'correcciones', 'pantallas', 'revisiones', 'calendario', 'ausencias', 'sueldos', 'avisos', 'pagos', 'recibos', 'solicitudes_celular', 'llaves_gerencia', 'horario_cambios', 'tardanzas', 'descuentos', 'horas_ajustes', 'constancias', 'reingresos', 'areas', 'eventos', 'evento_personas' ) as $tabla ) {
 	$wpdb->query( 'TRUNCATE TABLE ' . Tablas::nombre( $tabla ) ); // phpcs:ignore
 }
 delete_option( \Pekokis\Asistencia\WordPress\PruebaPiloto::OPCION );
@@ -1882,6 +1882,47 @@ $_GET = array();
 $comprobar( 'El periodo pide las dos fechas en orden, hasta hoy', $mal31 instanceof WP_Error && $fut31 instanceof WP_Error && array( $de31, $ay31 ) === $ok31 );
 Trabajadores::cesar( (int) $a31, $hoy, 'Prueba' );
 Trabajadores::cesar( (int) $b31, $hoy, 'Prueba' );
+
+// ---- 32. Días de evento (0.29.0).
+WP_CLI::line( '32. Días de evento' );
+wp_set_current_user( 1 );
+$EV  = \Pekokis\Asistencia\WordPress\Eventos::class;
+$e32 = Trabajadores::guardar( array( 'dni' => '77000040', 'nombres' => 'Va Al', 'apellidos' => 'Evento', 'horario_id' => $hb26, 'areas' => array( 'Producción' ), 'cumpleanos_dia' => '1', 'cumpleanos_mes' => '1' ) );
+$wpdb->update( Tablas::nombre( 'trabajadores' ), array( 'creado_en' => '2026-01-05 12:00:00' ), array( 'id' => (int) $e32 ) );
+$hoyL32 = wp_date( 'Y-m-d', null, \Pekokis\Asistencia\WordPress\Ajustes::zona() );
+$comprobar( 'Un evento pide nombre, fecha que no haya pasado y quiénes van',
+	$EV::crear( array( 'nombre' => '', 'fecha' => $hoyL32, 'personas' => array( (int) $e32 ) ) ) instanceof WP_Error
+	&& $EV::crear( array( 'nombre' => 'Feria', 'fecha' => ( new DateTimeImmutable( $hoyL32 ) )->modify( '-1 day' )->format( 'Y-m-d' ), 'personas' => array( (int) $e32 ) ) ) instanceof WP_Error
+	&& $EV::crear( array( 'nombre' => 'Feria', 'fecha' => $hoyL32 ) ) instanceof WP_Error
+);
+$ev32 = $EV::crear( array( 'nombre' => 'Feria escolar', 'fecha' => $hoyL32, 'personas' => array( (int) $e32 ), 'nota' => 'Stand 12' ) );
+$porArea32 = $EV::crear( array( 'nombre' => 'Inventario', 'fecha' => ( new DateTimeImmutable( $hoyL32 ) )->modify( '+3 days' )->format( 'Y-m-d' ), 'areas' => array( 'Producción' ) ) );
+$comprobar( 'Se registra para personas o para un área entera', is_int( $ev32 ) && is_int( $porArea32 ) && in_array( (int) $e32, $EV::personas( (int) $porArea32 ), true ) && count( $EV::personas( (int) $porArea32 ) ) === count( \Pekokis\Asistencia\WordPress\Admin\FiltroArea::aplicar( Trabajadores::listar(), 'Producción' ) ) );
+$CM::marcaManual( (int) $e32, $hoyL32, '10:40', $A::ENTRADA, null, 'Llegó tarde al stand' );
+$h32  = \Pekokis\Asistencia\WordPress\Horarios::deTrabajador( Trabajadores::buscar( (int) $e32 ), $hoyL32 );
+$j32  = \Pekokis\Asistencia\WordPress\Jornadas::delRango( array( Trabajadores::buscar( (int) $e32 ) ), $hoyL32, $hoyL32 )[ (int) $e32 ][ $hoyL32 ] ?? null;
+$t32  = \Pekokis\Asistencia\WordPress\Tardanzas::delDia( (int) $e32, $hoyL32 );
+$comprobar( 'Ese día cuenta su horario: sin tardanza, sin extra ni comida descontada (o nada si es su día libre)',
+	$j32 && 'Feria escolar' === $j32->evento && 0 === $j32->minutosTardanza && 0 === $j32->minutosExtra
+	&& ( $h32->laborable ? $j32->minutosEsperados === $j32->minutosTrabajados : 0 === $j32->minutosTrabajados )
+	&& ( null === $t32 || \Pekokis\Asistencia\WordPress\Tardanzas::VIGENTE !== $t32['estado'] ),
+	$j32 ? wp_json_encode( array( $j32->estado, $j32->minutosTrabajados, $j32->minutosEsperados, $j32->minutosTardanza, $t32 ) ) : 'null'
+);
+$hoyD32 = \Pekokis\Asistencia\WordPress\Admin\PantallaHoy::datos();
+$fila32 = array_values( array_filter( $hoyD32['filas'], static fn( $f ) => (int) $f['t']['id'] === (int) $e32 ) )[0] ?? null;
+$comprobar( 'Asistencia de hoy lo muestra en el evento, no como falta ni tardanza', $fila32 && \Pekokis\Asistencia\Nucleo\ResumenDia::JUSTIFICADO === $fila32['r']->situacion && str_contains( $fila32['r']->detalle, 'Feria escolar' ), $fila32 ? $fila32['r']->situacion : 'sin fila' );
+$comprobar( 'Anular el evento vuelve a contar sus marcas reales', true === $EV::anular( (int) $ev32, 'Se suspendió' ) && '' === ( \Pekokis\Asistencia\WordPress\Jornadas::delRango( array( Trabajadores::buscar( (int) $e32 ) ), $hoyL32, $hoyL32 )[ (int) $e32 ][ $hoyL32 ]->evento ?? 'x' ) && $EV::anular( (int) $ev32, 'otra vez' ) instanceof WP_Error );
+// Un evento de hace unos días (registrado antes): sin faltas en el seguimiento.
+$p32 = ( new DateTimeImmutable( $hoy ) )->modify( '-2 days' )->format( 'Y-m-d' );
+$wpdb->insert( Tablas::nombre( 'eventos' ), array( 'nombre' => 'Evento pasado', 'fecha' => $p32, 'estado' => 'vigente', 'creado_por' => 1, 'creado_en' => gmdate( 'Y-m-d H:i:s' ) ) );
+$wpdb->insert( Tablas::nombre( 'evento_personas' ), array( 'evento_id' => (int) $wpdb->insert_id, 'trabajador_id' => (int) $e32 ) );
+$seg32 = array_map( static fn( $p ) => $p['dia'], \Pekokis\Asistencia\WordPress\Seguimiento::pendientes( array( (int) $e32 ), $hoy ) );
+$comprobar( 'El día del evento no sale como falta en el seguimiento', ! in_array( $p32, $seg32, true ), wp_json_encode( $seg32 ) );
+$comprobar( 'Queda en la auditoría', 2 <= (int) $wpdb->get_var( "SELECT COUNT(*) FROM " . Tablas::nombre( 'auditoria' ) . " WHERE accion LIKE 'evento.%'" ) ); // phpcs:ignore
+$htmlE32 = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaEventos::class, 'pintar' ) );
+$comprobar( 'Pantalla Eventos: registrar y la lista con su estado', str_contains( $htmlE32, '+ Nuevo evento' ) && str_contains( $htmlE32, 'Toda el área Producción' ) && str_contains( $htmlE32, 'Inventario' ) && str_contains( $htmlE32, 'Anulado' ) );
+$EV::anular( (int) $porArea32, 'Prueba' );
+Trabajadores::cesar( (int) $e32, $hoy, 'Prueba' );
 
 $comprobar( 'presencia por IP del taller', ( $_SERVER['REMOTE_ADDR'] = '203.0.113.10' ) && Presencia::enRedDelTaller() );
 

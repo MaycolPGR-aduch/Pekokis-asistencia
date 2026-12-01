@@ -32,6 +32,7 @@ final class Seguimiento {
 
 		$lista      = Trabajadores::listar();
 		$vinculos   = Trabajadores::vinculos( $lista );
+		$eventos    = Eventos::delRango( $alcance, $desde, $hasta );
 
 		foreach ( $lista as $t ) {
 			$id = (int) $t['id'];
@@ -50,8 +51,8 @@ final class Seguimiento {
 					break;
 				}
 
-				if ( ! $vinculos[ $id ]->activo( $dia ) ) {
-					continue; // Estaba cesado (volvió después).
+				if ( ! $vinculos[ $id ]->activo( $dia ) || isset( $eventos[ $id ][ $dia ] ) ) {
+					continue; // Estaba cesado (volvió después), o en un evento.
 				}
 
 				$delDia = $marcas[ $id ][ $dia ] ?? array();

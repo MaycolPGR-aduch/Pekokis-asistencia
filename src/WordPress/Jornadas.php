@@ -4,6 +4,7 @@ namespace Pekokis\Asistencia\WordPress;
 
 use DateTimeImmutable;
 use Pekokis\Asistencia\Nucleo\CalculoJornada;
+use Pekokis\Asistencia\Nucleo\DiaDeEvento;
 use Pekokis\Asistencia\Nucleo\JornadaAbierta;
 use Pekokis\Asistencia\Nucleo\PrePlanilla;
 
@@ -34,6 +35,7 @@ final class Jornadas {
 		$revisiones = self::revisiones( $ids, $desde, $hasta );
 		$ajustes    = HorasAjustes::delRango( $ids, $desde, $hasta );
 		$vinculos   = Trabajadores::vinculos( $trabajadores );
+		$eventos    = Eventos::delRango( $ids, $desde, $hasta );
 		$resultado  = array();
 
 		foreach ( $trabajadores as $t ) {
@@ -48,15 +50,20 @@ final class Jornadas {
 					continue;
 				}
 
+				// Día de evento: cuenta su horario tal cual (las marcas reales se conservan en el registro).
+				$horario = Horarios::deTrabajador( $t, $dia );
+				$evento  = $eventos[ $id ][ $dia ] ?? null;
+
 				$resultado[ $id ][ $dia ] = CalculoJornada::calcular(
-					$marcas[ $id ][ $dia ] ?? array(),
-					Horarios::deTrabajador( $t, $dia ),
+					$evento ? DiaDeEvento::marcas( $horario, $dia, $zona ) : ( $marcas[ $id ][ $dia ] ?? array() ),
+					$horario,
 					$dia,
 					$zona,
 					$reglas,
 					$revisiones,
-					$ausencias[ $id ][ $dia ] ?? null,
-					$ajustes[ $id ][ $dia ] ?? 0
+					$evento ? null : ( $ausencias[ $id ][ $dia ] ?? null ),
+					$ajustes[ $id ][ $dia ] ?? 0,
+					$evento ? $evento['nombre'] : ''
 				);
 			}
 		}

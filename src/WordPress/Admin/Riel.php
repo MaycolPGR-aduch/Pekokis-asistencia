@@ -24,6 +24,7 @@ final class Riel {
 		'pka-horarios'     => 'dashicons-clock',
 		'pka-calendario'   => 'dashicons-calendar-alt',
 		'pka-ausencias'    => 'dashicons-palmtree',
+		'pka-eventos'      => 'dashicons-tickets-alt',
 		'pka-historial'    => 'dashicons-shield',
 		'pka-sueldos'      => 'dashicons-money-alt',
 		'pka-horas'        => 'dashicons-backup',

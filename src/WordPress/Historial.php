@@ -20,7 +20,7 @@ final class Historial {
 		'trabajadores' => array( 'Trabajadores, celulares, ausencias y tardanzas', array( 'trabajador.', 'area.', 'rol.', 'activacion.', 'passkey.', 'celular.', 'permiso.', 'ausencia.', 'aviso.', 'tardanza.' ) ),
 		'marcas'       => array( 'Marcas y correcciones', array( 'marca.', 'correccion.' ) ),
 		'pagos'        => array( 'Pagos, honorarios, descuentos, horas y constancias', array( 'sobretiempo.', 'sueldo.', 'preplanilla.', 'pago.', 'recibo.', 'simulador.', 'descuento.', 'horas.', 'constancia.' ) ),
-		'ajustes'      => array( 'Ajustes, horarios, calendario, redes y pantallas', array( 'ajustes.', 'horario.', 'calendario.', 'red.', 'pantalla.', 'piloto.' ) ),
+		'ajustes'      => array( 'Ajustes, horarios, calendario, redes y pantallas', array( 'ajustes.', 'horario.', 'calendario.', 'red.', 'pantalla.', 'piloto.', 'evento.' ) ),
 		'exportes'     => array( 'Descargas y respaldos', array( 'registro.', 'respaldo.', 'historial.', 'informe.', 'reporte.' ) ),
 	);
 
@@ -29,6 +29,8 @@ final class Historial {
 		'trabajador.editar'      => 'Edición del perfil',
 		'trabajador.cesar'       => 'Cese',
 		'trabajador.reincorporar' => 'Reincorporación',
+		'evento.crear'           => 'Evento registrado',
+		'evento.anular'          => 'Evento anulado',
 		'rol.crear'              => 'Rol creado',
 		'rol.editar'             => 'Rol editado',
 		'rol.borrar'             => 'Rol borrado',

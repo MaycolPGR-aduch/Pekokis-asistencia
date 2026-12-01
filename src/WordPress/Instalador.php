@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  * lo que RR.HH. haya cambiado.
  */
 final class Instalador {
-	public const VERSION_BD = '16';
+	public const VERSION_BD = '17';
 
 	private const OPCION_VERSION = 'pka_version_bd';
 
@@ -72,7 +72,7 @@ final class Instalador {
 		$c = $wpdb->get_charset_collate();
 		$t = array();
 
-		foreach ( array( 'trabajadores', 'horarios', 'horario_dias', 'motivos', 'marcas', 'revisiones', 'correcciones', 'credenciales', 'dispositivos', 'activaciones', 'redes', 'pantallas', 'auditoria', 'calendario', 'ausencias', 'sueldos', 'sobretiempo', 'avisos', 'pagos', 'recibos', 'solicitudes_celular', 'llaves_gerencia', 'horario_cambios', 'tardanzas', 'descuentos', 'horas_ajustes', 'constancias', 'reingresos', 'areas' ) as $tabla ) {
+		foreach ( array( 'trabajadores', 'horarios', 'horario_dias', 'motivos', 'marcas', 'revisiones', 'correcciones', 'credenciales', 'dispositivos', 'activaciones', 'redes', 'pantallas', 'auditoria', 'calendario', 'ausencias', 'sueldos', 'sobretiempo', 'avisos', 'pagos', 'recibos', 'solicitudes_celular', 'llaves_gerencia', 'horario_cambios', 'tardanzas', 'descuentos', 'horas_ajustes', 'constancias', 'reingresos', 'areas', 'eventos', 'evento_personas' ) as $tabla ) {
 			$t[ $tabla ] = Tablas::nombre( $tabla );
 		}
 
@@ -449,6 +449,31 @@ final class Instalador {
 				motivo_anulacion varchar(255) NOT NULL DEFAULT '',
 				PRIMARY KEY  (id),
 				KEY trabajador_dia (trabajador_id,estado,dia)
+			) {$c};",
+
+			// Días de evento (versión 17): cuentan como trabajados según el horario de cada uno.
+			"CREATE TABLE {$t['eventos']} (
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				nombre varchar(120) NOT NULL,
+				fecha date NOT NULL,
+				nota varchar(255) NOT NULL DEFAULT '',
+				estado varchar(12) NOT NULL DEFAULT 'vigente',
+				creado_por bigint(20) unsigned NOT NULL,
+				creado_en datetime NOT NULL,
+				anulado_por bigint(20) unsigned NULL,
+				anulado_en datetime NULL,
+				motivo_anulacion varchar(255) NOT NULL DEFAULT '',
+				PRIMARY KEY  (id),
+				KEY fecha (estado,fecha)
+			) {$c};",
+
+			"CREATE TABLE {$t['evento_personas']} (
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				evento_id bigint(20) unsigned NOT NULL,
+				trabajador_id bigint(20) unsigned NOT NULL,
+				PRIMARY KEY  (id),
+				KEY evento (evento_id),
+				KEY trabajador (trabajador_id)
 			) {$c};",
 
 			// Catálogo de áreas (versión 16): Personas → Áreas. Los perfiles guardan los nombres.

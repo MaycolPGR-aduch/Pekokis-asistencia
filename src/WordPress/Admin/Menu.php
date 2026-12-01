@@ -38,6 +38,7 @@ final class Menu {
 		PantallaTrabajadores::registrar();
 		PantallaAreas::registrar();
 		PantallaRoles::registrar();
+		PantallaEventos::registrar();
 		add_action( 'admin_init', array( \Pekokis\Asistencia\WordPress\Roles::class, 'protegerPantalla' ) );
 		PantallaCelulares::registrar();
 		PantallaAjustes::registrar();
@@ -64,6 +65,7 @@ final class Menu {
 		add_submenu_page( $p, 'Horarios', 'Horarios', Capacidades::HORARIOS, PantallaHorarios::SLUG, array( PantallaHorarios::class, 'pintar' ) );
 		add_submenu_page( $p, 'Feriados y calendario', 'Feriados', Capacidades::HORARIOS, PantallaCalendario::SLUG, array( PantallaCalendario::class, 'pintar' ) );
 		add_submenu_page( $p, 'Ausencias justificadas', 'Ausencias', Capacidades::JUSTIFICAR, PantallaAusencias::SLUG, array( PantallaAusencias::class, 'pintar' ) );
+		add_submenu_page( $p, 'Eventos', 'Eventos', 'manage_options', PantallaEventos::SLUG, array( PantallaEventos::class, 'pintar' ) );
 		add_submenu_page( $p, 'Auditoría de cambios', 'Auditoría', Capacidades::AUDITORIA, PantallaHistorial::SLUG, array( PantallaHistorial::class, 'pintar' ) );
 
 		self::grupo( 'pagos', 'Pagos', current_user_can( Capacidades::VER_SUELDOS ) ? Capacidades::VER_SUELDOS : Capacidades::RECIBOS );

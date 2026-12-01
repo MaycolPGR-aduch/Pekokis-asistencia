@@ -74,6 +74,7 @@ final class CalculoJornada {
 		public readonly int $minutosTemprano = 0,   // Antes de la entrada (sin madrugada), aunque no cuenten como extra.
 		public readonly int $minutosAjuste = 0,     // Ajuste de gerencia (+ o −).
 		public readonly bool $conAusencia = false,  // Día con ausencia justificada (aunque tenga marcas).
+		public readonly string $evento = '',        // Día de evento (DiaDeEvento): su nombre.
 	) {
 	}
 
@@ -81,6 +82,7 @@ final class CalculoJornada {
 	 * @param Marca[]            $marcasDelDia Marcas efectivas del día laboral.
 	 * @param array<int, string> $revisiones   marca_id => "aprobada" | "rechazada".
 	 * @param string|null        $ausencia     Ausencia justificada del día ("Vacaciones"…).
+	 * @param string             $evento       Nombre del evento del día, si lo hay (las marcas vienen de DiaDeEvento).
 	 */
 	public static function calcular(
 		array $marcasDelDia,
@@ -91,7 +93,10 @@ final class CalculoJornada {
 		array $revisiones = array(),
 		?string $ausencia = null,
 		int $ajuste = 0,
+		string $evento = '',
 	): self {
+		$descanso = '' !== $evento ? 'Evento: ' . $evento : $horario->descanso;
+
 		$marcas  = MaquinaEstados::ordenar( $marcasDelDia );
 		$ventana = self::ventana( $horario, $dia, $zona );
 		$esperan = $ventana ? max( 0, intdiv( $ventana[1] - $ventana[0], 60 ) - $horario->refrigerioMin ) : 0;
@@ -107,7 +112,7 @@ final class CalculoJornada {
 			};
 
 			if ( 0 === $ajuste ) {
-				return new self( $estado, $horario->laborable, $tipo, $esperan, 0, 0, 0, 0, 0, 0, 0, $noTrabajado, 0, 0, 0, 0, 0, $ausencia ?? $horario->descanso, 0, 0, 0, null !== $ausencia );
+				return new self( $estado, $horario->laborable, $tipo, $esperan, 0, 0, 0, 0, 0, 0, 0, $noTrabajado, 0, 0, 0, 0, 0, $ausencia ?? $descanso, 0, 0, 0, null !== $ausencia, $evento );
 			}
 
 			// Sin marcas pero con un ajuste de gerencia: si le reconoce horas, el día no queda como falta.
@@ -244,11 +249,12 @@ final class CalculoJornada {
 			$domingo,
 			$feriado,
 			$pendientes,
-			$ausencia ?? $horario->descanso,
+			$ausencia ?? $descanso,
 			$madrugada,
 			$temprano,
 			$ajuste,
-			null !== $ausencia
+			null !== $ausencia,
+			$evento
 		);
 	}
 

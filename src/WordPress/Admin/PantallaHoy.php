@@ -67,6 +67,7 @@ final class PantallaHoy {
 		$cuentas = array_fill_keys( array_keys( self::SITUACIONES ), 0 );
 
 		$ausencias = Ausencias::delRango( $alcance, $dia, $dia );
+		$eventos   = \Pekokis\Asistencia\WordPress\Eventos::delRango( $alcance, $dia, $dia );
 
 		foreach ( Trabajadores::listar() as $t ) {
 			if ( is_array( $alcance ) && ! in_array( (int) $t['id'], $alcance, true ) ) {
@@ -75,7 +76,8 @@ final class PantallaHoy {
 
 			// Quien sigue en la jornada de ayer (pasó la medianoche) se muestra con esa jornada.
 			$diaT    = \Pekokis\Asistencia\WordPress\Jornadas::diaActual( (int) $t['id'], $ahora );
-			$resumen = ResumenDia::calcular( Marcas::delDia( (int) $t['id'], $diaT ), Horarios::deTrabajador( $t, $diaT ), $diaT, $zona, $ahora, $diaT === $dia ? ( $ausencias[ (int) $t['id'] ][ $dia ] ?? null ) : null );
+			$enEvento = $diaT === $dia && isset( $eventos[ (int) $t['id'] ][ $dia ] );
+			$resumen  = ResumenDia::calcular( $enEvento ? array() : Marcas::delDia( (int) $t['id'], $diaT ), Horarios::deTrabajador( $t, $diaT ), $diaT, $zona, $ahora, $diaT === $dia ? ( $ausencias[ (int) $t['id'] ][ $dia ] ?? ( isset( $eventos[ (int) $t['id'] ][ $dia ] ) ? 'Evento: ' . $eventos[ (int) $t['id'] ][ $dia ]['nombre'] : null ) ) : null );
 			$cuentas[ $resumen->situacion ]++;
 			$filas[] = array( 't' => $t, 'r' => $resumen, 'dia' => $diaT );
 		}
