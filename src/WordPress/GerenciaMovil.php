@@ -128,6 +128,13 @@ final class GerenciaMovil {
 	 * @return array{0: string, 1: string}
 	 */
 	public static function vista( string $vista ): array {
+		// Con un rol, cada vista sigue a su pantalla del panel; si no la incluye, se ve "Más".
+		$pantalla = array( 'inicio' => 'pka-dashboard', 'hoy' => 'pka-asistencia', 'solicitudes' => 'pka-solicitudes', 'pagos' => 'pka-pagos', 'recibos' => 'pka-recibos', 'persona' => 'pka-informe' )[ '' === $vista ? 'inicio' : $vista ] ?? '';
+
+		if ( '' !== $pantalla && ! \Pekokis\Asistencia\WordPress\Roles::pantallaPermitida( $pantalla ) ) {
+			$vista = 'mas';
+		}
+
 		ob_start();
 		$titulo = match ( $vista ) {
 			'hoy'         => self::hoy(),
@@ -872,7 +879,7 @@ final class GerenciaMovil {
 				array( 'Perfiles', $a( 'pka-trabajadores' ), Capacidades::GESTIONAR_PERSONAL ),
 				array( 'Áreas', $a( 'pka-areas' ), Capacidades::GESTIONAR_PERSONAL ),
 				array( 'Celulares y passkeys', $a( 'pka-celulares' ), Capacidades::GESTIONAR_PERSONAL ),
-				array( 'Delegar permisos', $a( 'pka-delegar' ), Capacidades::AJUSTES ),
+				array( 'Roles y permisos', $a( 'pka-roles' ), 'manage_options' ),
 			),
 			'Sistema'  => array(
 				array( 'Avisos de campaña', PantallaAjustes::url( 'campana' ), Capacidades::AJUSTES ),
@@ -884,7 +891,7 @@ final class GerenciaMovil {
 		);
 
 		foreach ( $grupos as $titulo => $enlaces ) {
-			$enlaces = array_filter( $enlaces, static fn( array $e ): bool => current_user_can( $e[2] ) );
+			$enlaces = array_filter( $enlaces, static fn( array $e ): bool => current_user_can( $e[2] ) && ( ! preg_match( '/page=(pka-[a-z-]+)/', (string) $e[1], $m ) || \Pekokis\Asistencia\WordPress\Roles::pantallaPermitida( $m[1] ) ) );
 
 			if ( ! $enlaces ) {
 				continue;

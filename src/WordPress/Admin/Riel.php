@@ -33,7 +33,7 @@ final class Riel {
 		'pka-trabajadores' => 'dashicons-admin-users',
 		'pka-areas'        => 'dashicons-category',
 		'pka-celulares'    => 'dashicons-smartphone',
-		'pka-delegar'      => 'dashicons-admin-network',
+		'pka-roles'        => 'dashicons-admin-network',
 		'pka-resumen'      => 'dashicons-chart-bar',
 		'pka-exportar'     => 'dashicons-download',
 		'pka-ajustes'      => 'dashicons-admin-generic',

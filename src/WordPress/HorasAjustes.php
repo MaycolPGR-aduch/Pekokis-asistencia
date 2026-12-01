@@ -62,6 +62,10 @@ final class HorasAjustes {
 			return new WP_Error( 'pka_no_existe', 'Ese trabajador no existe.' );
 		}
 
+		if ( Alcance::fuera( $trabajadorId ) ) {
+			return Alcance::error();
+		}
+
 		if ( Trabajadores::esPropio( $trabajadorId ) ) {
 			return new WP_Error( 'pka_propio', 'No puedes ajustar tus propias horas.' );
 		}
@@ -111,6 +115,10 @@ final class HorasAjustes {
 
 		if ( ! $fila ) {
 			return new WP_Error( 'pka_no_existe', 'Ese ajuste no existe o ya está anulado.' );
+		}
+
+		if ( Alcance::fuera( (int) $fila['trabajador_id'] ) ) {
+			return Alcance::error();
 		}
 
 		if ( Trabajadores::esPropio( (int) $fila['trabajador_id'] ) ) {

@@ -50,6 +50,10 @@ final class Correcciones {
 
 	/** El jefe registra una marca que faltó. Se aplica en el acto. */
 	public static function marcaManual( int $trabajadorId, string $fecha, string $hora, Accion $accion, ?string $motivo, string $justificacion ): int|WP_Error {
+		if ( Alcance::fuera( $trabajadorId ) ) {
+			return Alcance::error();
+		}
+
 		$datos = self::prepararAgregar( $trabajadorId, $fecha, $hora, $accion, $motivo, $justificacion );
 
 		if ( $datos instanceof WP_Error ) {
@@ -90,6 +94,10 @@ final class Correcciones {
 
 		if ( ! $fila ) {
 			return new WP_Error( 'pka_no_existe', 'Esa marca no existe.' );
+		}
+
+		if ( Alcance::fuera( (int) $fila['trabajador_id'] ) ) {
+			return Alcance::error();
 		}
 
 		$restantes = array_filter( Marcas::delDia( (int) $fila['trabajador_id'], $fila['dia_laboral'] ), static fn( Marca $m ): bool => $m->id !== $marcaId );
@@ -136,6 +144,10 @@ final class Correcciones {
 	 * @param array<string, string> $horas paso => "HH:MM" o ''.
 	 */
 	public static function editarDia( int $trabajadorId, string $dia, array $horas, string $justificacion ): true|WP_Error {
+		if ( Alcance::fuera( $trabajadorId ) ) {
+			return Alcance::error();
+		}
+
 		$justificacion = trim( $justificacion );
 
 		if ( '' === $justificacion ) {
@@ -241,6 +253,10 @@ final class Correcciones {
 			return $c;
 		}
 
+		if ( Alcance::fuera( (int) $c['trabajador_id'] ) ) {
+			return Alcance::error();
+		}
+
 		$pedida = new DateTimeImmutable( $c['marcado_utc'], new DateTimeZone( 'UTC' ) );
 		$local  = $pedida->setTimezone( Ajustes::zona() );
 
@@ -282,6 +298,10 @@ final class Correcciones {
 
 		if ( $c instanceof WP_Error ) {
 			return $c;
+		}
+
+		if ( Alcance::fuera( (int) $c['trabajador_id'] ) ) {
+			return Alcance::error();
 		}
 
 		if ( '' === trim( $nota ) ) {

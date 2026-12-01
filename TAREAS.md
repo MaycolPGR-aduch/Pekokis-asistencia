@@ -273,6 +273,20 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
+### 01-12-2026 — versión 0.27.0: roles y permisos
+- **Personas → Roles y permisos**, solo para el administrador. Reemplaza a "Delegar permisos".
+  - **Roles con nombre:** se elige qué módulos ve cada rol, entre 11. En Registros se elige además "Solo ver" o "Ver y corregir".
+  - **Alcance:** todo el taller o solo ciertas áreas.
+  - **Dar acceso:** a un trabajador (si no entra al panel, se le crea el acceso por correo) o a otro usuario. También se cambia el rol o se quita el acceso.
+- **Con un rol:**
+  - El menú muestra solo sus pantallas, y las demás se niegan.
+  - Con áreas: solo ve a esas personas en las listas, informes, Excel y pagos.
+  - No puede corregir, aprobar, justificar ni editar a personas de otras áreas.
+  - El administrador sigue viendo todo.
+- **Quien tenía permisos sueltos** (versión anterior) aparece para elegirle un rol.
+- **Pruebas:** 183 unitarias y 390 de punta a punta (sección 30, nueva).
+- **Guía para Maycol:** manual → "Roles y permisos". Fila 46 de la guía de despliegue.
+
 ### 01-12-2026 — versión 0.26.0: áreas
 - Gerencia pidió seis cambios. Maycol respondió las preguntas del análisis (detalle en "Pedidos de gerencia del 01-12"). Se hacen en este orden:
   1. Áreas.
@@ -498,7 +512,7 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 - [x] **Bloque 4:** la comida flexible ya funciona así; no hay cambios.
 - [ ] **Pedidos de gerencia del 01-12** (decididos con Maycol el 01-12):
   - [x] **Áreas:** pantalla Personas → Áreas, en la 0.26.0.
-  - [ ] **Roles y permisos** por módulo y por área.
+  - [x] **Roles y permisos** por módulo y por área, en la 0.27.0.
   - [ ] **Filtros** en reportes y dashboards: áreas (varias), persona, cargo, horario, forma de pago, estado y rango de fechas.
   - [ ] **Día de evento:** se registra antes, solo gerencia, sin horas extra.
   - [ ] **Cambio de feriado:** se pide antes, sin plazo, para cualquier feriado, día completo; lo aprueba gerencia.

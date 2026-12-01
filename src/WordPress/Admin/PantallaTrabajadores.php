@@ -47,6 +47,11 @@ final class PantallaTrabajadores {
 		echo '<div class="wrap">';
 		Avisos::mostrar();
 
+		if ( $id && \Pekokis\Asistencia\WordPress\Alcance::fuera( $id ) ) {
+			echo '<p>' . esc_html( \Pekokis\Asistencia\WordPress\Alcance::MENSAJE ) . '</p></div>';
+			return;
+		}
+
 		if ( 'ficha' === $vista && $id && Trabajadores::buscar( $id ) ) {
 			PantallaFicha::pintar( Trabajadores::buscar( $id ) );
 		} elseif ( 'editar' === $vista ) {

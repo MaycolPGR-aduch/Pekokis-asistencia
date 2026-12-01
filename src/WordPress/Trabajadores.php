@@ -60,11 +60,14 @@ final class Trabajadores {
 			$where .= $wpdb->prepare( ' AND ( t.nombres LIKE %s OR t.apellidos LIKE %s OR t.dni LIKE %s OR t.area LIKE %s )', $like, $like, $like, $like );
 		}
 
+		// Con un rol por áreas, solo las personas de esas áreas (en todas las pantallas e informes).
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		return $wpdb->get_results(
-			"SELECT t.*, ( SELECT COUNT(*) FROM {$c} c WHERE c.trabajador_id = t.id AND c.revocada_en IS NULL ) AS celulares
-			FROM {$t} t WHERE {$where} ORDER BY t.apellidos, t.nombres",
-			ARRAY_A
+		return Alcance::filtrar(
+			(array) $wpdb->get_results(
+				"SELECT t.*, ( SELECT COUNT(*) FROM {$c} c WHERE c.trabajador_id = t.id AND c.revocada_en IS NULL ) AS celulares
+				FROM {$t} t WHERE {$where} ORDER BY t.apellidos, t.nombres",
+				ARRAY_A
+			)
 		);
 	}
 
@@ -80,6 +83,11 @@ final class Trabajadores {
 		$datos   = ValidacionTrabajador::normalizar( $entrada + array( 'areas_conocidas' => Areas::nombres( true ) ) );
 		$errores = ValidacionTrabajador::errores( $datos );
 		$tabla   = Tablas::nombre( 'trabajadores' );
+
+		// Con un rol por áreas: solo personas de sus áreas, y deben seguir en alguna de ellas.
+		if ( ( null !== $id && Alcance::fuera( $id ) ) || ( Alcance::limitado() && ! array_intersect( array_map( array( ValidacionTrabajador::class, 'claveArea' ), Alcance::areas() ), array_map( array( ValidacionTrabajador::class, 'claveArea' ), ValidacionTrabajador::areas( (string) $datos['area'] ) ) ) ) ) {
+			return new WP_Error( 'pka_alcance', 'Solo puedes registrar o editar personas de tus áreas: ' . implode( ', ', Alcance::areas() ) . '.' );
+		}
 
 		if ( ! isset( $errores['horario_id'] ) && ! self::existeHorario( $datos['horario_id'] ) ) {
 			$errores['horario_id'] = 'Ese horario no existe.';
@@ -178,6 +186,10 @@ final class Trabajadores {
 			return new WP_Error( 'pka_no_existe', 'Ese trabajador no existe o ya está cesado.' );
 		}
 
+		if ( Alcance::fuera( $id ) ) {
+			return Alcance::error();
+		}
+
 		if ( ! ValidacionTrabajador::esFecha( $fecha ) ) {
 			return new WP_Error( 'pka_fecha', 'La fecha de cese no es válida.' );
 		}
@@ -227,6 +239,10 @@ final class Trabajadores {
 
 		if ( null === $antes || self::CESADO !== $antes['estado'] ) {
 			return new WP_Error( 'pka_no_existe', 'Ese trabajador no existe o no está cesado.' );
+		}
+
+		if ( Alcance::fuera( $id ) ) {
+			return Alcance::error();
 		}
 
 		if ( ! ValidacionTrabajador::esFecha( $fecha ) ) {

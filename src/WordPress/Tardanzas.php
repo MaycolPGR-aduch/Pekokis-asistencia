@@ -199,6 +199,10 @@ final class Tardanzas {
 			return new WP_Error( 'pka_no_existe', 'Esa tardanza no existe o ya no cuenta.' );
 		}
 
+		if ( Alcance::fuera( (int) $fila['trabajador_id'] ) ) {
+			return Alcance::error();
+		}
+
 		if ( Trabajadores::esPropio( (int) $fila['trabajador_id'] ) ) {
 			return new WP_Error( 'pka_propio', 'No puedes justificar tus propias tardanzas: lo hace otra persona de gerencia.' );
 		}
@@ -247,6 +251,10 @@ final class Tardanzas {
 
 		if ( ! current_user_can( Capacidades::JUSTIFICAR ) ) {
 			return new WP_Error( 'pka_permiso', 'Solo gerencia puede reiniciar el conteo.' );
+		}
+
+		if ( Alcance::fuera( $trabajadorId ) ) {
+			return Alcance::error();
 		}
 
 		if ( Trabajadores::esPropio( $trabajadorId ) ) {

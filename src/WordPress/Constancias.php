@@ -126,6 +126,10 @@ final class Constancias {
 			return new WP_Error( 'pka_constancia', 'Esa constancia no existe o fue anulada.' );
 		}
 
+		if ( Alcance::fuera( (int) $fila['trabajador_id'] ) ) {
+			return Alcance::error();
+		}
+
 		if ( Trabajadores::esPropio( (int) $fila['trabajador_id'] ) ) {
 			return new WP_Error( 'pka_propio', 'No puedes revisar tu propia constancia.' );
 		}

@@ -17,7 +17,7 @@ final class Historial {
 
 	/** Grupos para el filtro: etiqueta => prefijos de acción. */
 	public const GRUPOS = array(
-		'trabajadores' => array( 'Trabajadores, celulares, ausencias y tardanzas', array( 'trabajador.', 'area.', 'activacion.', 'passkey.', 'celular.', 'permiso.', 'ausencia.', 'aviso.', 'tardanza.' ) ),
+		'trabajadores' => array( 'Trabajadores, celulares, ausencias y tardanzas', array( 'trabajador.', 'area.', 'rol.', 'activacion.', 'passkey.', 'celular.', 'permiso.', 'ausencia.', 'aviso.', 'tardanza.' ) ),
 		'marcas'       => array( 'Marcas y correcciones', array( 'marca.', 'correccion.' ) ),
 		'pagos'        => array( 'Pagos, honorarios, descuentos, horas y constancias', array( 'sobretiempo.', 'sueldo.', 'preplanilla.', 'pago.', 'recibo.', 'simulador.', 'descuento.', 'horas.', 'constancia.' ) ),
 		'ajustes'      => array( 'Ajustes, horarios, calendario, redes y pantallas', array( 'ajustes.', 'horario.', 'calendario.', 'red.', 'pantalla.', 'piloto.' ) ),
@@ -29,6 +29,11 @@ final class Historial {
 		'trabajador.editar'      => 'Edición del perfil',
 		'trabajador.cesar'       => 'Cese',
 		'trabajador.reincorporar' => 'Reincorporación',
+		'rol.crear'              => 'Rol creado',
+		'rol.editar'             => 'Rol editado',
+		'rol.borrar'             => 'Rol borrado',
+		'rol.asignar'            => 'Rol asignado',
+		'rol.quitar'             => 'Acceso al panel quitado',
 		'area.crear'             => 'Área creada',
 		'area.renombrar'         => 'Área renombrada',
 		'area.unir'              => 'Áreas unidas',

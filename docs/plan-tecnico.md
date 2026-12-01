@@ -295,6 +295,29 @@ Decidido el 14-11-2026, siguiendo las maquetas entregadas por Pekokis (`CONTEXTO
 - **Mis horas (T5/T6):** horas, extra y días completos (sin dinero), "Te falta marcar", calendario con cada día tocable y el detalle con sus pasos, otras salidas y correcciones pedidas. "Pedir corrección" manda la hora, qué pasó y un comentario a `POST /correcciones`.
 - **Perfil (T7):** DNI oculto; "Ver" lo trae con `POST /yo/dni` y queda en el historial.
 
+### 6.21 Roles y permisos (versión 0.27.0)
+
+- `WordPress\Roles`: los roles van en la opción `pka_roles` (clave => nombre, modulos, alcance todo/areas y áreas) y el rol de cada usuario en su meta `pka_rol`.
+  - `MODULOS`: cada módulo da sus capacidades por nivel (si, o ver/cambiar en Registros) y sus pantallas (slugs).
+  - `capacidades()` suma las de los módulos y agrega `VER_TODO` si el alcance es todo el taller. `pantallas()` lista las pantallas del rol.
+  - `asignar()`: el rol de WordPress pasa a `pka_delegado`, sin capacidades propias. Se guarda la meta, se recalculan las capacidades y se borra la meta antigua `pka_delegado`. Nunca a un administrador ni a uno mismo.
+  - `quitar()` saca la meta y las 12 capacidades. `guardar()` recalcula a todos los que tienen ese rol. `borrar()` solo funciona si nadie lo tiene.
+  - Auditoría: `rol.*`.
+- Pantallas:
+  - `protegerPantalla()` (admin_init) niega las páginas `pka-*` que el rol no incluye; el Dashboard redirige a la primera permitida.
+  - `Menu::recortar()` deja en el submenú solo las pantallas del rol, con sus títulos de grupo.
+  - `GerenciaMovil::vista()` y su menú "Más" siguen las mismas pantallas.
+- `WordPress\Alcance` (`PantallaHoy::alcance()` lo usa):
+  - Con un rol por áreas, `ids()` devuelve las personas de esas áreas (en cualquier estado). Con `VER_TODO`, null. Si no, el equipo del jefe (versión anterior).
+  - `filtrar()` se aplica en `Trabajadores::listar()`, así que llega a todas las listas, informes, Excel y pagos.
+  - `fuera()` + `error()` frenan las escrituras sobre personas de otras áreas en:
+    - correcciones, revisiones y horarios (cambios y asignar);
+    - celulares (aprobar, rechazar, liberar);
+    - ausencias, tardanzas, ajustes de horas, descuentos, pagos, sueldos, recibos y constancias;
+    - trabajadores: guardar, cesar y reincorporar. Al crear o editar, la persona debe quedar en alguna de sus áreas.
+  - La ficha y las vistas por persona de un área ajena muestran el aviso.
+- Panel: `Admin\PantallaRoles` (`pka-roles`, `manage_options`) reemplaza a Delegar permisos en el menú. Su acción es `pka_rol`. `asignarPersona( "t:ID" | "u:ID" )` crea el acceso con `PantallaDelegar::crearAcceso` si hace falta. `PantallaDelegar::delegar()` sigue para los permisos sueltos antiguos.
+
 ### 6.20 Catálogo de áreas (versión 0.26.0)
 
 - Tabla `areas` (BD v16): nombre, clave (`ValidacionTrabajador::claveArea`, única), archivada, creado_por y creado_en.

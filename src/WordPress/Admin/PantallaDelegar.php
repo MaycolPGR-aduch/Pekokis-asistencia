@@ -13,7 +13,9 @@ use WP_User;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Asistencia → Delegar permisos (maquetas G17).
+ * Asistencia → Delegar permisos (maquetas G17). Desde la 0.27.0 el menú usa
+ * Roles y permisos (PantallaRoles); esto queda para los permisos sueltos de la
+ * versión anterior y para crear el acceso de un trabajador.
  *
  * El supervisor es gerencia (RR.HH. o administrador). Un trabajador recibe solo
  * los permisos que se le encienden aquí, como capacidades de su propio usuario
@@ -252,7 +254,7 @@ final class PantallaDelegar {
 	}
 
 	/** Usuario de WordPress solo para el panel (rol sin permisos propios); le llega un correo para elegir su contraseña. */
-	private static function crearAcceso( array $t, string $correo ): WP_User|WP_Error {
+	public static function crearAcceso( array $t, string $correo ): WP_User|WP_Error {
 		if ( ! is_email( $correo ) ) {
 			return new WP_Error( 'pka_correo', 'Escribe un correo válido: ahí le llegará el enlace para elegir su contraseña.' );
 		}

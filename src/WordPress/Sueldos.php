@@ -64,6 +64,10 @@ final class Sueldos {
 			return new WP_Error( 'pka_no_existe', 'Ese trabajador no existe.' );
 		}
 
+		if ( Alcance::fuera( $trabajadorId ) ) {
+			return Alcance::error();
+		}
+
 		if ( Trabajadores::esPropio( $trabajadorId ) ) {
 			return new WP_Error( 'pka_propio', 'No puedes registrar tu propio honorario: lo hace otra persona de gerencia o un administrador.' );
 		}
@@ -133,6 +137,10 @@ final class Sueldos {
 
 		if ( ! $fila ) {
 			return new WP_Error( 'pka_no_existe', 'Ese registro no existe o ya está anulado.' );
+		}
+
+		if ( Alcance::fuera( (int) $fila['trabajador_id'] ) ) {
+			return Alcance::error();
 		}
 
 		if ( Trabajadores::esPropio( (int) $fila['trabajador_id'] ) ) {

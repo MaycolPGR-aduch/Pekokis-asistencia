@@ -48,9 +48,12 @@ foreach ( array( 'trabajadores', 'marcas', 'auditoria', 'credenciales', 'disposi
 	$wpdb->query( 'TRUNCATE TABLE ' . Tablas::nombre( $tabla ) ); // phpcs:ignore
 }
 delete_option( \Pekokis\Asistencia\WordPress\PruebaPiloto::OPCION );
-if ( $u = get_user_by( 'login', 'prueba28' ) ) { // De una corrida anterior que se cortó.
-	require_once ABSPATH . 'wp-admin/includes/user.php';
-	wp_delete_user( $u->ID );
+delete_option( \Pekokis\Asistencia\WordPress\Roles::OPCION );
+foreach ( array( 'prueba28', 'supervisa.produccion' ) as $login ) { // De una corrida anterior que se cortó.
+	if ( $u = get_user_by( 'login', $login ) ) {
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		wp_delete_user( $u->ID );
+	}
 }
 $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_pka\\_%' OR option_name LIKE '\\_transient\\_timeout\\_pka\\_%'" ); // phpcs:ignore
 $_COOKIE = array();
@@ -1746,6 +1749,78 @@ $comprobar( 'Pantallas: Áreas con su tabla, y el perfil ofrece las áreas del c
 	str_contains( $htmlA29, '+ Crear área' ) && str_contains( $htmlA29, '>Producción<' ) && str_contains( $htmlA29, 'Unir' ) && str_contains( $htmlP29, 'value="Corte"' )
 );
 Trabajadores::cesar( (int) $w29, $hoy, 'Prueba' );
+
+// ---- 30. Roles y permisos por módulo y por área (0.27.0).
+WP_CLI::line( '30. Roles y permisos' );
+wp_set_current_user( 1 );
+$RO = \Pekokis\Asistencia\WordPress\Roles::class;
+$AL = \Pekokis\Asistencia\WordPress\Alcance::class;
+delete_option( $RO::OPCION );
+$comprobar( 'Un rol pide nombre, al menos un módulo y, si es por áreas, al menos un área',
+	$RO::guardar( array( 'nombre' => '', 'modulos' => array( 'hoy' => 'si' ) ) ) instanceof WP_Error
+	&& $RO::guardar( array( 'nombre' => 'Vacío', 'modulos' => array() ) ) instanceof WP_Error
+	&& $RO::guardar( array( 'nombre' => 'Sin área', 'modulos' => array( 'hoy' => 'si' ), 'alcance' => 'areas', 'areas' => array() ) ) instanceof WP_Error
+);
+$rol30 = $RO::guardar( array( 'nombre' => 'Supervisor de producción', 'modulos' => array( 'hoy' => 'si', 'registros' => 'cambiar', 'sueldos' => '' ), 'alcance' => 'areas', 'areas' => array( 'Producción' ) ) );
+$p30   = Trabajadores::guardar( array( 'dni' => '77000035', 'nombres' => 'Supervisa', 'apellidos' => 'Produccion', 'horario_id' => $hb26, 'areas' => array( 'Producción' ), 'correo' => 'sup30@example.test', 'cumpleanos_dia' => '1', 'cumpleanos_mes' => '1' ) );
+$q30   = Trabajadores::guardar( array( 'dni' => '77000036', 'nombres' => 'Trabaja', 'apellidos' => 'Produccion', 'horario_id' => $hb26, 'areas' => array( 'Producción' ), 'cumpleanos_dia' => '1', 'cumpleanos_mes' => '1' ) );
+$o30   = Trabajadores::guardar( array( 'dni' => '77000037', 'nombres' => 'Trabaja', 'apellidos' => 'Ventas', 'horario_id' => $hb26, 'area_otra' => 'Ventas', 'cumpleanos_dia' => '1', 'cumpleanos_mes' => '1' ) );
+$asig30 = \Pekokis\Asistencia\WordPress\Admin\PantallaRoles::asignarPersona( 't:' . $p30, (string) $rol30, 'sup30@example.test' );
+$uid30  = (int) Trabajadores::buscar( (int) $p30 )['user_id'];
+$u30    = get_userdata( $uid30 );
+$comprobar( 'Dar acceso a un trabajador le crea su usuario con solo los permisos del rol (sin sueldos ni "ver todo")',
+	is_string( $rol30 ) && true === $asig30 && $uid30 && user_can( $u30, $C::VER_EQUIPO ) && user_can( $u30, $C::APROBAR ) && ! user_can( $u30, $C::VER_TODO ) && ! user_can( $u30, $C::VER_SUELDOS ) && in_array( $C::ROL_DELEGADO, (array) $u30->roles, true ),
+	wp_json_encode( array( $rol30, $asig30 instanceof WP_Error ? $asig30->get_error_message() : $asig30 ) )
+);
+$comprobar( 'A un administrador o a uno mismo no se le asigna rol', $RO::asignar( 1, (string) $rol30 ) instanceof WP_Error );
+
+wp_set_current_user( $uid30 );
+$lista30 = array_map( static fn( $t ) => (int) $t['id'], Trabajadores::listar() );
+$comprobar( 'Con rol por área solo ve a las personas de Producción (listas, alcance e informes)',
+	$AL::limitado() && in_array( (int) $q30, $lista30, true ) && ! in_array( (int) $o30, $lista30, true )
+	&& ! in_array( (int) $o30, (array) \Pekokis\Asistencia\WordPress\Admin\PantallaHoy::alcance(), true )
+	&& ! in_array( (int) $o30, array_map( static fn( $t ) => (int) $t['id'], \Pekokis\Asistencia\WordPress\Informes::personas( substr( $hoy, 0, 7 ), null ) ), true )
+);
+$fuera30  = $CM::marcaManual( (int) $o30, $hoy, '09:00', $A::ENTRADA, null, 'Prueba de alcance' );
+$dentro30 = $CM::marcaManual( (int) $q30, $hoy, '09:00', $A::ENTRADA, null, 'Prueba de alcance' );
+$comprobar( 'Corrige a alguien de su área, pero no de otra; tampoco edita perfiles de otra área',
+	$fuera30 instanceof WP_Error && 'pka_alcance' === $fuera30->get_error_code() && is_int( $dentro30 )
+	&& Trabajadores::guardar( array( 'dni' => '77000037', 'nombres' => 'X', 'apellidos' => 'Y', 'horario_id' => $hb26, 'area_otra' => 'Ventas' ), (int) $o30 ) instanceof WP_Error,
+	wp_json_encode( array( $fuera30 instanceof WP_Error ? $fuera30->get_error_code() : $fuera30, $dentro30 instanceof WP_Error ? $dentro30->get_error_message() : $dentro30 ) )
+);
+$GLOBALS['menu']    = array();
+$GLOBALS['submenu'] = array();
+\Pekokis\Asistencia\WordPress\Admin\Menu::menu();
+$slugs30 = array_column( $GLOBALS['submenu']['pka-dashboard'] ?? array(), 2 );
+$comprobar( 'El menú muestra solo sus pantallas (Hoy, Solicitudes, Registros, Informe) y el Dashboard lo lleva a la primera',
+	in_array( 'pka-asistencia', $slugs30, true ) && in_array( 'pka-registros', $slugs30, true ) && ! in_array( 'pka-dashboard', $slugs30, true ) && ! in_array( 'pka-pagos', $slugs30, true ) && ! in_array( 'pka-roles', $slugs30, true )
+	&& ! $RO::pantallaPermitida( 'pka-resumen' ) && str_contains( $RO::primeraPantalla(), 'page=pka-asistencia' )
+	&& 'Más' === \Pekokis\Asistencia\WordPress\GerenciaMovil::vista( 'pagos' )[0],
+	wp_json_encode( $slugs30 )
+);
+
+wp_set_current_user( 1 );
+$RO::guardar( array( 'nombre' => 'Supervisor de producción', 'modulos' => array( 'hoy' => 'si', 'registros' => 'ver' ), 'alcance' => 'todo' ), (string) $rol30 );
+$u30 = get_userdata( $uid30 );
+$comprobar( 'Al editar el rol se actualizan sus permisos: ahora todo el taller y solo ver', user_can( $u30, $C::VER_TODO ) && ! user_can( $u30, $C::APROBAR ) && user_can( $u30, $C::VER_EQUIPO ) );
+$comprobar( 'Un rol en uso no se borra; al quitar el acceso se queda sin permisos y ya se puede borrar',
+	$RO::borrar( (string) $rol30 ) instanceof WP_Error && true === $RO::quitar( $uid30 ) && ! user_can( get_userdata( $uid30 ), $C::VER_EQUIPO ) && null === $RO::delUsuario( $uid30 ) && true === $RO::borrar( (string) $rol30 )
+);
+$comprobar( 'Queda en la auditoría', 5 <= (int) $wpdb->get_var( "SELECT COUNT(*) FROM " . Tablas::nombre( 'auditoria' ) . " WHERE accion LIKE 'rol.%'" ) ); // phpcs:ignore
+$RO::guardar( array( 'nombre' => 'Contabilidad', 'modulos' => array( 'sueldos' => 'si', 'recibos' => 'si', 'informes' => 'si' ), 'alcance' => 'todo' ) );
+$htmlR30 = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaRoles::class, 'pintar' ) );
+$_GET    = array( 'rol' => 'nuevo' );
+$htmlN30 = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaRoles::class, 'pintar' ) );
+$_GET    = array();
+$comprobar( 'Pantalla Roles y permisos: los roles con su resumen, dar acceso y el formulario con módulos y áreas',
+	str_contains( $htmlR30, 'Contabilidad' ) && str_contains( $htmlR30, 'Dar acceso' ) && str_contains( $htmlN30, 'Qué partes del panel ve' ) && str_contains( $htmlN30, 'Solo las personas de estas áreas' ) && str_contains( $htmlN30, 'Solo a propósito' )
+);
+delete_option( $RO::OPCION );
+require_once ABSPATH . 'wp-admin/includes/user.php';
+wp_delete_user( $uid30 );
+foreach ( array( $p30, $q30, $o30 ) as $x30 ) {
+	Trabajadores::cesar( (int) $x30, $hoy, 'Prueba' );
+}
 
 $comprobar( 'presencia por IP del taller', ( $_SERVER['REMOTE_ADDR'] = '203.0.113.10' ) && Presencia::enRedDelTaller() );
 

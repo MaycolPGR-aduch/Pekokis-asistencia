@@ -63,6 +63,10 @@ final class Descuentos {
 			return new WP_Error( 'pka_no_existe', 'Ese trabajador no existe.' );
 		}
 
+		if ( Alcance::fuera( $trabajadorId ) ) {
+			return Alcance::error();
+		}
+
 		if ( Trabajadores::esPropio( $trabajadorId ) ) {
 			return new WP_Error( 'pka_propio', 'No puedes registrar un descuento en tu propio pago.' );
 		}
@@ -118,6 +122,10 @@ final class Descuentos {
 
 		if ( ! $fila ) {
 			return new WP_Error( 'pka_no_existe', 'Ese descuento no existe o ya está anulado.' );
+		}
+
+		if ( Alcance::fuera( (int) $fila['trabajador_id'] ) ) {
+			return Alcance::error();
 		}
 
 		if ( Trabajadores::esPropio( (int) $fila['trabajador_id'] ) ) {

@@ -174,6 +174,10 @@ final class Recibos {
 			return new WP_Error( 'pka_recibo', 'Ese recibo no existe o fue anulado.' );
 		}
 
+		if ( Alcance::fuera( (int) $fila['trabajador_id'] ) ) {
+			return Alcance::error();
+		}
+
 		if ( Trabajadores::esPropio( (int) $fila['trabajador_id'] ) ) {
 			return new WP_Error( 'pka_propio', 'No puedes revisar tu propio recibo.' );
 		}

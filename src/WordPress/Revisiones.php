@@ -53,6 +53,10 @@ final class Revisiones {
 			return new WP_Error( 'pka_nota', 'Para rechazar, escribe el motivo.' );
 		}
 
+		if ( Alcance::fuera( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT trabajador_id FROM ' . Tablas::nombre( 'marcas' ) . ' WHERE id = %d', $marcaId ) ) ) ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			return Alcance::error();
+		}
+
 		$tabla = Tablas::nombre( 'revisiones' );
 
 		if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$tabla} WHERE marca_id = %d", $marcaId ) ) ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared

@@ -376,6 +376,10 @@ final class Celulares {
 
 		$tid = (int) $s['trabajador_id'];
 
+		if ( Alcance::fuera( $tid ) ) {
+			return Alcance::error();
+		}
+
 		if ( Trabajadores::esPropio( $tid ) ) {
 			return new WP_Error( 'pka_propio', 'No puedes aprobar tu propio celular: que lo haga otra persona.' );
 		}
@@ -401,6 +405,10 @@ final class Celulares {
 
 		if ( ! $s || self::PENDIENTE !== $s['estado'] ) {
 			return new WP_Error( 'pka_no_existe', 'Esa solicitud ya no está pendiente.' );
+		}
+
+		if ( Alcance::fuera( (int) $s['trabajador_id'] ) ) {
+			return Alcance::error();
 		}
 
 		$respuesta = trim( $respuesta );
@@ -436,6 +444,10 @@ final class Celulares {
 
 		if ( ! $d ) {
 			return new WP_Error( 'pka_no_existe', 'Ese celular ya no está registrado.' );
+		}
+
+		if ( Alcance::fuera( (int) $d['trabajador_id'] ) ) {
+			return Alcance::error();
 		}
 
 		if ( '' === $motivo ) {

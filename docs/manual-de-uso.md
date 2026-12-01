@@ -14,7 +14,7 @@ Hay dos lugares: la **app del trabajador**, en el celular, y el **panel de geren
 | Jefe de área | Panel: `asistencia.pekokis.com/wp-admin` o `/gerencia/` en el celular | Ver a su equipo, aprobar o rechazar sus solicitudes y marcas |
 | RR.HH. | Panel | Todo lo del jefe, para todos, más personal, sueldos, pagos, recibos, reglas, exportar y auditoría |
 | Gerencia (solo lectura) | Panel | Ve todo, el historial y descarga el Excel; no corrige nada |
-| Supervisor delegado | Panel | Solo lo que RR.HH. le delegue (ver *Delegar permisos*) |
+| Persona con un rol | Panel | Solo los módulos de su rol, de todo el taller o de ciertas áreas (ver *Roles y permisos*) |
 | Administrador | Panel | Lo mismo que RR.HH. y, además, WordPress (usuarios, plugins) |
 
 Nada se borra ni se edita a escondidas: cada marca queda guardada tal como se hizo, y cada corrección o aprobación queda en la **Auditoría** con el nombre de quien la hizo.
@@ -328,7 +328,49 @@ La Auditoría no se borra: anota qué se borró y quién lo hizo.
 
 **Ojo:** la norma pide conservar el registro de asistencia 5 años. Borra solo si durante la prueba la asistencia oficial se llevó de otra forma (cuaderno u otro sistema). Si no, descarga antes el registro de cada mes y guárdalo.
 
-**Delegar permisos:** **+ Delegar a un trabajador** le da a una persona (con correo) acceso solo a lo que se elija, por ejemplo aprobar a su equipo. Le llega un correo para crear su contraseña. **Quitar todos** se lo retira.
+**Roles y permisos** (Personas → Roles y permisos, solo el administrador)
+
+Un **rol** dice qué partes del panel ve una persona y de quiénes. El administrador lo ve todo y no necesita rol.
+
+*Crear un rol:*
+1. Entra a **Personas → Roles y permisos** y toca **+ Nuevo rol**.
+2. Escribe el nombre, por ejemplo *Supervisor de producción*.
+3. En **Qué partes del panel ve**, marca los módulos:
+   - Dashboard y resumen del mes.
+   - Asistencia de hoy.
+   - Registros, solicitudes e informe por persona: *Solo ver* o *Ver y corregir* (aprobar "olvidé marcar", corregir y agregar marcas).
+   - Horarios y feriados.
+   - Ausencias, tardanzas y contabilidad de horas.
+   - Sueldos, calculadora y simulador (*solo a propósito*).
+   - Recibos y constancias (*solo a propósito*).
+   - Perfiles, áreas y celulares.
+   - Informes y exportación.
+   - Auditoría.
+   - Seguridad y reglas (*solo a propósito*).
+4. En **De quiénes**, elige *Todo el taller* o *Solo las personas de estas áreas* y marca las áreas.
+5. **Guardar rol.**
+
+*Dar acceso a una persona:*
+1. En **Dar acceso**, elige a la persona (un trabajador u otro usuario del panel) y el rol.
+2. Si todavía no entra al panel, escribe su correo: se le crea el acceso y le llega un correo para elegir su contraseña.
+3. **Dar acceso.**
+
+*Cambiar o quitar:*
+- En **Personas con acceso**, el selector cambia el rol de cada persona, y **Quitar acceso** se lo retira.
+- **Editar** un rol cambia los permisos de todas las personas que lo tienen.
+- Un rol solo se puede **Borrar** si nadie lo tiene.
+
+*Qué ve y qué no:*
+- Solo aparecen en su menú las pantallas de su rol. Si abre otra, se le niega.
+- Con un rol **por áreas**, solo ve a las personas de esas áreas en las listas, los informes, los Excel y los pagos, y solo puede corregirlas o editarlas a ellas.
+- Nadie aprueba sus propias marcas ni registra su propio honorario.
+- Todo lo que hace queda en la Auditoría con su nombre.
+
+*Ejemplos:*
+- **Supervisor de producción:** Asistencia de hoy + Registros (ver y corregir), solo el área Producción.
+- **Contabilidad:** Sueldos + Recibos + Informes, todo el taller.
+
+Quien tenía permisos con *Delegar permisos* (versión anterior) aparece con *Permisos sueltos*: elígele un rol.
 
 **Auditoría:** todo lo que se hizo en el sistema (aprobaciones, días editados, cambios de tarifas y horarios, llaves activadas, DNI mostrados). Cada fila dice cuándo, quién, el tipo de cambio, qué cambió, el valor **anterior tachado** y el **nuevo en verde**, y el motivo. Se filtra por quién, tipo, persona y fechas, y se baja con **Exportar** (CSV). Nadie puede borrarla ni editarla.
 

@@ -37,6 +37,8 @@ final class Menu {
 		PantallaCalendario::registrar();
 		PantallaTrabajadores::registrar();
 		PantallaAreas::registrar();
+		PantallaRoles::registrar();
+		add_action( 'admin_init', array( \Pekokis\Asistencia\WordPress\Roles::class, 'protegerPantalla' ) );
 		PantallaCelulares::registrar();
 		PantallaAjustes::registrar();
 	}
@@ -75,12 +77,46 @@ final class Menu {
 		add_submenu_page( $p, 'Perfiles', 'Perfiles', Capacidades::GESTIONAR_PERSONAL, PantallaTrabajadores::SLUG, array( PantallaTrabajadores::class, 'pintar' ) );
 		add_submenu_page( $p, 'Áreas', 'Áreas', Capacidades::GESTIONAR_PERSONAL, PantallaAreas::SLUG, array( PantallaAreas::class, 'pintar' ) );
 		add_submenu_page( $p, 'Celulares y llaves', PantallaCelulares::titulo(), Capacidades::GESTIONAR_PERSONAL, PantallaCelulares::SLUG, array( PantallaCelulares::class, 'pintar' ) );
-		add_submenu_page( $p, 'Delegar permisos', 'Delegar permisos', Capacidades::AJUSTES, PantallaDelegar::SLUG, array( PantallaDelegar::class, 'pintar' ) );
+		add_submenu_page( $p, 'Roles y permisos', 'Roles y permisos', 'manage_options', PantallaRoles::SLUG, array( PantallaRoles::class, 'pintar' ) );
 
 		self::grupo( 'sistema', 'Sistema', Capacidades::VER_EQUIPO );
 		add_submenu_page( $p, 'Resumen del mes', 'Resumen del mes', Capacidades::VER_EQUIPO, PantallaResumen::SLUG, array( PantallaResumen::class, 'pintar' ) );
 		add_submenu_page( $p, 'Informes y exportación', 'Informes', Capacidades::EXPORTAR, PantallaExportar::SLUG, array( PantallaExportar::class, 'pintar' ) );
 		add_submenu_page( $p, 'Seguridad y reglas', 'Seguridad y reglas', Capacidades::AJUSTES, PantallaAjustes::SLUG, array( PantallaAjustes::class, 'pintar' ) );
+
+		if ( \Pekokis\Asistencia\WordPress\Roles::delUsuario( get_current_user_id() ) ) {
+			self::recortar();
+		}
+	}
+
+	/** Con un rol: el menú muestra solo sus pantallas (y los títulos de grupo que les corresponden). */
+	private static function recortar(): void {
+		global $submenu;
+
+		$nueva = array();
+		$grupo = null;
+
+		foreach ( $submenu[ PantallaDashboard::SLUG ] ?? array() as $item ) {
+			$slug = (string) $item[2];
+
+			if ( str_starts_with( $slug, 'pka-g-' ) ) {
+				$grupo = $item;
+				continue;
+			}
+
+			if ( ! \Pekokis\Asistencia\WordPress\Roles::pantallaPermitida( $slug ) ) {
+				continue;
+			}
+
+			if ( $grupo ) {
+				$nueva[] = $grupo;
+				$grupo   = null;
+			}
+
+			$nueva[] = $item;
+		}
+
+		$submenu[ PantallaDashboard::SLUG ] = $nueva; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 	}
 
 	/** Título de grupo del menú (no lleva a ninguna parte). */

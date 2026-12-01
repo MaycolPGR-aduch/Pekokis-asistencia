@@ -134,6 +134,10 @@ final class Horarios {
 	public static function crearCambio( array $entrada ): int|WP_Error {
 		global $wpdb;
 
+		if ( Alcance::fuera( (int) ( $entrada['trabajador_id'] ?? 0 ) ) ) {
+			return Alcance::error();
+		}
+
 		$datos = array(
 			'trabajador_id' => (int) ( $entrada['trabajador_id'] ?? 0 ),
 			'desde'         => (string) ( $entrada['desde'] ?? '' ),
@@ -214,6 +218,10 @@ final class Horarios {
 			return new WP_Error( 'pka_no_existe', 'Ese cambio no existe o ya está anulado.' );
 		}
 
+		if ( Alcance::fuera( (int) $fila['trabajador_id'] ) ) {
+			return Alcance::error();
+		}
+
 		if ( '' === trim( $motivo ) ) {
 			return new WP_Error( 'pka_motivo', 'Escribe por qué se anula.' );
 		}
@@ -247,6 +255,10 @@ final class Horarios {
 	 */
 	public static function asignar( int $trabajadorId, int $horarioId, string $motivo ): true|WP_Error {
 		global $wpdb;
+
+		if ( Alcance::fuera( $trabajadorId ) ) {
+			return Alcance::error();
+		}
 
 		$t = Trabajadores::buscar( $trabajadorId );
 

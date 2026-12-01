@@ -44,14 +44,7 @@ final class PantallaHoy {
 
 	/** Trabajadores que este usuario puede ver: todos, o solo su equipo. */
 	public static function alcance(): ?array {
-		if ( current_user_can( Capacidades::VER_TODO ) ) {
-			return null;
-		}
-
-		return array_map(
-			static fn( array $t ): int => (int) $t['id'],
-			array_filter( Trabajadores::listar(), static fn( array $t ): bool => (int) $t['jefe_user_id'] === get_current_user_id() )
-		);
+		return \Pekokis\Asistencia\WordPress\Alcance::ids();
 	}
 
 	/** Texto y tipo de chip de una situación de ResumenDia. @return array{0: string, 1: string} */

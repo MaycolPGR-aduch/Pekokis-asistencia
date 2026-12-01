@@ -46,6 +46,10 @@ final class Pagos {
 	public static function marcar( int $trabajadorId, string $mes, int $totalCentimos ): true|WP_Error {
 		global $wpdb;
 
+		if ( Alcance::fuera( $trabajadorId ) ) {
+			return Alcance::error();
+		}
+
 		if ( Trabajadores::esPropio( $trabajadorId ) ) {
 			return new WP_Error( 'pka_propio', 'No puedes marcar tu propio pago.' );
 		}
@@ -78,6 +82,10 @@ final class Pagos {
 
 		if ( ! $pago ) {
 			return new WP_Error( 'pka_pago', 'Ese pago no estaba marcado.' );
+		}
+
+		if ( Alcance::fuera( $trabajadorId ) ) {
+			return Alcance::error();
 		}
 
 		if ( Trabajadores::esPropio( $trabajadorId ) ) {
