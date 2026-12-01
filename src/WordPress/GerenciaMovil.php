@@ -879,6 +879,7 @@ final class GerenciaMovil {
 			'Personas' => array(
 				array( 'Perfiles', $a( 'pka-trabajadores' ), Capacidades::GESTIONAR_PERSONAL ),
 				array( 'Áreas', $a( 'pka-areas' ), Capacidades::GESTIONAR_PERSONAL ),
+				array( 'Cumpleaños', $a( 'pka-cumpleanos' ), Capacidades::VER_EQUIPO ),
 				array( 'Celulares y passkeys', $a( 'pka-celulares' ), Capacidades::GESTIONAR_PERSONAL ),
 				array( 'Roles y permisos', $a( 'pka-roles' ), 'manage_options' ),
 			),

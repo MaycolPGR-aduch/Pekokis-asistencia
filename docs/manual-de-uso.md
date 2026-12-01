@@ -105,6 +105,9 @@ La app tiene cuatro pestañas abajo: **Marcar**, **Mis horas**, **Mi recibo** y 
 - Sus datos (el DNI se ve al tocar **Ver**). Si algún dato está mal, se le pide a RR.HH.
 - **PIN de ingreso:** crear o cambiar un PIN de 6 números para abrir la app sin huella. Marcar sigue pidiendo la huella. Un PIN equivocado dice cuántos intentos quedan.
 - **Liberar este celular:** si la persona va a dejar de usar ese celular, lo pide y gerencia lo aprueba.
+- **Cumpleaños:** el calendario del mes con los cumpleaños de los compañeros (solo el día, sin el año). Con ‹ › se cambia de mes.
+  - La casilla **Mostrar mi cumpleaños a mis compañeros** viene marcada. Si se desmarca, solo lo ve gerencia.
+  - El día de su cumpleaños, la pantalla de marcar le saluda. Si un compañero cumple años, lo avisa con un botón **Ver cumpleaños**.
 - **Usar un feriado otro día:** se elige el feriado que trabajará y el día que descansará (completo), con una nota opcional.
   - Se pide **antes** del feriado, y gerencia lo aprueba o lo rechaza.
   - Ahí mismo se ve el estado de cada pedido, y se puede **Cancelar** mientras no se revise.
@@ -276,6 +279,10 @@ Estas pantallas las usa RR.HH. o el administrador para preparar el sistema y man
 
 - **+ Nuevo trabajador:** nombre, DNI, cumpleaños, teléfono, horario, áreas y honorario mensual. Con el cumpleaños registrado, la persona puede activar su celular sola en el taller.
 - **Áreas:** una persona puede estar en **varias** (casillas, y *Otra área* para crear una nueva). Ninguna área tiene jefe: todo lo aprueba gerencia. Para ver solo algunas áreas, usa los **Filtros** (abajo).
+- **Cumpleaños** (menú, debajo de *Asistencia de hoy*): el calendario del mes, con ‹ › para cambiar de mes.
+  - Quien ocultó el suyo a sus compañeros aparece igual, con la marca *oculto*.
+  - El Dashboard muestra los de los **próximos 7 días**.
+  - Con el aviso **Cumpleaños de mañana** encendido (Seguridad y reglas → Avisos), a gerencia le llega un correo el día anterior, desde las 8:00.
 - **Personas → Áreas:** la lista de áreas de la empresa, con cuántas personas activas tiene cada una (el número lleva a Perfiles filtrado por esa área).
   - **+ Crear área:** sin comas y sin repetir. "Producción" y "produccion" son la misma.
   - **Renombrar:** cambia el nombre en todos los perfiles.

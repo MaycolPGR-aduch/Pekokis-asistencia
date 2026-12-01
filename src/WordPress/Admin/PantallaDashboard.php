@@ -132,6 +132,9 @@ final class PantallaDashboard {
 					<?php self::alertas( $hoyDatos['ausentes'], $alcance, $hoy, $zona, $recibos, $personas, $mesPago ); ?>
 				</div>
 			</div>
+			<div class="pk-dos">
+				<?php PantallaCumpleanos::tarjeta(); ?>
+			</div>
 		</div>
 		<?php
 	}

@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  * lo que RR.HH. haya cambiado.
  */
 final class Instalador {
-	public const VERSION_BD = '18';
+	public const VERSION_BD = '19';
 
 	private const OPCION_VERSION = 'pka_version_bd';
 
@@ -36,6 +36,14 @@ final class Instalador {
 
 			// Versión 16: el catálogo de áreas empieza con las que ya tienen las personas.
 			Areas::sincronizar();
+
+			// Versión 19: el aviso de datos ahora menciona el cumpleaños y su calendario. Si se usa el
+			// texto de fábrica, todos lo vuelven a aceptar; un texto propio lo actualiza gerencia.
+			if ( false !== $anterior && (int) $anterior < 19 && Aviso::esBorrador() ) {
+				$ajustes                  = get_option( Ajustes::OPCION, array() );
+				$ajustes['aviso_version'] = Aviso::version() + 1;
+				update_option( Ajustes::OPCION, $ajustes );
+			}
 
 			// Versión 10: se acordó que el QR de la pantalla cambie cada 30 minutos
 			// (maquetas P1A y T4B). Solo se mueve el valor de fábrica anterior (30 s);
@@ -95,6 +103,7 @@ final class Instalador {
 				aviso_version smallint(5) unsigned NOT NULL DEFAULT 0,
 				aviso_aceptado_en datetime NULL,
 				cumpleanos char(5) NOT NULL DEFAULT '',
+				cumple_oculto tinyint(1) NOT NULL DEFAULT 0,
 				pin_hash varchar(255) NOT NULL DEFAULT '',
 				pin_creado_en datetime NULL,
 				tardanzas_desde_id bigint(20) unsigned NOT NULL DEFAULT 0,

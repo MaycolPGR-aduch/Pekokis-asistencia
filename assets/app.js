@@ -1032,6 +1032,10 @@
 			el( 'h1', {}, [ 'Hola, ', el( 'em', { texto: yo.nombre } ) ] ),
 			mensaje || null,
 			yo.recordatorio ? aviso( 'espera', yo.recordatorio ) : null,
+			yo.cumple && yo.cumple.mio ? aviso( 'ok', '¡Feliz cumpleaños, ' + yo.nombre + '! 🎂' ) : null,
+			yo.cumple && yo.cumple.hoy.length ? aviso( 'info', 'Hoy cumple' + ( yo.cumple.hoy.length > 1 ? 'n' : '' ) + ' años ' + yo.cumple.hoy.join( ', ' ) + '. ¡Salúdalo' + ( yo.cumple.hoy.length > 1 ? 's' : '' ) + '!', boton( 'simple', 'Ver cumpleaños', function () {
+				vistaCumpleanos();
+			} ) ) : null,
 			yo.tardanza ? aviso( yo.tardanza.nivel > 1 ? 'error' : 'espera', yo.tardanza.texto ) : null,
 			j.de_ayer ? aviso( 'espera', 'Tu jornada del ' + j.texto + ' sigue abierta: no marcaste la salida.', boton( 'simple', 'Salí ayer y olvidé marcar', function () {
 				vistaHoras( '', j.dia );
@@ -2124,6 +2128,9 @@
 					] ) : null,
 				] ),
 				p.pendiente ? aviso( 'espera', p.pendiente ) : null,
+				boton( 'secundario', 'Cumpleaños', function () {
+					vistaCumpleanos();
+				} ),
 				boton( 'secundario', 'Usar un feriado otro día', function () {
 					vistaFeriados();
 				} ),
@@ -2146,6 +2153,63 @@
 				return;
 			}
 			pintar( el( 'h1', { texto: 'Perfil' } ), aviso( 'error', error.message ) );
+		} );
+	}
+
+	// ---------- calendario de cumpleaños (0.31.0) ----------
+
+	function vistaCumpleanos( mes, mensaje, visible ) {
+		mostrarPestanas( 'perfil' );
+		cargando();
+
+		var datos = { mes: mes || '' };
+		if ( 'boolean' === typeof visible ) {
+			datos.visible = visible ? 1 : 0;
+		}
+
+		api( 'yo/cumpleanos', datos ).then( function ( r ) {
+			var casilla = el( 'input', { type: 'checkbox', id: 'cumple-visible' } );
+			casilla.checked = r.visible;
+			casilla.addEventListener( 'change', function () {
+				vistaCumpleanos( r.mes, aviso( 'ok', casilla.checked ? 'Tus compañeros verán tu cumpleaños.' : 'Tu cumpleaños ya no se muestra a tus compañeros.' ), casilla.checked );
+			} );
+
+			var dias = r.dias.map( function ( d ) {
+				return el( 'div', { class: 'pk-caja lista pk-datos' + ( d.hoy ? ' hoy' : '' ) }, [
+					el( 'div', {}, [
+						el( 'span', { texto: d.texto + ( d.hoy ? ' · hoy' : '' ) } ),
+						el( 'b', { texto: d.personas.map( function ( p ) {
+							return p.nombre + ( p.yo ? ' (tú)' : '' );
+						} ).join( ', ' ) } ),
+					] ),
+				] );
+			} );
+
+			pintar(
+				el( 'h1', { texto: 'Cumpleaños' } ),
+				mensaje || null,
+				el( 'div', { class: 'pie-fila' }, [
+					boton( 'simple', '‹', function () {
+						vistaCumpleanos( r.anterior );
+					} ),
+					el( 'p', { class: 'etq', texto: r.titulo } ),
+					boton( 'simple', '›', function () {
+						vistaCumpleanos( r.siguiente );
+					} ),
+				] ),
+				dias.length ? el( 'div', {}, dias ) : el( 'p', { class: 'ayuda', texto: 'Nadie cumple años este mes.' } ),
+				r.tengo ? el( 'div', { class: 'formulario' }, [
+					el( 'label', { for: 'cumple-visible' }, [ casilla, ' Mostrar mi cumpleaños a mis compañeros' ] ),
+				] ) : el( 'p', { class: 'ayuda', texto: 'No tienes tu cumpleaños registrado: pídele a gerencia que lo agregue.' } ),
+				el( 'p', { class: 'ayuda', texto: 'Solo se muestra el día, sin el año. Si lo ocultas, solo lo ve gerencia.' } ),
+				boton( 'simple', 'Volver a mi perfil', function () {
+					vistaPerfil();
+				} )
+			);
+		} ).catch( function ( error ) {
+			if ( ! sesionVencida( error ) ) {
+				pintar( el( 'h1', { texto: 'Cumpleaños' } ), aviso( 'error', error.message ) );
+			}
 		} );
 	}
 

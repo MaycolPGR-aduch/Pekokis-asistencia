@@ -58,6 +58,7 @@ final class Api {
 		register_rest_route( self::ESPACIO, '/yo/dni', array( 'methods' => 'POST', 'callback' => array( self::class, 'miDni' ), 'permission_callback' => $publica ) );
 		register_rest_route( self::ESPACIO, '/yo/salir', array( 'methods' => 'POST', 'callback' => array( self::class, 'salir' ), 'permission_callback' => $publica ) );
 		register_rest_route( self::ESPACIO, '/yo/pin', array( 'methods' => 'POST', 'callback' => array( self::class, 'crearPin' ), 'permission_callback' => $publica ) );
+		register_rest_route( self::ESPACIO, '/yo/cumpleanos', array( 'methods' => 'POST', 'callback' => array( self::class, 'cumpleanos' ), 'permission_callback' => $publica ) );
 		register_rest_route( self::ESPACIO, '/yo/feriados', array( 'methods' => 'GET', 'callback' => array( self::class, 'misFeriados' ), 'permission_callback' => $publica ) );
 		register_rest_route( self::ESPACIO, '/yo/feriados/pedir', array( 'methods' => 'POST', 'callback' => array( self::class, 'pedirFeriado' ), 'permission_callback' => $publica ) );
 		register_rest_route( self::ESPACIO, '/yo/feriados/cancelar', array( 'methods' => 'POST', 'callback' => array( self::class, 'cancelarFeriado' ), 'permission_callback' => $publica ) );
@@ -444,6 +445,13 @@ final class Api {
 			),
 			'vista'    => $vista,
 			'recordatorio' => $recordatorio,
+			// Cumpleaños de hoy: el mío y los de mis compañeros (los que no se ocultaron).
+			'cumple'       => ( static function () use ( $trabajadorId ): array {
+				$hoyC = Cumpleanos::enDia( wp_date( 'Y-m-d', null, Ajustes::zona() ), false );
+				$mio  = in_array( $trabajadorId, array_column( $hoyC, 'id' ), true );
+
+				return array( 'mio' => $mio, 'hoy' => array_values( array_column( array_filter( $hoyC, static fn( array $p ): bool => ! $p['oculto'] && $p['id'] !== $trabajadorId ), 'nombre' ) ) );
+			} )(),
 			// Aviso de la tardanza de hoy, mientras dure la jornada.
 			'tardanza'     => ( static function () use ( $trabajadorId, $dia ) {
 				$f = Tardanzas::delDia( $trabajadorId, $dia );
@@ -695,6 +703,45 @@ final class Api {
 				),
 				'pendiente'  => Celulares::textoPendiente( (int) $t['id'] ),
 				'liberar'    => ( Pines::celularDeEsteNavegador()['trabajador']['id'] ?? 0 ) == $t['id'], // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual
+			)
+		);
+	}
+
+	/** Calendario de cumpleaños del mes (0.31.0); con "visible", la persona muestra u oculta el suyo. */
+	public static function cumpleanos( WP_REST_Request $peticion ): WP_REST_Response|WP_Error {
+		$t = self::trabajadorActual( $peticion );
+
+		if ( $t instanceof WP_Error ) {
+			return $t;
+		}
+
+		if ( null !== $peticion->get_param( 'visible' ) ) {
+			Cumpleanos::mostrar( (int) $t['id'], (bool) (int) $peticion->get_param( 'visible' ) );
+			$t = Trabajadores::buscar( (int) $t['id'] );
+		}
+
+		$hoy  = wp_date( 'Y-m-d', null, Ajustes::zona() );
+		$pide = sanitize_text_field( (string) $peticion->get_param( 'mes' ) );
+		$mes  = preg_match( '/^\d{4}-(0[1-9]|1[0-2])$/', $pide ) ? $pide : substr( $hoy, 0, 7 );
+		$dias = array();
+
+		foreach ( Cumpleanos::delMes( $mes, true ) as $p ) {
+			$fecha = $mes . '-' . str_pad( (string) $p['dia'], 2, '0', STR_PAD_LEFT );
+			$dias[ $fecha ]['dia']        = $fecha;
+			$dias[ $fecha ]['texto']      = ucfirst( Cumpleanos::fecha( $fecha ) );
+			$dias[ $fecha ]['hoy']        = $fecha === $hoy;
+			$dias[ $fecha ]['personas'][] = array( 'nombre' => $p['nombre'], 'iniciales' => $p['iniciales'], 'yo' => (int) $t['id'] === $p['id'] );
+		}
+
+		return self::respuesta(
+			array(
+				'mes'       => $mes,
+				'titulo'    => ucfirst( wp_date( 'F Y', strtotime( $mes . '-15 12:00:00' ) ) ),
+				'anterior'  => ( new DateTimeImmutable( $mes . '-01' ) )->modify( '-1 month' )->format( 'Y-m' ),
+				'siguiente' => ( new DateTimeImmutable( $mes . '-01' ) )->modify( '+1 month' )->format( 'Y-m' ),
+				'dias'      => array_values( $dias ),
+				'tengo'     => '' !== (string) $t['cumpleanos'],
+				'visible'   => ! (int) $t['cumple_oculto'],
 			)
 		);
 	}

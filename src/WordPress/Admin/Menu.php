@@ -57,6 +57,7 @@ final class Menu {
 		// Resumen (el primer grupo no lleva título: el menú arranca con el Dashboard).
 		add_submenu_page( $p, 'Dashboard de asistencia', 'Dashboard', Capacidades::VER_EQUIPO, $p, array( PantallaDashboard::class, 'pintar' ) );
 		add_submenu_page( $p, 'Asistencia de hoy', 'Asistencia de hoy', Capacidades::VER_EQUIPO, self::SLUG, array( PantallaHoy::class, 'pintar' ) );
+		add_submenu_page( $p, 'Cumpleaños', 'Cumpleaños', Capacidades::VER_EQUIPO, PantallaCumpleanos::SLUG, array( PantallaCumpleanos::class, 'pintar' ) );
 
 		self::grupo( 'control', 'Control', Capacidades::VER_EQUIPO );
 		add_submenu_page( $p, 'Solicitudes y revisión', PantallaSolicitudes::titulo(), Capacidades::VER_EQUIPO, PantallaSolicitudes::SLUG, array( PantallaSolicitudes::class, 'pintar' ) );

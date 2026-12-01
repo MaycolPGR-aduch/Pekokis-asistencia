@@ -295,6 +295,24 @@ Decidido el 14-11-2026, siguiendo las maquetas entregadas por Pekokis (`CONTEXTO
 - **Mis horas (T5/T6):** horas, extra y días completos (sin dinero), "Te falta marcar", calendario con cada día tocable y el detalle con sus pasos, otras salidas y correcciones pedidas. "Pedir corrección" manda la hora, qué pasó y un comentario a `POST /correcciones`.
 - **Perfil (T7):** DNI oculto; "Ver" lo trae con `POST /yo/dni` y queda en el historial.
 
+### 6.25 Calendario de cumpleaños (versión 0.31.0)
+
+- `trabajadores.cumple_oculto` (BD v19).
+- `WordPress\Cumpleanos`:
+  - `delMes( $mes, $soloVisibles )`: personas activas; el 29-02 cae el 28 en los años que no son bisiestos.
+  - `enDia()` y `proximos()`.
+  - `mostrar( $id, $visible )` registra `trabajador.cumple_visible`, con la persona como autora.
+- App:
+  - `POST yo/cumpleanos` (mes y, si viene, visible) → días con las personas visibles, más `tengo` y `visible`. El estado (`yo`) trae `cumple: {mio, hoy[]}`.
+  - Vista `vistaCumpleanos` (desde Perfil y desde el aviso de Marcar).
+- Panel: `Admin\PantallaCumpleanos` (`pka-cumpleanos`, `VER_EQUIPO`, módulo de roles "dashboard"). Muestra a todos, con la marca "oculto", y su `tarjeta()` va en el Dashboard (7 días).
+- Avisos:
+  - `ReglasAvisos::CUMPLEANOS` (a gerencia). `Notificaciones::revisarCumpleanos()` corre desde las 8:00, con la clave `cumple|id|fecha`.
+  - Las etiquetas de SOLICITUD y RESUELTA ahora nombran también el cambio de feriado.
+- Aviso de datos:
+  - El texto de fábrica menciona el cumpleaños y el calendario.
+  - Al subir a v19, si se usa ese texto, sube `aviso_version` y todos lo vuelven a aceptar. Un texto propio no se toca.
+
 ### 6.24 Cambio de feriado (versión 0.30.0)
 
 - Tabla `feriado_cambios` (BD v18): trabajador, feriado, dia, nota, estado, respuesta, pedido_en, revisado_por y revisado_en. Estados: pendiente, aprobado, rechazado, cancelado y anulado.

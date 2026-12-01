@@ -159,7 +159,7 @@ final class PantallaAjustes {
 		$activos = Notificaciones::activos();
 		$grupos  = array(
 			'A gerencia: el día a día'                                       => array( ReglasAvisos::AUSENTE, ReglasAvisos::REFRIGERIO_LARGO, ReglasAvisos::SALIDA_LARGA, ReglasAvisos::REVISION, ReglasAvisos::SOLICITUD, ReglasAvisos::JORNADA_LARGA, ReglasAvisos::TARDANZA_CONVERSAR ),
-			'A gerencia: celulares, taller, recibos y constancias'           => array( ReglasAvisos::CELULAR, ReglasAvisos::PANTALLA, ReglasAvisos::RED_NUEVA, ReglasAvisos::RECIBO_ENVIADO, ReglasAvisos::CONSTANCIA_VENCE ),
+			'A gerencia: celulares, taller, recibos, constancias y cumpleaños' => array( ReglasAvisos::CELULAR, ReglasAvisos::PANTALLA, ReglasAvisos::RED_NUEVA, ReglasAvisos::RECIBO_ENVIADO, ReglasAvisos::CONSTANCIA_VENCE, ReglasAvisos::CUMPLEANOS ),
 			'Al trabajador (a su correo, si lo tiene, y por WhatsApp con su celular)' => array( ReglasAvisos::SIN_SALIDA, ReglasAvisos::RESUELTA, ReglasAvisos::CELULAR_RESUELTO, ReglasAvisos::RECIBO_OBSERVADO, ReglasAvisos::RECIBO_PENDIENTE, ReglasAvisos::CONSTANCIA_RENOVAR ),
 		);
 		$ultimos = Notificaciones::ultimos( 25 );

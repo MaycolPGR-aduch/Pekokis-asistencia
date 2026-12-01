@@ -32,7 +32,7 @@ final class Roles {
 	 * Los niveles son "si" (todo o nada) o "ver" / "cambiar".
 	 */
 	public const MODULOS = array(
-		'dashboard' => array( 'Dashboard y resumen del mes', 'Cifras del día y del mes, gráficos y "Requiere tu atención".', array( 'si' => array( Capacidades::VER_EQUIPO ) ), array( 'pka-dashboard', 'pka-resumen' ), false ),
+		'dashboard' => array( 'Dashboard, resumen del mes y cumpleaños', 'Cifras del día y del mes, gráficos, "Requiere tu atención" y el calendario de cumpleaños.', array( 'si' => array( Capacidades::VER_EQUIPO ) ), array( 'pka-dashboard', 'pka-resumen', 'pka-cumpleanos' ), false ),
 		'hoy'       => array( 'Asistencia de hoy', 'Quién llegó, quién falta y las alertas del día.', array( 'si' => array( Capacidades::VER_EQUIPO ) ), array( 'pka-asistencia' ), false ),
 		'registros' => array( 'Registros, solicitudes e informe por persona', 'Las marcas día por día y las solicitudes "olvidé marcar". Con "Ver y corregir": aprobar, corregir y agregar marcas (nunca las suyas).', array( 'ver' => array( Capacidades::VER_EQUIPO ), 'cambiar' => array( Capacidades::VER_EQUIPO, Capacidades::APROBAR, Capacidades::MARCA_MANUAL ) ), array( 'pka-registros', 'pka-solicitudes', 'pka-informe' ), false ),
 		'horarios'  => array( 'Horarios y feriados', 'Horarios base, cambios por un día o un periodo, y feriados.', array( 'si' => array( Capacidades::HORARIOS ) ), array( 'pka-horarios', 'pka-calendario' ), false ),

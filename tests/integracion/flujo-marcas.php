@@ -1977,6 +1977,56 @@ $comprobar( 'Queda en la auditoría', 5 <= (int) $wpdb->get_var( "SELECT COUNT(*
 \Pekokis\Asistencia\WordPress\Calendario::quitar( $F33 );
 Trabajadores::cesar( (int) $f33, $hoy, 'Prueba' );
 
+// ---- 34. Calendario de cumpleaños (0.31.0).
+WP_CLI::line( '34. Cumpleaños' );
+wp_set_current_user( 1 );
+$CU    = \Pekokis\Asistencia\WordPress\Cumpleanos::class;
+$zon34 = \Pekokis\Asistencia\WordPress\Ajustes::zona();
+$hoy34 = new DateTimeImmutable( wp_date( 'Y-m-d', null, $zon34 ) );
+$man34 = $hoy34->modify( '+1 day' );
+$cd34  = static fn( DateTimeImmutable $d ): array => array( 'cumple_dia' => $d->format( 'j' ), 'cumple_mes' => $d->format( 'n' ) );
+$base34 = array( 'horario_id' => $hb26, 'areas' => array( 'Producción' ) );
+$a34 = Trabajadores::guardar( array( 'dni' => '77000042', 'nombres' => 'Celebra', 'apellidos' => 'Manana Prueba' ) + $cd34( $man34 ) + $base34 );
+$b34 = Trabajadores::guardar( array( 'dni' => '77000043', 'nombres' => 'Oculta', 'apellidos' => 'Manana Prueba' ) + $cd34( $man34 ) + $base34 );
+$c34 = Trabajadores::guardar( array( 'dni' => '77000044', 'nombres' => 'Cumple', 'apellidos' => 'Hoy Prueba' ) + $cd34( $hoy34 ) + $base34 );
+$d34 = Trabajadores::guardar( array( 'dni' => '77000045', 'nombres' => 'Bisiesto', 'apellidos' => 'Prueba', 'cumple_dia' => '29', 'cumple_mes' => '2' ) + $base34 );
+$CU::mostrar( (int) $b34, false );
+$vis34 = array_column( $CU::delMes( $man34->format( 'Y-m' ), true ), 'id' );
+$tod34 = array_column( $CU::delMes( $man34->format( 'Y-m' ), false ), 'id' );
+$feb34 = array_values( array_filter( $CU::delMes( '2027-02', false ), static fn( $p ) => $p['id'] === (int) $d34 ) )[0] ?? array();
+$comprobar( 'El calendario muestra a quien no lo ocultó; gerencia ve a todos; el 29 de febrero se celebra el 28 si el año no es bisiesto',
+	in_array( (int) $a34, $vis34, true ) && ! in_array( (int) $b34, $vis34, true ) && in_array( (int) $b34, $tod34, true ) && 28 === ( $feb34['dia'] ?? 0 )
+	&& 29 === ( array_values( array_filter( $CU::delMes( '2028-02', false ), static fn( $p ) => $p['id'] === (int) $d34 ) )[0]['dia'] ?? 0 )
+);
+$aj34 = get_option( \Pekokis\Asistencia\WordPress\Ajustes::OPCION, array() );
+update_option( \Pekokis\Asistencia\WordPress\Ajustes::OPCION, array( 'avisos_activos' => array( 'cumpleanos' ) ) + $aj34 );
+$NO = \Pekokis\Asistencia\WordPress\Notificaciones::class;
+$cl34 = static fn(): int => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . Tablas::nombre( 'avisos' ) . ' WHERE clave IN (%s, %s, %s)', 'cumple|' . $a34 . '|' . $man34->format( 'Y-m-d' ), 'cumple|' . $b34 . '|' . $man34->format( 'Y-m-d' ), 'cumple|' . $c34 . '|' . $man34->format( 'Y-m-d' ) ) ); // phpcs:ignore
+$NO::revisarCumpleanos( new DateTimeImmutable( $hoy34->format( 'Y-m-d' ) . ' 07:30', $zon34 ), $zon34 );
+$antes8 = $cl34();
+$NO::revisarCumpleanos( new DateTimeImmutable( $hoy34->format( 'Y-m-d' ) . ' 09:00', $zon34 ), $zon34 );
+$NO::revisarCumpleanos( new DateTimeImmutable( $hoy34->format( 'Y-m-d' ) . ' 15:00', $zon34 ), $zon34 );
+$comprobar( 'A gerencia le avisa el día anterior (desde las 8, una vez, también de quien lo ocultó)', 0 === $antes8 && 2 === $cl34(), (string) $cl34() );
+update_option( \Pekokis\Asistencia\WordPress\Ajustes::OPCION, $aj34 );
+$tk34 = \Pekokis\Asistencia\WordPress\Temporales::guardar( 'ticket', array( 'trabajador_id' => (int) $c34 ), 600 );
+[ $st34, $r34 ] = $api( 'POST', 'yo/cumpleanos', array( 'ticket' => $tk34, 'mes' => $man34->format( 'Y-m' ) ) );
+$nom34 = implode( ' ', array_map( static fn( $d ) => implode( ' ', array_column( $d['personas'], 'nombre' ) ), $r34['dias'] ?? array() ) );
+$comprobar( 'En la app: el calendario del mes sin quien lo ocultó, y su opción de mostrarlo', 200 === $st34 && str_contains( $nom34, 'Celebra Manana' ) && ! str_contains( $nom34, 'Oculta' ) && true === $r34['visible'] && true === $r34['tengo'], wp_json_encode( $r34 ) );
+[ $st34b, $r34b ] = $api( 'POST', 'yo/cumpleanos', array( 'ticket' => $tk34, 'visible' => '0' ) );
+$comprobar( 'La persona oculta el suyo desde la app (queda en la auditoría)', 200 === $st34b && false === $r34b['visible'] && 1 === (int) Trabajadores::buscar( (int) $c34 )['cumple_oculto'] && 1 <= (int) $wpdb->get_var( "SELECT COUNT(*) FROM " . Tablas::nombre( 'auditoria' ) . " WHERE accion = 'trabajador.cumple_visible'" ) ); // phpcs:ignore
+$CU::mostrar( (int) $c34, true );
+$_GET    = array( 'mes' => $man34->format( 'Y-m' ) );
+$htmlC34 = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaCumpleanos::class, 'pintar' ) );
+$_GET    = array();
+$htmlD34 = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaDashboard::class, 'pintar' ) );
+$comprobar( 'En el panel: el calendario con la marca "oculto" y la tarjeta de los próximos 7 días en el Dashboard',
+	str_contains( $htmlC34, 'Oculta Manana' ) && str_contains( $htmlC34, '>oculto<' ) && str_contains( $htmlD34, 'próximos 7 días' ) && str_contains( $htmlD34, 'Celebra Manana' )
+);
+$comprobar( 'El aviso de datos personales menciona el cumpleaños y cómo ocultarlo', str_contains( \Pekokis\Asistencia\WordPress\Aviso::texto(), 'calendario de cumpleaños' ) );
+foreach ( array( $a34, $b34, $c34, $d34 ) as $x34 ) {
+	Trabajadores::cesar( (int) $x34, $hoy, 'Prueba' );
+}
+
 $comprobar( 'presencia por IP del taller', ( $_SERVER['REMOTE_ADDR'] = '203.0.113.10' ) && Presencia::enRedDelTaller() );
 
 // Deja los ajustes como estaban (la prueba cambia el aviso y el webhook).

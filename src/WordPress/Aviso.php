@@ -98,7 +98,7 @@ Aviso de datos personales
 {razon_social} (RUC {ruc}), con domicilio en {direccion}, es responsable de los datos personales que se registran en este sistema de control de asistencia.
 
 Qué datos guardamos
-- Tus datos de trabajador: nombres, apellidos, DNI, teléfono, correo, cargo, área y horario.
+- Tus datos de trabajador: nombres, apellidos, DNI, teléfono, correo, cargo, área, horario y cumpleaños (solo el día y el mes).
 - Tus marcas: fecha y hora de entrada y salida, el motivo de cada salida y las notas que escribas.
 - Datos técnicos de cada marca: la dirección IP desde la que marcas y un identificador de tu celular.
 - Tu llave de acceso (passkey). Tu huella, tu rostro y el PIN de tu celular nunca salen de tu teléfono: el sistema no los recibe ni los guarda.
@@ -114,6 +114,8 @@ Para qué los usamos
 Quién puede verlos
 - El área de Recursos Humanos y tu jefe directo. La gerencia, solo para consulta.
 - El proveedor de alojamiento web donde funciona el sistema, que solo los guarda por encargo nuestro. Sus servidores pueden estar fuera del Perú.
+
+- Tus compañeros ven tu nombre y el día de tu cumpleaños en el calendario de cumpleaños de la app. Si no quieres, ocúltalo en Perfil → Cumpleaños.
 
 No vendemos tus datos ni los usamos para otros fines.
 

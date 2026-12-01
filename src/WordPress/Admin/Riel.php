@@ -18,6 +18,7 @@ final class Riel {
 	private const ICONOS = array(
 		'pka-dashboard'    => 'dashicons-admin-home',
 		'pka-asistencia'   => 'dashicons-groups',
+		'pka-cumpleanos'   => 'dashicons-buddicons-community',
 		'pka-solicitudes'  => 'dashicons-email-alt',
 		'pka-registros'    => 'dashicons-list-view',
 		'pka-informe'      => 'dashicons-id',

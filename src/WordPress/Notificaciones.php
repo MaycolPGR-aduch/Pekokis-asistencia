@@ -122,8 +122,22 @@ final class Notificaciones {
 
 		self::revisarTaller( $ahora, $zona, $dia );
 		self::revisarConstancias( $ahora, $zona );
+		self::revisarCumpleanos( $ahora, $zona );
 
 		return self::contar() - $antes;
+	}
+
+	/** Desde las 8 de la mañana: a gerencia, quiénes cumplen años mañana (una vez por persona y año). */
+	public static function revisarCumpleanos( DateTimeImmutable $ahora, DateTimeZone $zona ): void {
+		if ( (int) $ahora->setTimezone( $zona )->format( 'G' ) < 8 || ! self::activo( ReglasAvisos::CUMPLEANOS ) ) {
+			return;
+		}
+
+		$manana = $ahora->setTimezone( $zona )->modify( '+1 day' )->format( 'Y-m-d' );
+
+		foreach ( Cumpleanos::enDia( $manana, false ) as $p ) {
+			self::encolar( ReglasAvisos::CUMPLEANOS, 'cumple|' . $p['id'] . '|' . $manana, Trabajadores::buscar( $p['id'] ), sprintf( 'Mañana (%s) cumple años %s.', Cumpleanos::fecha( $manana ), $p['nombre'] ), admin_url( 'admin.php?page=pka-cumpleanos' ) );
+		}
 	}
 
 	/**

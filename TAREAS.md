@@ -273,6 +273,19 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
+### 01-12-2026 — versión 0.31.0: cumpleaños
+- **En la app:**
+  - Perfil → Cumpleaños: el calendario del mes, solo con el día y sin el año.
+  - La casilla "Mostrar mi cumpleaños a mis compañeros" viene marcada.
+  - La pantalla de marcar saluda el día del cumpleaños y avisa de los cumpleaños de los compañeros.
+- **En el panel:**
+  - Cumpleaños, en el menú bajo Asistencia de hoy. Quien lo ocultó aparece igual, con la marca "oculto".
+  - La tarjeta de los próximos 7 días en el Dashboard.
+- **Aviso "Cumpleaños de mañana" a gerencia:** sale desde las 8:00. Empieza apagado, como todos.
+- **Aviso de datos personales:** ahora menciona el cumpleaños (antes no lo nombraba) y el calendario. Si en producción se usa el texto de fábrica, al subir esta versión todos lo vuelven a aceptar al marcar. BD v19.
+- **Arreglo en las pruebas:** las pruebas de punta a punta mandaban el cumpleaños con nombres de campo que el formulario no usa ("cumpleanos_dia"), así que nunca se guardaba. La sección nueva usa los correctos ("cumple_dia").
+- **Pruebas:** 186 unitarias y 418 de punta a punta (sección 34, nueva).
+
 ### 01-12-2026 — versión 0.30.0: cambio de feriado
 - **Desde la app** (Perfil → "Usar un feriado otro día"), la persona elige el feriado que trabajará y el día que descansará. Se pide antes del feriado, y el otro día no tiene plazo. Puede cancelar mientras no se revise.
 - **Gerencia aprueba o rechaza** al final de Solicitudes, que suma estos pedidos a su número. Se le avisa a la persona.
@@ -538,13 +551,13 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
   - Modo opcional "pago por horas" (horas × honorario ÷ 192, con extra, madrugada y domingo o feriado opcionales).
 - [x] **Bloque 3**, en la 0.23.0: varias áreas por persona (sin jefe) con filtros; constancia de retención de 4.ª o 5.ª que sube el trabajador, aprobada como los recibos y con aviso de vencimiento.
 - [x] **Bloque 4:** la comida flexible ya funciona así; no hay cambios.
-- [ ] **Pedidos de gerencia del 01-12** (decididos con Maycol el 01-12):
+- [x] **Pedidos de gerencia del 01-12** (decididos con Maycol el 01-12):
   - [x] **Áreas:** pantalla Personas → Áreas, en la 0.26.0.
   - [x] **Roles y permisos** por módulo y por área, en la 0.27.0.
   - [x] **Filtros** en reportes y dashboards, en la 0.28.0: áreas (varias), persona, cargo, horario y forma de pago; los informes también por rango de fechas.
   - [x] **Día de evento**, en la 0.29.0: se registra antes, solo gerencia, sin horas extra. Por decidir: si el evento cae en un día libre, hoy no suma horas.
   - [x] **Cambio de feriado**, en la 0.30.0: se pide antes, sin plazo, para cualquier feriado, día completo; lo aprueba gerencia. Falta mostrarlo en la versión celular de gerencia.
-  - [ ] **Cumpleaños:** calendario en la app y el panel. Se muestra por defecto, con opción de ocultarlo, y avisa a gerencia el día anterior.
+  - [x] **Cumpleaños**, en la 0.31.0: calendario en la app y el panel. Se muestra por defecto, con opción de ocultarlo, y avisa a gerencia el día anterior.
 - [x] **Prueba piloto (pedido de Maycol, 28-11)**, en la 0.25.0: Seguridad y reglas → *Prueba piloto* para borrar lo registrado en la prueba y empezar de cero, con respaldo por mes, confirmación y cierre definitivo al pasar al uso real.
 - [x] **Cese (pedido de Maycol, 28-11)**, en la 0.24.0: **Reincorporar** a quien cesó, y el honorario del mes de ingreso, cese o vuelta se cuenta solo por los días en que trabajó aquí. Eliminar personas sigue sin existir, a propósito (registro laboral).
 
