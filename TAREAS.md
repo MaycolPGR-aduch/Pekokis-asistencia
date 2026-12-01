@@ -280,7 +280,6 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
   - El feriado es para esa persona un día normal: se paga normal y, si no viene, es falta.
   - El día elegido queda como su feriado.
   - Se puede anular con motivo. BD v18.
-- **Arreglo en las pruebas:** la de feriados de la sección 26 usaba un tipo de día que no existe ("taller"). Ahora usa "feriado" y sigue pasando.
 - **Pruebas:** 186 unitarias y 412 de punta a punta (sección 33, nueva).
 - **Falta:** mostrarlo en la versión celular de gerencia.
 
