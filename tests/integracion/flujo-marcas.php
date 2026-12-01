@@ -44,7 +44,7 @@ $api = static function ( string $metodo, string $ruta, array $cuerpo = array() )
 };
 
 // ---- Preparación: tablas vacías, una red autorizada y la IP del "WiFi del taller".
-foreach ( array( 'trabajadores', 'marcas', 'auditoria', 'credenciales', 'dispositivos', 'activaciones', 'redes', 'correcciones', 'pantallas', 'revisiones', 'calendario', 'ausencias', 'sueldos', 'avisos', 'pagos', 'recibos', 'solicitudes_celular', 'llaves_gerencia', 'horario_cambios', 'tardanzas', 'descuentos', 'horas_ajustes', 'constancias', 'reingresos' ) as $tabla ) {
+foreach ( array( 'trabajadores', 'marcas', 'auditoria', 'credenciales', 'dispositivos', 'activaciones', 'redes', 'correcciones', 'pantallas', 'revisiones', 'calendario', 'ausencias', 'sueldos', 'avisos', 'pagos', 'recibos', 'solicitudes_celular', 'llaves_gerencia', 'horario_cambios', 'tardanzas', 'descuentos', 'horas_ajustes', 'constancias', 'reingresos', 'areas' ) as $tabla ) {
 	$wpdb->query( 'TRUNCATE TABLE ' . Tablas::nombre( $tabla ) ); // phpcs:ignore
 }
 delete_option( \Pekokis\Asistencia\WordPress\PruebaPiloto::OPCION );
@@ -785,7 +785,7 @@ $comprobar( 'gerencia lo da por recibido y ya no se puede anular', true === $RC:
 $luisAhora = Trabajadores::buscar( $id2 );
 $fLuis     = $J::prePlanilla( array( $luisAhora ), $mesR )[ $id2 ] ?? null;
 $total     = $fLuis ? $fLuis->montos['total'] : 0;
-$comprobar( 'se compara el recibo con el cálculo del mes', $fLuis && ( $VR::comparar( 182000, $total )['coincide'] === ( abs( 182000 - $total ) <= 5 ) ) && $RC::delMes( $mesR )[ $id2 ]['enviados'] === 2 );
+$comprobar( 'se compara el recibo con el cálculo del mes', ( $fLuis || $J::ayer() < $mesR . '-01' ) && ( $VR::comparar( 182000, $total )['coincide'] === ( abs( 182000 - $total ) <= 5 ) ) && $RC::delMes( $mesR )[ $id2 ]['enviados'] === 2 );
 
 $comprobar( 'marcar pagado guarda el total del momento', true === $PG::marcar( $id2, $mesR, $total ) && $total === (int) $PG::delTrabajador( $id2, $mesR )['total_centimos'] );
 $comprobar( 'no se marca dos veces', is_wp_error( $PG::marcar( $id2, $mesR, $total ) ) );
@@ -1201,7 +1201,7 @@ $comprobar( 'TG: el riel toma el número de pendientes del menú (Solicitudes)',
 WP_CLI::line( '21. Simulador de pagos' );
 wp_set_current_user( 1 );
 $SIM   = \Pekokis\Asistencia\WordPress\Admin\PantallaSimulador::class;
-$mes21 = substr( $hoy, 0, 7 );
+$mes21 = substr( \Pekokis\Asistencia\WordPress\Jornadas::ayer(), 0, 7 ); // El día 1, el mes anterior: el actual aún no tiene días terminados.
 $sueldosAntes = $wpdb->get_var( 'SELECT COUNT(*) FROM ' . Tablas::nombre( 'sueldos' ) );
 $auditAntes   = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . Tablas::nombre( 'auditoria' ) . " WHERE accion LIKE 'sueldo.%' OR accion LIKE 'pago.%'" );
 $conSueldo    = array_values( array_filter( \Pekokis\Asistencia\WordPress\Informes::personas( $mes21, null ), static fn( $t ) => null !== \Pekokis\Asistencia\WordPress\Sueldos::vigente( (int) $t['id'] ) ) );
@@ -1709,6 +1709,43 @@ $comprobar( 'Al terminar la prueba, la herramienta deja de estar disponible',
 	&& str_contains( \Pekokis\Asistencia\WordPress\Admin\PantallaPiloto::resumen( $r28b ), 'desde ahora es el uso real' )
 );
 delete_option( $PP::OPCION );
+
+// ---- 29. Áreas: catálogo en Personas → Áreas (0.26.0).
+WP_CLI::line( '29. Áreas: crear, renombrar, unir y archivar' );
+wp_set_current_user( 1 );
+$AR = \Pekokis\Asistencia\WordPress\Areas::class;
+$AR::sincronizar();
+$comprobar( 'El catálogo empieza con las áreas que ya tienen las personas', in_array( 'Producción', $AR::nombres( true ), true ), wp_json_encode( $AR::nombres( true ) ) );
+$corte29 = $AR::crear( '  Corte ' );
+$comprobar( 'Crear un área: sin repetir (sin mirar mayúsculas ni tildes), sin comas y con nombre',
+	is_int( $corte29 ) && $AR::crear( 'CORTE' ) instanceof WP_Error && $AR::crear( '' ) instanceof WP_Error && $AR::crear( 'Corte, Confección' ) instanceof WP_Error
+);
+$w29 = Trabajadores::guardar( array( 'dni' => '77000034', 'nombres' => 'Area', 'apellidos' => 'Movida', 'horario_id' => $hb26, 'areas' => array( 'Producción' ), 'area_otra' => 'Bordado', 'cumpleanos_dia' => '1', 'cumpleanos_mes' => '1' ) );
+$comprobar( '"Otra área" en un perfil la agrega al catálogo', is_int( $w29 ) && in_array( 'Bordado', $AR::nombres(), true ) );
+$bord29 = (int) array_values( array_filter( $AR::todas(), static fn( $a ) => 'Bordado' === $a['nombre'] ) )[0]['id'];
+$ren29  = $AR::renombrar( $bord29, 'Bordado fino' );
+$comprobar( 'Renombrar cambia el nombre en todos los perfiles y no deja usar el nombre de otra área',
+	1 === $ren29 && 'Producción, Bordado fino' === Trabajadores::buscar( (int) $w29 )['area'] && $AR::renombrar( $bord29, 'produccion' ) instanceof WP_Error,
+	wp_json_encode( array( $ren29, Trabajadores::buscar( (int) $w29 )['area'] ) )
+);
+$prod29 = (int) array_values( array_filter( $AR::todas(), static fn( $a ) => 'Producción' === $a['nombre'] ) )[0]['id'];
+$uni29  = $AR::unir( $bord29, $prod29 );
+$comprobar( 'Unir pasa a todos al área elegida sin repetirla, y la otra desaparece',
+	1 === $uni29 && 'Producción' === Trabajadores::buscar( (int) $w29 )['area'] && ! in_array( 'Bordado fino', $AR::nombres( true ), true )
+);
+$comprobar( 'Archivar: no si alguien activo la tiene; archivada sale de la lista y se puede reactivar',
+	$AR::archivar( $prod29 ) instanceof WP_Error && true === $AR::archivar( (int) $corte29 ) && ! in_array( 'Corte', $AR::nombres(), true ) && in_array( 'Corte', $AR::nombres( true ), true )
+	&& str_contains( $AR::crear( 'corte' )->get_error_message(), 'archivada' ) && true === $AR::archivar( (int) $corte29, false ) && in_array( 'Corte', $AR::nombres(), true )
+);
+$comprobar( 'Queda en la auditoría', 5 <= (int) $wpdb->get_var( "SELECT COUNT(*) FROM " . Tablas::nombre( 'auditoria' ) . " WHERE accion LIKE 'area.%'" ) ); // phpcs:ignore
+$htmlA29 = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaAreas::class, 'pintar' ) );
+$_GET    = array( 'vista' => 'editar' );
+$htmlP29 = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaTrabajadores::class, 'pintar' ) );
+$_GET    = array();
+$comprobar( 'Pantallas: Áreas con su tabla, y el perfil ofrece las áreas del catálogo aunque nadie las tenga',
+	str_contains( $htmlA29, '+ Crear área' ) && str_contains( $htmlA29, '>Producción<' ) && str_contains( $htmlA29, 'Unir' ) && str_contains( $htmlP29, 'value="Corte"' )
+);
+Trabajadores::cesar( (int) $w29, $hoy, 'Prueba' );
 
 $comprobar( 'presencia por IP del taller', ( $_SERVER['REMOTE_ADDR'] = '203.0.113.10' ) && Presencia::enRedDelTaller() );
 

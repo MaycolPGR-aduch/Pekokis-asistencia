@@ -272,6 +272,13 @@ Estas pantallas las usa RR.HH. o el administrador para preparar el sistema y man
 
 - **+ Nuevo trabajador:** nombre, DNI, cumpleaños, teléfono, horario, áreas y honorario mensual. Con el cumpleaños registrado, la persona puede activar su celular sola en el taller.
 - **Áreas:** una persona puede estar en **varias** (casillas, y *Otra área* para crear una nueva). Ninguna área tiene jefe: todo lo aprueba gerencia. En **Perfiles**, **Asistencia de hoy**, la **Calculadora de pagos** y la **Contabilidad de horas** hay un selector *Todas las áreas* para ver solo un área (en la Calculadora, los totales también son del área).
+- **Personas → Áreas:** la lista de áreas de la empresa, con cuántas personas activas tiene cada una (el número lleva a Perfiles filtrado por esa área).
+  - **+ Crear área:** sin comas y sin repetir. "Producción" y "produccion" son la misma.
+  - **Renombrar:** cambia el nombre en todos los perfiles.
+  - **Unir con otra:** quienes estaban en un área pasan a la elegida, y la primera desaparece. Sirve para juntar dos áreas escritas distinto.
+  - **Archivar:** el área deja de ofrecerse en perfiles y filtros. Solo se puede si ninguna persona activa la tiene. Se puede **Reactivar**.
+  - Un área escrita en *Otra área* en un perfil también se agrega sola a esta lista.
+  - Todo queda en la Auditoría.
 - La **ficha** de cada persona tiene pestañas: **Resumen**, **Asistencia**, **Pagos y recibos** (cálculo del mes, descuentos e historial de pagos), **Tardanzas**, **Celular** y **Cambios**. El DNI se ve con **Mostrar**, y eso queda en la Auditoría.
 - Si un jefe o alguien de RR.HH. también marca, se enlaza su perfil con su usuario del panel, para que no pueda aprobar sus propias marcas.
 - **Cesar** a una persona desactiva su celular y su llave; su historial se conserva. Pasa a la pestaña **Cesados**. No se pueden borrar personas: sus marcas y pagos son registro laboral.

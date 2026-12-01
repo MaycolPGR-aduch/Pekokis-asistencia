@@ -36,6 +36,7 @@ final class Menu {
 		PantallaConstancias::registrar();
 		PantallaCalendario::registrar();
 		PantallaTrabajadores::registrar();
+		PantallaAreas::registrar();
 		PantallaCelulares::registrar();
 		PantallaAjustes::registrar();
 	}
@@ -72,6 +73,7 @@ final class Menu {
 
 		self::grupo( 'personas', 'Personas', Capacidades::GESTIONAR_PERSONAL );
 		add_submenu_page( $p, 'Perfiles', 'Perfiles', Capacidades::GESTIONAR_PERSONAL, PantallaTrabajadores::SLUG, array( PantallaTrabajadores::class, 'pintar' ) );
+		add_submenu_page( $p, 'Áreas', 'Áreas', Capacidades::GESTIONAR_PERSONAL, PantallaAreas::SLUG, array( PantallaAreas::class, 'pintar' ) );
 		add_submenu_page( $p, 'Celulares y llaves', PantallaCelulares::titulo(), Capacidades::GESTIONAR_PERSONAL, PantallaCelulares::SLUG, array( PantallaCelulares::class, 'pintar' ) );
 		add_submenu_page( $p, 'Delegar permisos', 'Delegar permisos', Capacidades::AJUSTES, PantallaDelegar::SLUG, array( PantallaDelegar::class, 'pintar' ) );
 

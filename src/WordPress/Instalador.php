@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  * lo que RR.HH. haya cambiado.
  */
 final class Instalador {
-	public const VERSION_BD = '15';
+	public const VERSION_BD = '16';
 
 	private const OPCION_VERSION = 'pka_version_bd';
 
@@ -33,6 +33,9 @@ final class Instalador {
 
 		if ( $anterior !== self::VERSION_BD ) {
 			self::activar();
+
+			// Versión 16: el catálogo de áreas empieza con las que ya tienen las personas.
+			Areas::sincronizar();
 
 			// Versión 10: se acordó que el QR de la pantalla cambie cada 30 minutos
 			// (maquetas P1A y T4B). Solo se mueve el valor de fábrica anterior (30 s);
@@ -69,7 +72,7 @@ final class Instalador {
 		$c = $wpdb->get_charset_collate();
 		$t = array();
 
-		foreach ( array( 'trabajadores', 'horarios', 'horario_dias', 'motivos', 'marcas', 'revisiones', 'correcciones', 'credenciales', 'dispositivos', 'activaciones', 'redes', 'pantallas', 'auditoria', 'calendario', 'ausencias', 'sueldos', 'sobretiempo', 'avisos', 'pagos', 'recibos', 'solicitudes_celular', 'llaves_gerencia', 'horario_cambios', 'tardanzas', 'descuentos', 'horas_ajustes', 'constancias', 'reingresos' ) as $tabla ) {
+		foreach ( array( 'trabajadores', 'horarios', 'horario_dias', 'motivos', 'marcas', 'revisiones', 'correcciones', 'credenciales', 'dispositivos', 'activaciones', 'redes', 'pantallas', 'auditoria', 'calendario', 'ausencias', 'sueldos', 'sobretiempo', 'avisos', 'pagos', 'recibos', 'solicitudes_celular', 'llaves_gerencia', 'horario_cambios', 'tardanzas', 'descuentos', 'horas_ajustes', 'constancias', 'reingresos', 'areas' ) as $tabla ) {
 			$t[ $tabla ] = Tablas::nombre( $tabla );
 		}
 
@@ -446,6 +449,18 @@ final class Instalador {
 				motivo_anulacion varchar(255) NOT NULL DEFAULT '',
 				PRIMARY KEY  (id),
 				KEY trabajador_dia (trabajador_id,estado,dia)
+			) {$c};",
+
+			// Catálogo de áreas (versión 16): Personas → Áreas. Los perfiles guardan los nombres.
+			"CREATE TABLE {$t['areas']} (
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				nombre varchar(80) NOT NULL,
+				clave varchar(80) NOT NULL,
+				archivada tinyint(1) NOT NULL DEFAULT 0,
+				creado_por bigint(20) unsigned NOT NULL DEFAULT 0,
+				creado_en datetime NOT NULL,
+				PRIMARY KEY  (id),
+				UNIQUE KEY clave (clave)
 			) {$c};",
 
 			// Reincorporaciones (versión 15): cesó y volvió. Los días entre las dos fechas no cuentan.

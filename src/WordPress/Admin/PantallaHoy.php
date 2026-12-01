@@ -139,7 +139,7 @@ final class PantallaHoy {
 
 			<?php self::alertas(); ?>
 
-			<?php if ( Trabajadores::areasEnUso() ) : ?>
+			<?php if ( \Pekokis\Asistencia\WordPress\Areas::nombres() ) : ?>
 				<form method="get" class="pk-fila pk-mt-s">
 					<input type="hidden" name="page" value="<?php echo esc_attr( Menu::SLUG ); ?>">
 					<?php FiltroArea::selector( $area ); ?>

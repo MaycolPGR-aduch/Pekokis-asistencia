@@ -31,6 +31,7 @@ final class Riel {
 		'pka-simulador'    => 'dashicons-chart-line',
 		'pka-recibos'      => 'dashicons-media-text',
 		'pka-trabajadores' => 'dashicons-admin-users',
+		'pka-areas'        => 'dashicons-category',
 		'pka-celulares'    => 'dashicons-smartphone',
 		'pka-delegar'      => 'dashicons-admin-network',
 		'pka-resumen'      => 'dashicons-chart-bar',

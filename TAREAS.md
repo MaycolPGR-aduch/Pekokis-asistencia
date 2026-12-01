@@ -273,6 +273,21 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
+### 01-12-2026 — versión 0.26.0: áreas
+- Gerencia pidió seis cambios. Maycol respondió las preguntas del análisis (detalle en "Pedidos de gerencia del 01-12"). Se hacen en este orden:
+  1. Áreas.
+  2. Roles.
+  3. Filtros.
+  4. Evento.
+  5. Feriado.
+  6. Cumpleaños.
+- **Personas → Áreas:** crear, renombrar (se aplica a todos los perfiles), unir dos áreas y archivar (solo si nadie activo la tiene).
+  - Las casillas del perfil y los filtros salen de esta lista.
+  - "Otra área" en un perfil también la agrega.
+  - Al instalar, la lista se llena con las áreas que ya tienen las personas. Base de datos v16.
+- **Arreglo de fecha:** el día 1 de cada mes, el Simulador abría el mes en curso, que aún no tiene días terminados. Por eso el pago real salía en S/ 0. Ahora abre el último mes con días terminados. Lo detectaron 3 pruebas de punta a punta que solo fallan el día 1.
+- **Pruebas:** 183 unitarias y 380 de punta a punta (sección 29, nueva).
+
 ### 28-11-2026 — 0.25.0 en producción
 - Maycol la subió. Verificado sin tocar datos:
   - sw.js dice pka-0.25.0 y "Estado del sistema" está en orden.
@@ -481,6 +496,13 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
   - Modo opcional "pago por horas" (horas × honorario ÷ 192, con extra, madrugada y domingo o feriado opcionales).
 - [x] **Bloque 3**, en la 0.23.0: varias áreas por persona (sin jefe) con filtros; constancia de retención de 4.ª o 5.ª que sube el trabajador, aprobada como los recibos y con aviso de vencimiento.
 - [x] **Bloque 4:** la comida flexible ya funciona así; no hay cambios.
+- [ ] **Pedidos de gerencia del 01-12** (decididos con Maycol el 01-12):
+  - [x] **Áreas:** pantalla Personas → Áreas, en la 0.26.0.
+  - [ ] **Roles y permisos** por módulo y por área.
+  - [ ] **Filtros** en reportes y dashboards: áreas (varias), persona, cargo, horario, forma de pago, estado y rango de fechas.
+  - [ ] **Día de evento:** se registra antes, solo gerencia, sin horas extra.
+  - [ ] **Cambio de feriado:** se pide antes, sin plazo, para cualquier feriado, día completo; lo aprueba gerencia.
+  - [ ] **Cumpleaños:** calendario en la app y el panel. Se muestra por defecto, con opción de ocultarlo, y avisa a gerencia el día anterior.
 - [x] **Prueba piloto (pedido de Maycol, 28-11)**, en la 0.25.0: Seguridad y reglas → *Prueba piloto* para borrar lo registrado en la prueba y empezar de cero, con respaldo por mes, confirmación y cierre definitivo al pasar al uso real.
 - [x] **Cese (pedido de Maycol, 28-11)**, en la 0.24.0: **Reincorporar** a quien cesó, y el honorario del mes de ingreso, cese o vuelta se cuenta solo por los días en que trabajó aquí. Eliminar personas sigue sin existir, a propósito (registro laboral).
 

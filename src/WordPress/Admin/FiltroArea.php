@@ -3,6 +3,7 @@
 namespace Pekokis\Asistencia\WordPress\Admin;
 
 use Pekokis\Asistencia\Nucleo\ValidacionTrabajador;
+use Pekokis\Asistencia\WordPress\Areas;
 use Pekokis\Asistencia\WordPress\Trabajadores;
 
 defined( 'ABSPATH' ) || exit;
@@ -17,7 +18,7 @@ final class FiltroArea {
 	public static function actual(): string {
 		$area = isset( $_GET['area'] ) ? sanitize_text_field( wp_unslash( $_GET['area'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-		foreach ( Trabajadores::areasEnUso() as $a ) {
+		foreach ( Areas::nombres( true ) as $a ) {
 			if ( ValidacionTrabajador::claveArea( $a ) === ValidacionTrabajador::claveArea( $area ) ) {
 				return $a;
 			}
@@ -52,7 +53,7 @@ final class FiltroArea {
 
 	/** El selector (dentro de un formulario GET); no pinta nada si no hay áreas. */
 	public static function selector( string $actual, string $id = 'pk-f-area' ): void {
-		$areas = Trabajadores::areasEnUso();
+		$areas = Areas::nombres();
 
 		if ( ! $areas ) {
 			return;

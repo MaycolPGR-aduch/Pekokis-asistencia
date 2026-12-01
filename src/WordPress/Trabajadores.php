@@ -77,7 +77,7 @@ final class Trabajadores {
 	public static function guardar( array $entrada, ?int $id = null, string $motivo = '' ): int|WP_Error {
 		global $wpdb;
 
-		$datos   = ValidacionTrabajador::normalizar( $entrada + array( 'areas_conocidas' => self::areasEnUso() ) );
+		$datos   = ValidacionTrabajador::normalizar( $entrada + array( 'areas_conocidas' => Areas::nombres( true ) ) );
 		$errores = ValidacionTrabajador::errores( $datos );
 		$tabla   = Tablas::nombre( 'trabajadores' );
 
@@ -142,6 +142,7 @@ final class Trabajadores {
 
 			$id = (int) $wpdb->insert_id;
 			Auditoria::registrar( 'trabajador.crear', 'trabajador', $id, null, self::paraAuditoria( $fila ), $motivo );
+			Areas::asegurar( ValidacionTrabajador::areas( (string) $datos['area'] ) );
 
 			return $id;
 		}
@@ -161,6 +162,8 @@ final class Trabajadores {
 		if ( $d ) {
 			Auditoria::registrar( 'trabajador.editar', 'trabajador', $id, $a, $d, $motivo );
 		}
+
+		Areas::asegurar( ValidacionTrabajador::areas( (string) $datos['area'] ) );
 
 		return $id;
 	}

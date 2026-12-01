@@ -17,7 +17,7 @@ final class Historial {
 
 	/** Grupos para el filtro: etiqueta => prefijos de acción. */
 	public const GRUPOS = array(
-		'trabajadores' => array( 'Trabajadores, celulares, ausencias y tardanzas', array( 'trabajador.', 'activacion.', 'passkey.', 'celular.', 'permiso.', 'ausencia.', 'aviso.', 'tardanza.' ) ),
+		'trabajadores' => array( 'Trabajadores, celulares, ausencias y tardanzas', array( 'trabajador.', 'area.', 'activacion.', 'passkey.', 'celular.', 'permiso.', 'ausencia.', 'aviso.', 'tardanza.' ) ),
 		'marcas'       => array( 'Marcas y correcciones', array( 'marca.', 'correccion.' ) ),
 		'pagos'        => array( 'Pagos, honorarios, descuentos, horas y constancias', array( 'sobretiempo.', 'sueldo.', 'preplanilla.', 'pago.', 'recibo.', 'simulador.', 'descuento.', 'horas.', 'constancia.' ) ),
 		'ajustes'      => array( 'Ajustes, horarios, calendario, redes y pantallas', array( 'ajustes.', 'horario.', 'calendario.', 'red.', 'pantalla.', 'piloto.' ) ),
@@ -29,6 +29,11 @@ final class Historial {
 		'trabajador.editar'      => 'Edición del perfil',
 		'trabajador.cesar'       => 'Cese',
 		'trabajador.reincorporar' => 'Reincorporación',
+		'area.crear'             => 'Área creada',
+		'area.renombrar'         => 'Área renombrada',
+		'area.unir'              => 'Áreas unidas',
+		'area.archivar'          => 'Área archivada',
+		'area.reactivar'         => 'Área reactivada',
 		'activacion.generar'     => 'Enlace de activación generado',
 		'passkey.registrar'      => 'Celular activado',
 		'trabajador.registrarse' => 'Se registró desde el taller',
@@ -171,6 +176,7 @@ final class Historial {
 		'correo_rrhh'                 => 'Correo',
 		'red'                         => 'Red',
 		'nombre'                      => 'Nombre',
+		'personas'                    => 'Perfiles cambiados',
 		'activa'                      => 'Activa',
 		'mes'                         => 'Mes',
 		'hash'                        => 'SHA-256',

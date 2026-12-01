@@ -145,7 +145,7 @@ final class PantallaTrabajadores {
 					<?php if ( 'area' === $campo ) : ?>
 						<?php
 						$mias  = \Pekokis\Asistencia\Nucleo\ValidacionTrabajador::areas( \Pekokis\Asistencia\Nucleo\ValidacionTrabajador::unirAreas( $valores ) );
-						$todas = array_values( array_unique( array_merge( Trabajadores::areasEnUso(), $mias ) ) );
+						$todas = array_values( array_unique( array_merge( \Pekokis\Asistencia\WordPress\Areas::nombres(), $mias ) ) );
 						?>
 						<tr>
 							<th scope="row">Áreas</th>

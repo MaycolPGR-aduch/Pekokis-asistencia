@@ -177,7 +177,9 @@ final class PantallaSimulador {
 	public static function entrada( array $origen ): array {
 		$texto  = static fn( string $k ): string => isset( $origen[ $k ] ) ? trim( sanitize_text_field( wp_unslash( (string) $origen[ $k ] ) ) ) : '';
 		$meses  = Exportes::meses();
-		$mes    = in_array( $texto( 'mes' ), $meses, true ) ? $texto( 'mes' ) : ( $meses[0] ?? wp_date( 'Y-m' ) );
+		// Por defecto, el último mes con días terminados (el día 1, el mes anterior).
+		$ultimo = substr( Jornadas::ayer(), 0, 7 );
+		$mes    = in_array( $texto( 'mes' ), $meses, true ) ? $texto( 'mes' ) : ( in_array( $ultimo, $meses, true ) ? $ultimo : ( $meses[0] ?? wp_date( 'Y-m' ) ) );
 		$pest   = isset( self::PESTANAS[ $texto( 'pestana' ) ] ) ? $texto( 'pestana' ) : 'persona';
 		$e      = array( 'pestana' => $pest, 'mes' => $mes, 't' => absint( $texto( 't' ) ), 'crudo' => array() );
 

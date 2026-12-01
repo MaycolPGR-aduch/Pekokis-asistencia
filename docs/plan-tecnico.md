@@ -295,6 +295,20 @@ Decidido el 14-11-2026, siguiendo las maquetas entregadas por Pekokis (`CONTEXTO
 - **Mis horas (T5/T6):** horas, extra y días completos (sin dinero), "Te falta marcar", calendario con cada día tocable y el detalle con sus pasos, otras salidas y correcciones pedidas. "Pedir corrección" manda la hora, qué pasó y un comentario a `POST /correcciones`.
 - **Perfil (T7):** DNI oculto; "Ver" lo trae con `POST /yo/dni` y queda en el historial.
 
+### 6.20 Catálogo de áreas (versión 0.26.0)
+
+- Tabla `areas` (BD v16): nombre, clave (`ValidacionTrabajador::claveArea`, única), archivada, creado_por y creado_en.
+  - `trabajadores.area` sigue guardando los nombres separados por coma.
+  - Al subir a la v16, `Areas::sincronizar()` llena el catálogo con las áreas de todos los perfiles. `todas()` también lo llena si encuentra el catálogo vacío.
+- `WordPress\Areas`:
+  - Lectura: `todas()` (con las personas activas de cada área), `nombres( $conArchivadas )` y `asegurar( $nombres )`.
+  - Cambios: `crear`, `renombrar` y `unir`, que reescriben `trabajadores.area` en todos los perfiles sin repetir y sin pasar de 255 letras. `archivar` y su reverso, solo si nadie activo tiene el área.
+  - Auditoría: `area.*`.
+- `Trabajadores::guardar` usa el catálogo como `areas_conocidas` y luego `asegurar` las áreas guardadas.
+- `FiltroArea` y el formulario del perfil leen el catálogo; los archivados no se ofrecen.
+- Panel: `Admin\PantallaAreas` (`pka-areas`, Personas, con `GESTIONAR_PERSONAL`). La acción es `pka_area`, con el campo operacion: crear, renombrar, unir, archivar o reactivar.
+- Simulador: por defecto abre el mes de "ayer". El día 1, el mes en curso aún no tiene días terminados.
+
 ### 6.19 Prueba piloto: borrar y empezar de cero (versión 0.25.0)
 
 - `WordPress\PruebaPiloto`:
