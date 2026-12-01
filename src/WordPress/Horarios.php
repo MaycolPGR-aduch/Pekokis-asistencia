@@ -17,14 +17,19 @@ final class Horarios {
 	private static array $cache = array();
 
 	public static function delDia( int $horarioId, string $dia ): HorarioDelDia {
-		global $wpdb;
-
 		// Un feriado o día no laborable del calendario manda sobre el horario.
 		$feriado = Calendario::descripcion( $dia );
 
 		if ( '' !== $feriado ) {
 			return HorarioDelDia::libre( $feriado, true );
 		}
+
+		return self::delDiaBase( $horarioId, $dia );
+	}
+
+	/** El horario de ese día de la semana, sin mirar el calendario (para el cambio de feriado). */
+	public static function delDiaBase( int $horarioId, string $dia ): HorarioDelDia {
+		global $wpdb;
 
 		$diaSemana = (int) ( new DateTimeImmutable( $dia ) )->format( 'N' );
 		$clave     = $horarioId . '|' . $diaSemana;
@@ -53,6 +58,7 @@ final class Horarios {
 	}
 
 	public static function limpiarCache(): void {
+		FeriadoCambios::limpiarCache();
 		self::$cache    = array();
 		self::$cambios  = null;
 		self::$margenes = array();
@@ -75,6 +81,13 @@ final class Horarios {
 		$cambio = self::cambioDe( (int) $trabajador['id'], $dia );
 
 		if ( null === $cambio ) {
+			// Cambio de feriado aprobado: el feriado es un día normal; el día elegido, su feriado.
+			$swap = FeriadoCambios::delDia( (int) $trabajador['id'], $dia );
+
+			if ( $swap ) {
+				return 'trabaja' === $swap['tipo'] ? self::delDiaBase( (int) $trabajador['horario_id'], $dia ) : HorarioDelDia::libre( $swap['texto'], true );
+			}
+
 			return self::delDia( (int) $trabajador['horario_id'], $dia );
 		}
 

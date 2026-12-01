@@ -58,6 +58,9 @@ final class Api {
 		register_rest_route( self::ESPACIO, '/yo/dni', array( 'methods' => 'POST', 'callback' => array( self::class, 'miDni' ), 'permission_callback' => $publica ) );
 		register_rest_route( self::ESPACIO, '/yo/salir', array( 'methods' => 'POST', 'callback' => array( self::class, 'salir' ), 'permission_callback' => $publica ) );
 		register_rest_route( self::ESPACIO, '/yo/pin', array( 'methods' => 'POST', 'callback' => array( self::class, 'crearPin' ), 'permission_callback' => $publica ) );
+		register_rest_route( self::ESPACIO, '/yo/feriados', array( 'methods' => 'GET', 'callback' => array( self::class, 'misFeriados' ), 'permission_callback' => $publica ) );
+		register_rest_route( self::ESPACIO, '/yo/feriados/pedir', array( 'methods' => 'POST', 'callback' => array( self::class, 'pedirFeriado' ), 'permission_callback' => $publica ) );
+		register_rest_route( self::ESPACIO, '/yo/feriados/cancelar', array( 'methods' => 'POST', 'callback' => array( self::class, 'cancelarFeriado' ), 'permission_callback' => $publica ) );
 		register_rest_route( self::ESPACIO, '/yo/pin/quitar', array( 'methods' => 'POST', 'callback' => array( self::class, 'quitarPin' ), 'permission_callback' => $publica ) );
 		register_rest_route( self::ESPACIO, '/pin/estado', array( 'methods' => 'GET', 'callback' => array( self::class, 'pinEstado' ), 'permission_callback' => $publica ) );
 		register_rest_route( self::ESPACIO, '/pin/entrar', array( 'methods' => 'POST', 'callback' => array( self::class, 'pinEntrar' ), 'permission_callback' => $publica ) );
@@ -694,6 +697,37 @@ final class Api {
 				'liberar'    => ( Pines::celularDeEsteNavegador()['trabajador']['id'] ?? 0 ) == $t['id'], // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual
 			)
 		);
+	}
+
+	/** Cambio de feriado (0.30.0): los próximos feriados y mis pedidos. */
+	public static function misFeriados( WP_REST_Request $peticion ): WP_REST_Response|WP_Error {
+		$t = self::trabajadorActual( $peticion );
+
+		return $t instanceof WP_Error ? $t : self::respuesta( FeriadoCambios::paraApp( $t ) );
+	}
+
+	public static function pedirFeriado( WP_REST_Request $peticion ): WP_REST_Response|WP_Error {
+		$t = self::trabajadorActual( $peticion );
+
+		if ( $t instanceof WP_Error ) {
+			return $t;
+		}
+
+		$r = FeriadoCambios::pedir( $t, sanitize_text_field( (string) $peticion->get_param( 'feriado' ) ), sanitize_text_field( (string) $peticion->get_param( 'dia' ) ), sanitize_text_field( (string) $peticion->get_param( 'nota' ) ) );
+
+		return $r instanceof WP_Error ? $r : self::respuesta( array( 'mensaje' => 'Pedido enviado. Gerencia lo revisa y te avisa.' ) + FeriadoCambios::paraApp( $t ) );
+	}
+
+	public static function cancelarFeriado( WP_REST_Request $peticion ): WP_REST_Response|WP_Error {
+		$t = self::trabajadorActual( $peticion );
+
+		if ( $t instanceof WP_Error ) {
+			return $t;
+		}
+
+		$r = FeriadoCambios::cancelar( (int) $peticion->get_param( 'id' ), (int) $t['id'] );
+
+		return $r instanceof WP_Error ? $r : self::respuesta( array( 'mensaje' => 'Pedido cancelado.' ) + FeriadoCambios::paraApp( $t ) );
 	}
 
 	/** Mostrar el DNI completo queda en el historial. */

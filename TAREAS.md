@@ -273,6 +273,17 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
+### 01-12-2026 — versión 0.30.0: cambio de feriado
+- **Desde la app** (Perfil → "Usar un feriado otro día"), la persona elige el feriado que trabajará y el día que descansará. Se pide antes del feriado, y el otro día no tiene plazo. Puede cancelar mientras no se revise.
+- **Gerencia aprueba o rechaza** al final de Solicitudes, que suma estos pedidos a su número. Se le avisa a la persona.
+- **Aprobado:**
+  - El feriado es para esa persona un día normal: se paga normal y, si no viene, es falta.
+  - El día elegido queda como su feriado.
+  - Se puede anular con motivo. BD v18.
+- **Arreglo en las pruebas:** la de feriados de la sección 26 usaba un tipo de día que no existe ("taller"). Ahora usa "feriado" y sigue pasando.
+- **Pruebas:** 186 unitarias y 412 de punta a punta (sección 33, nueva).
+- **Falta:** mostrarlo en la versión celular de gerencia.
+
 ### 01-12-2026 — versión 0.29.0: días de evento
 - **Control → Eventos**, solo gerencia. Se registra antes: nombre, fecha y quiénes van (áreas enteras o personas).
 - **Ese día cuenta su horario:** sin tardanza, sin comida descontada y sin extra. Las marcas reales se guardan igual.
@@ -533,7 +544,7 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
   - [x] **Roles y permisos** por módulo y por área, en la 0.27.0.
   - [x] **Filtros** en reportes y dashboards, en la 0.28.0: áreas (varias), persona, cargo, horario y forma de pago; los informes también por rango de fechas.
   - [x] **Día de evento**, en la 0.29.0: se registra antes, solo gerencia, sin horas extra. Por decidir: si el evento cae en un día libre, hoy no suma horas.
-  - [ ] **Cambio de feriado:** se pide antes, sin plazo, para cualquier feriado, día completo; lo aprueba gerencia.
+  - [x] **Cambio de feriado**, en la 0.30.0: se pide antes, sin plazo, para cualquier feriado, día completo; lo aprueba gerencia. Falta mostrarlo en la versión celular de gerencia.
   - [ ] **Cumpleaños:** calendario en la app y el panel. Se muestra por defecto, con opción de ocultarlo, y avisa a gerencia el día anterior.
 - [x] **Prueba piloto (pedido de Maycol, 28-11)**, en la 0.25.0: Seguridad y reglas → *Prueba piloto* para borrar lo registrado en la prueba y empezar de cero, con respaldo por mes, confirmación y cierre definitivo al pasar al uso real.
 - [x] **Cese (pedido de Maycol, 28-11)**, en la 0.24.0: **Reincorporar** a quien cesó, y el honorario del mes de ingreso, cese o vuelta se cuenta solo por los días en que trabajó aquí. Eliminar personas sigue sin existir, a propósito (registro laboral).

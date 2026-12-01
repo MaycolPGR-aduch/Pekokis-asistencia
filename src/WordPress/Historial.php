@@ -17,7 +17,7 @@ final class Historial {
 
 	/** Grupos para el filtro: etiqueta => prefijos de acción. */
 	public const GRUPOS = array(
-		'trabajadores' => array( 'Trabajadores, celulares, ausencias y tardanzas', array( 'trabajador.', 'area.', 'rol.', 'activacion.', 'passkey.', 'celular.', 'permiso.', 'ausencia.', 'aviso.', 'tardanza.' ) ),
+		'trabajadores' => array( 'Trabajadores, celulares, ausencias y tardanzas', array( 'trabajador.', 'area.', 'rol.', 'feriado.', 'activacion.', 'passkey.', 'celular.', 'permiso.', 'ausencia.', 'aviso.', 'tardanza.' ) ),
 		'marcas'       => array( 'Marcas y correcciones', array( 'marca.', 'correccion.' ) ),
 		'pagos'        => array( 'Pagos, honorarios, descuentos, horas y constancias', array( 'sobretiempo.', 'sueldo.', 'preplanilla.', 'pago.', 'recibo.', 'simulador.', 'descuento.', 'horas.', 'constancia.' ) ),
 		'ajustes'      => array( 'Ajustes, horarios, calendario, redes y pantallas', array( 'ajustes.', 'horario.', 'calendario.', 'red.', 'pantalla.', 'piloto.', 'evento.' ) ),
@@ -29,6 +29,11 @@ final class Historial {
 		'trabajador.editar'      => 'Edición del perfil',
 		'trabajador.cesar'       => 'Cese',
 		'trabajador.reincorporar' => 'Reincorporación',
+		'feriado.pedir'          => 'Pidió cambiar un feriado',
+		'feriado.cancelar'       => 'Canceló su cambio de feriado',
+		'feriado.aprobar'        => 'Cambio de feriado aprobado',
+		'feriado.rechazar'       => 'Cambio de feriado rechazado',
+		'feriado.anular'         => 'Cambio de feriado anulado',
 		'evento.crear'           => 'Evento registrado',
 		'evento.anular'          => 'Evento anulado',
 		'rol.crear'              => 'Rol creado',

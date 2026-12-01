@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  * lo que RR.HH. haya cambiado.
  */
 final class Instalador {
-	public const VERSION_BD = '17';
+	public const VERSION_BD = '18';
 
 	private const OPCION_VERSION = 'pka_version_bd';
 
@@ -72,7 +72,7 @@ final class Instalador {
 		$c = $wpdb->get_charset_collate();
 		$t = array();
 
-		foreach ( array( 'trabajadores', 'horarios', 'horario_dias', 'motivos', 'marcas', 'revisiones', 'correcciones', 'credenciales', 'dispositivos', 'activaciones', 'redes', 'pantallas', 'auditoria', 'calendario', 'ausencias', 'sueldos', 'sobretiempo', 'avisos', 'pagos', 'recibos', 'solicitudes_celular', 'llaves_gerencia', 'horario_cambios', 'tardanzas', 'descuentos', 'horas_ajustes', 'constancias', 'reingresos', 'areas', 'eventos', 'evento_personas' ) as $tabla ) {
+		foreach ( array( 'trabajadores', 'horarios', 'horario_dias', 'motivos', 'marcas', 'revisiones', 'correcciones', 'credenciales', 'dispositivos', 'activaciones', 'redes', 'pantallas', 'auditoria', 'calendario', 'ausencias', 'sueldos', 'sobretiempo', 'avisos', 'pagos', 'recibos', 'solicitudes_celular', 'llaves_gerencia', 'horario_cambios', 'tardanzas', 'descuentos', 'horas_ajustes', 'constancias', 'reingresos', 'areas', 'eventos', 'evento_personas', 'feriado_cambios' ) as $tabla ) {
 			$t[ $tabla ] = Tablas::nombre( $tabla );
 		}
 
@@ -449,6 +449,23 @@ final class Instalador {
 				motivo_anulacion varchar(255) NOT NULL DEFAULT '',
 				PRIMARY KEY  (id),
 				KEY trabajador_dia (trabajador_id,estado,dia)
+			) {$c};",
+
+			// Cambios de feriado (versión 18): trabajar el feriado y descansar otro día.
+			"CREATE TABLE {$t['feriado_cambios']} (
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				trabajador_id bigint(20) unsigned NOT NULL,
+				feriado date NOT NULL,
+				dia date NOT NULL,
+				nota varchar(255) NOT NULL DEFAULT '',
+				estado varchar(12) NOT NULL DEFAULT 'pendiente',
+				respuesta varchar(255) NOT NULL DEFAULT '',
+				pedido_en datetime NOT NULL,
+				revisado_por bigint(20) unsigned NULL,
+				revisado_en datetime NULL,
+				PRIMARY KEY  (id),
+				KEY trabajador (trabajador_id,estado),
+				KEY estado (estado,feriado)
 			) {$c};",
 
 			// Días de evento (versión 17): cuentan como trabajados según el horario de cada uno.

@@ -105,6 +105,10 @@ La app tiene cuatro pestañas abajo: **Marcar**, **Mis horas**, **Mi recibo** y 
 - Sus datos (el DNI se ve al tocar **Ver**). Si algún dato está mal, se le pide a RR.HH.
 - **PIN de ingreso:** crear o cambiar un PIN de 6 números para abrir la app sin huella. Marcar sigue pidiendo la huella. Un PIN equivocado dice cuántos intentos quedan.
 - **Liberar este celular:** si la persona va a dejar de usar ese celular, lo pide y gerencia lo aprueba.
+- **Usar un feriado otro día:** se elige el feriado que trabajará y el día que descansará (completo), con una nota opcional.
+  - Se pide **antes** del feriado, y gerencia lo aprueba o lo rechaza.
+  - Ahí mismo se ve el estado de cada pedido, y se puede **Cancelar** mientras no se revise.
+  - Si se aprueba, ese feriado trabaja normal y el día elegido es su feriado.
 - **Cerrar sesión.**
 
 **Cambio de celular:** en el celular nuevo, dentro del taller, **Cambié de celular** (ver *La primera vez*). Si no tiene su cumpleaños registrado, RR.HH. le genera un enlace de activación nuevo.
@@ -287,6 +291,20 @@ Estas pantallas las usa RR.HH. o el administrador para preparar el sistema y man
 **Horarios:** la pestaña **Por persona** muestra el horario de cada persona en la semana (‹ › cambia de semana). Ahí se cambia el **horario base** de cada uno (pide motivo). Con **+ Cambio por un día o un periodo** se carga un horario distinto (por ejemplo, un sábado de refuerzo de 9:00 a 14:00) o un día libre: sale en azul, cuenta para tardanzas y horas, y se anula con motivo. En **Horarios base** se editan los horarios tipo: días, entrada y salida, refrigerio y tolerancia. El horario base es 9:00–19:30.
 
 **Feriados:** la tabla del año muestra cada día con su tipo (*Nacional* o *Del taller*), la regla de pago y si ya pasó o es próximo. **Cargar los feriados** trae los nacionales (revisarlos contra el calendario oficial), **+ Agregar feriado** suma un día del taller y **Editar** cambia el nombre o el tipo, o lo quita. Si alguien trabaja ese día, se le paga con su tarifa de feriado.
+
+**Cambios de feriado** (Control → Solicitudes, al final)
+
+- Una persona pide, desde la app (Perfil → *Usar un feriado otro día*), trabajar un feriado y descansar otro día completo.
+  - Vale para cualquier feriado, nacional o del taller.
+  - Se pide antes del feriado, y el otro día no tiene plazo.
+  - El otro día tiene que ser laborable en su horario.
+- **Aprobar** o **Rechazar**, con motivo. Se le avisa a la persona.
+- Aprobado:
+  - Ese feriado es para ella un **día normal de trabajo**: sus horas se pagan normal, sin tarifa de feriado, y si no viene es falta.
+  - El **día elegido** queda libre como su feriado, y cuenta como cumplido para la semana.
+- Los aprobados que todavía no pasan se pueden **Anular** con motivo.
+- Nadie decide sobre su propio pedido. Todo queda en la Auditoría.
+- Por ahora se revisa en la computadora: la versión celular de gerencia todavía no lo muestra.
 
 **Ausencias (solo gerencia):** registrar una **falta justificada**, vacaciones, descanso médico, licencia, permiso u otra ausencia justificada, desde y hasta qué día, con una nota. Esos días salen como *Ausencia justificada* en Hoy y en la app de la persona. Se pueden **Anular** con un motivo. En **Registros y revisión**, los días con falta tienen el botón **Justificar falta**, que abre este formulario con la persona y el día ya elegidos.
 

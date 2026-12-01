@@ -231,6 +231,38 @@ final class Notificaciones {
 		);
 	}
 
+	/** Un trabajador pide cambiar un feriado: a gerencia. */
+	public static function feriadoPedido( int $id ): void {
+		self::seguro(
+			static function () use ( $id ): void {
+				$c = FeriadoCambios::buscar( $id );
+
+				if ( ! $c ) {
+					return;
+				}
+
+				$t = Trabajadores::buscar( (int) $c['trabajador_id'] );
+				self::encolar( ReglasAvisos::SOLICITUD, 'feriado|' . $id, $t, sprintf( '%s pide trabajar el feriado del %s y descansar el %s.', Trabajadores::nombreCompleto( $t ), FeriadoCambios::fecha( (string) $c['feriado'] ), FeriadoCambios::fecha( (string) $c['dia'] ) ), admin_url( 'admin.php?page=pka-solicitudes' ) );
+			}
+		);
+	}
+
+	/** Gerencia aprobó, rechazó o anuló el cambio de feriado: al trabajador. */
+	public static function feriadoResuelto( int $id ): void {
+		self::seguro(
+			static function () use ( $id ): void {
+				$c = FeriadoCambios::buscar( $id );
+
+				if ( ! $c || FeriadoCambios::PENDIENTE === $c['estado'] ) {
+					return;
+				}
+
+				$t = Trabajadores::buscar( (int) $c['trabajador_id'] );
+				self::encolar( ReglasAvisos::RESUELTA, 'feriado-resuelto|' . $id . '|' . $c['estado'], $t, sprintf( 'Tu cambio del feriado del %s (descansar el %s) fue %s.%s', FeriadoCambios::fecha( (string) $c['feriado'] ), FeriadoCambios::fecha( (string) $c['dia'] ), mb_strtolower( FeriadoCambios::ESTADOS[ $c['estado'] ] ?? $c['estado'] ), '' !== (string) $c['respuesta'] ? ' Nota: ' . $c['respuesta'] : '' ), home_url( '/' ) );
+			}
+		);
+	}
+
 	/** Gerencia aprobó o rechazó la corrección: se avisa al trabajador. */
 	public static function resuelta( int $correccionId ): void {
 		self::seguro(

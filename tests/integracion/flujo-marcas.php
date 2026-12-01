@@ -44,7 +44,7 @@ $api = static function ( string $metodo, string $ruta, array $cuerpo = array() )
 };
 
 // ---- Preparación: tablas vacías, una red autorizada y la IP del "WiFi del taller".
-foreach ( array( 'trabajadores', 'marcas', 'auditoria', 'credenciales', 'dispositivos', 'activaciones', 'redes', 'correcciones', 'pantallas', 'revisiones', 'calendario', 'ausencias', 'sueldos', 'avisos', 'pagos', 'recibos', 'solicitudes_celular', 'llaves_gerencia', 'horario_cambios', 'tardanzas', 'descuentos', 'horas_ajustes', 'constancias', 'reingresos', 'areas', 'eventos', 'evento_personas' ) as $tabla ) {
+foreach ( array( 'trabajadores', 'marcas', 'auditoria', 'credenciales', 'dispositivos', 'activaciones', 'redes', 'correcciones', 'pantallas', 'revisiones', 'calendario', 'ausencias', 'sueldos', 'avisos', 'pagos', 'recibos', 'solicitudes_celular', 'llaves_gerencia', 'horario_cambios', 'tardanzas', 'descuentos', 'horas_ajustes', 'constancias', 'reingresos', 'areas', 'eventos', 'evento_personas', 'feriado_cambios' ) as $tabla ) {
 	$wpdb->query( 'TRUNCATE TABLE ' . Tablas::nombre( $tabla ) ); // phpcs:ignore
 }
 delete_option( \Pekokis\Asistencia\WordPress\PruebaPiloto::OPCION );
@@ -1923,6 +1923,59 @@ $htmlE32 = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaEventos:
 $comprobar( 'Pantalla Eventos: registrar y la lista con su estado', str_contains( $htmlE32, '+ Nuevo evento' ) && str_contains( $htmlE32, 'Toda el área Producción' ) && str_contains( $htmlE32, 'Inventario' ) && str_contains( $htmlE32, 'Anulado' ) );
 $EV::anular( (int) $porArea32, 'Prueba' );
 Trabajadores::cesar( (int) $e32, $hoy, 'Prueba' );
+
+// ---- 33. Cambio de feriado (0.30.0).
+WP_CLI::line( '33. Cambio de feriado' );
+wp_set_current_user( 1 );
+$FC  = \Pekokis\Asistencia\WordPress\FeriadoCambios::class;
+$HO  = \Pekokis\Asistencia\WordPress\Horarios::class;
+$f33 = Trabajadores::guardar( array( 'dni' => '77000041', 'nombres' => 'Cambia', 'apellidos' => 'Feriado', 'horario_id' => $hb26, 'areas' => array( 'Producción' ), 'cumpleanos_dia' => '1', 'cumpleanos_mes' => '1' ) );
+$t33 = Trabajadores::buscar( (int) $f33 );
+$hoyL33 = wp_date( 'Y-m-d', null, \Pekokis\Asistencia\WordPress\Ajustes::zona() );
+$lab33  = static function ( string $desde, int $saltar ) use ( $HO, $hb26 ): string {
+	for ( $d = new DateTimeImmutable( $desde ); ; $d = $d->modify( '+1 day' ) ) {
+		$x = $d->format( 'Y-m-d' );
+		if ( $HO::delDiaBase( $hb26, $x )->laborable && '' === \Pekokis\Asistencia\WordPress\Calendario::descripcion( $x ) && --$saltar < 0 ) {
+			return $x;
+		}
+	}
+};
+$F33 = $lab33( ( new DateTimeImmutable( $hoyL33 ) )->modify( '+3 days' )->format( 'Y-m-d' ), 0 );
+$D33 = $lab33( ( new DateTimeImmutable( $F33 ) )->modify( '+1 day' )->format( 'Y-m-d' ), 2 );
+$libre33 = ( new DateTimeImmutable( $F33 ) )->modify( 'next sunday' )->format( 'Y-m-d' );
+\Pekokis\Asistencia\WordPress\Calendario::agregar( $F33, 'Feriado de prueba 33', 'feriado' );
+$err33 = static fn( $r ): array => $r instanceof WP_Error ? (array) ( $r->get_error_data()['errores'] ?? array() ) : array();
+$comprobar( 'El pedido valida: un feriado de verdad y futuro, y otro día laborable que no sea feriado',
+	isset( $err33( $FC::pedir( $t33, $D33, ( new DateTimeImmutable( $D33 ) )->modify( '+1 day' )->format( 'Y-m-d' ) ) )['feriado'] )
+	&& isset( $err33( $FC::pedir( $t33, $F33, $F33 ) )['dia'] )
+	&& ( $HO::delDiaBase( $hb26, $libre33 )->laborable || isset( $err33( $FC::pedir( $t33, $F33, $libre33 ) )['dia'] ) )
+);
+$antes33 = \Pekokis\Asistencia\WordPress\Admin\PantallaSolicitudes::pendientes();
+$p33     = $FC::pedir( $t33, $F33, $D33, 'Viaje familiar' );
+$app33   = $FC::paraApp( $t33 );
+$fila33  = array_values( array_filter( $app33['feriados'], static fn( $f ) => $f['fecha'] === $F33 ) )[0] ?? array();
+$comprobar( 'Se pide (queda por aprobar, cuenta en Solicitudes) y no se repite para el mismo feriado',
+	is_int( $p33 ) && 'pendiente' === $app33['cambios'][0]['estado'] && $app33['cambios'][0]['puede_cancelar'] && false === ( $fila33['puede'] ?? true )
+	&& $antes33 + 1 === \Pekokis\Asistencia\WordPress\Admin\PantallaSolicitudes::pendientes() && isset( $err33( $FC::pedir( $t33, $F33, $lab33( $D33, 1 ) ) )['feriado'] ),
+	wp_json_encode( array( $p33 instanceof WP_Error ? $p33->get_error_data() : $p33, $fila33 ) )
+);
+$htmlS33 = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaSolicitudes::class, 'pintar' ) );
+$comprobar( 'Gerencia lo ve en Solicitudes con Aprobar y Rechazar', str_contains( $htmlS33, 'Cambios de feriado' ) && str_contains( $htmlS33, 'Feriado, Cambia' ) && str_contains( $htmlS33, 'value="aprobar"' ) );
+$comprobar( 'Rechazar pide motivo', $FC::rechazar( (int) $p33, ' ' ) instanceof WP_Error );
+$apr33 = $FC::aprobar( (int) $p33 );
+$hF33  = $HO::deTrabajador( $t33, $F33 );
+$hD33  = $HO::deTrabajador( $t33, $D33 );
+$comprobar( 'Aprobado: el feriado es día normal de trabajo y el día elegido queda libre como su feriado',
+	true === $apr33 && $hF33->laborable && ! $hF33->feriado && ! $hD33->laborable && $hD33->feriado && str_contains( $hD33->descanso, 'Feriado cambiado' )
+	&& ! $HO::deTrabajador( Trabajadores::buscar( $id2 ), $F33 )->laborable,
+	wp_json_encode( array( $apr33 instanceof WP_Error ? $apr33->get_error_message() : $apr33, $hF33->laborable, $hD33->descanso ) )
+);
+$comprobar( 'Anular lo deshace', true === $FC::anular( (int) $p33, 'Se necesita ese día' ) && ! $HO::deTrabajador( $t33, $F33 )->laborable && $HO::deTrabajador( $t33, $D33 )->laborable );
+$q33 = $FC::pedir( $t33, $F33, $D33 );
+$comprobar( 'La persona puede cancelar su pedido mientras no se revise', is_int( $q33 ) && true === $FC::cancelar( (int) $q33, (int) $f33 ) && $FC::cancelar( (int) $q33, (int) $f33 ) instanceof WP_Error );
+$comprobar( 'Queda en la auditoría', 5 <= (int) $wpdb->get_var( "SELECT COUNT(*) FROM " . Tablas::nombre( 'auditoria' ) . " WHERE accion LIKE 'feriado.%'" ) ); // phpcs:ignore
+\Pekokis\Asistencia\WordPress\Calendario::quitar( $F33 );
+Trabajadores::cesar( (int) $f33, $hoy, 'Prueba' );
 
 $comprobar( 'presencia por IP del taller', ( $_SERVER['REMOTE_ADDR'] = '203.0.113.10' ) && Presencia::enRedDelTaller() );
 

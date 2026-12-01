@@ -295,6 +295,23 @@ Decidido el 14-11-2026, siguiendo las maquetas entregadas por Pekokis (`CONTEXTO
 - **Mis horas (T5/T6):** horas, extra y días completos (sin dinero), "Te falta marcar", calendario con cada día tocable y el detalle con sus pasos, otras salidas y correcciones pedidas. "Pedir corrección" manda la hora, qué pasó y un comentario a `POST /correcciones`.
 - **Perfil (T7):** DNI oculto; "Ver" lo trae con `POST /yo/dni` y queda en el historial.
 
+### 6.24 Cambio de feriado (versión 0.30.0)
+
+- Tabla `feriado_cambios` (BD v18): trabajador, feriado, dia, nota, estado, respuesta, pedido_en, revisado_por y revisado_en. Estados: pendiente, aprobado, rechazado, cancelado y anulado.
+- `WordPress\FeriadoCambios`:
+  - `pedir( $t, $feriado, $dia, $nota )` valida, con errores por campo:
+    - el feriado: que esté en el calendario, sea futuro y laborable en su horario base, y no esté ya pedido;
+    - el día: que no haya pasado, no sea feriado, sea laborable en su horario base y no esté ya usado.
+  - Decisiones: `cancelar()` (el trabajador, si está pendiente), `aprobar()` (solo antes del feriado), `rechazar()` (con respuesta) y `anular()`, con las guardas de Alcance y `esPropio`.
+  - `delDia( $tid, $dia )` responde "trabaja" o "descansa" para los cambios aprobados, con caché por petición que vacía `Horarios::limpiarCache()`.
+- `Horarios::deTrabajador()`:
+  - Si no hay un cambio de horario por día, consulta el cambio de feriado.
+  - "trabaja": usa `delDiaBase()`, el horario sin calendario. "descansa": usa `HorarioDelDia::libre( "Feriado cambiado (del …)", true )`.
+  - `delDia()` ahora es calendario + `delDiaBase()`.
+- Al aprobar o anular: `Tardanzas::resincronizar` de los dos días. Avisos: `Notificaciones::feriadoPedido` (SOLICITUD, a gerencia) y `feriadoResuelto` (RESUELTA, al trabajador). Auditoría: `feriado.*`.
+- App: Perfil → "Usar un feriado otro día" (`vistaFeriados`), con `GET yo/feriados` y `POST yo/feriados/pedir|cancelar`.
+- Panel: sección al final de Solicitudes (cap `HORARIOS`), acción `pka_feriado_cambio`. Los pendientes suman al número de Solicitudes.
+
 ### 6.23 Días de evento (versión 0.29.0)
 
 - Tablas `eventos` (nombre, fecha, nota, estado, creado y anulado) y `evento_personas` (BD v17).

@@ -2124,6 +2124,9 @@
 					] ) : null,
 				] ),
 				p.pendiente ? aviso( 'espera', p.pendiente ) : null,
+				boton( 'secundario', 'Usar un feriado otro día', function () {
+					vistaFeriados();
+				} ),
 				el( 'p', { class: 'ayuda', texto: '¿Algún dato está mal? Pídele a RR.HH. que lo corrija. Si cambias de celular, registra el nuevo en el taller con "Cambié de celular".' } ),
 				p.liberar ? boton( 'simple', 'Liberar este celular', function () {
 					mostrarPestanas( 'perfil' );
@@ -2143,6 +2146,96 @@
 				return;
 			}
 			pintar( el( 'h1', { texto: 'Perfil' } ), aviso( 'error', error.message ) );
+		} );
+	}
+
+	// ---------- cambio de feriado (0.30.0) ----------
+
+	/** Pedir trabajar un feriado y descansar otro día completo; gerencia lo aprueba. */
+	function vistaFeriados( mensaje ) {
+		mostrarPestanas( 'perfil' );
+		cargando();
+
+		var volver = boton( 'simple', 'Volver a mi perfil', function () {
+			vistaPerfil();
+		} );
+
+		api( 'yo/feriados', null, 'GET' ).then( function ( r ) {
+			var posibles = r.feriados.filter( function ( f ) {
+				return f.puede;
+			} );
+			var feriado = el( 'select', { id: 'fer-feriado' }, [ el( 'option', { value: '', texto: posibles.length ? 'Elige el feriado' : 'No hay feriados que puedas cambiar' } ) ].concat( posibles.map( function ( f ) {
+				return el( 'option', { value: f.fecha, texto: f.texto } );
+			} ) ) );
+			var dia = el( 'input', { type: 'date', id: 'fer-dia' } );
+			var nota = el( 'input', { type: 'text', id: 'fer-nota', autocomplete: 'off', placeholder: 'Opcional' } );
+			var errores = { feriado: el( 'p', { class: 'error-campo' } ), dia: el( 'p', { class: 'error-campo' } ) };
+			var pedir = boton( 'principal', 'Pedir el cambio' );
+			pedir.disabled = true;
+
+			function revisar() {
+				pedir.disabled = ! ( feriado.value && dia.value );
+			}
+
+			feriado.addEventListener( 'change', revisar );
+			dia.addEventListener( 'input', revisar );
+
+			pedir.addEventListener( 'click', function () {
+				pedir.disabled = true;
+				api( 'yo/feriados/pedir', { feriado: feriado.value, dia: dia.value, nota: nota.value } ).then( function ( x ) {
+					vistaFeriados( aviso( 'ok', x.mensaje ) );
+				} ).catch( function ( error ) {
+					if ( sesionVencida( error ) ) {
+						return;
+					}
+					var porCampo = ( error.datos && error.datos.errores ) || {};
+					Object.keys( errores ).forEach( function ( clave ) {
+						errores[ clave ].textContent = porCampo[ clave ] || '';
+					} );
+					revisar();
+					if ( ! Object.keys( porCampo ).length ) {
+						vistaFeriados( aviso( 'error', error.message ) );
+					}
+				} );
+			} );
+
+			var pedidos = r.cambios.map( function ( c ) {
+				return el( 'div', { class: 'pk-caja lista pk-datos' }, [
+					el( 'div', {}, [ el( 'span', { texto: 'Trabajas el feriado' } ), el( 'b', { texto: c.feriado_texto } ) ] ),
+					el( 'div', {}, [ el( 'span', { texto: 'Descansas el' } ), el( 'b', { texto: c.dia_texto } ) ] ),
+					el( 'div', {}, [ el( 'span', { texto: 'Estado' } ), el( 'b', { texto: c.estado_texto } ) ] ),
+					c.respuesta ? el( 'div', {}, [ el( 'span', { texto: 'Gerencia' } ), el( 'b', { texto: c.respuesta } ) ] ) : null,
+					c.puede_cancelar ? el( 'div', {}, [ el( 'span', { texto: '' } ), el( 'button', { type: 'button', texto: 'Cancelar pedido', alHacerClic: function () {
+						api( 'yo/feriados/cancelar', { id: c.id } ).then( function ( x ) {
+							vistaFeriados( aviso( 'ok', x.mensaje ) );
+						} ).catch( function ( error ) {
+							if ( ! sesionVencida( error ) ) {
+								vistaFeriados( aviso( 'error', error.message ) );
+							}
+						} );
+					} } ) ] ) : null,
+				] );
+			} );
+
+			pintar(
+				el( 'h1', { texto: 'Usar un feriado otro día' } ),
+				mensaje || null,
+				el( 'p', { class: 'ayuda', texto: 'Puedes trabajar un feriado y descansar otro día completo. Se pide antes del feriado y lo aprueba gerencia. Si se aprueba, ese feriado trabajas normal y el día que elijas es tu feriado.' } ),
+				el( 'div', { class: 'formulario' }, [
+					el( 'div', {}, [ el( 'label', { for: 'fer-feriado', texto: 'Feriado que trabajas' } ), feriado, errores.feriado ] ),
+					el( 'div', {}, [ el( 'label', { for: 'fer-dia', texto: 'Día que descansas' } ), dia, errores.dia ] ),
+					el( 'div', {}, [ el( 'label', { for: 'fer-nota', texto: 'Nota para gerencia' } ), nota ] ),
+				] ),
+				el( 'div', { class: 'pie-fila' }, [ pedir ] ),
+				pedidos.length ? el( 'h2', { texto: 'Mis pedidos' } ) : null,
+				pedidos.length ? el( 'div', {}, pedidos ) : null,
+				volver
+			);
+		} ).catch( function ( error ) {
+			if ( sesionVencida( error ) ) {
+				return;
+			}
+			pintar( el( 'h1', { texto: 'Usar un feriado otro día' } ), aviso( 'error', error.message ), volver );
 		} );
 	}
 
