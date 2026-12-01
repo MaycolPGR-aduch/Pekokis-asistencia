@@ -41,19 +41,23 @@ final class Reportes {
 	 * @param int[]|null $alcance null = todos.
 	 * @return array{titulo: string, columnas: string[], filas: array<int, array<int, string|int|float>>}
 	 */
-	public static function datos( string $tipo, string $mes, ?array $alcance ): array {
-		$personas = Informes::personas( $mes, $alcance );
+	public static function datos( string $tipo, string $mes, ?array $alcance, ?array $rango = null, string $filtros = '' ): array {
+		// Los recibos son por mes; los demás también pueden ir por un periodo de fechas.
+		$rango    = 'recibos' === $tipo ? null : $rango;
+		[ $desde, $hasta ] = $rango ?? array( $mes . '-01', ( new DateTimeImmutable( $mes . '-01' ) )->format( 'Y-m-t' ) );
+		$personas = $rango ? Informes::personasDelPeriodo( $desde, $hasta, $alcance ) : Informes::personas( $mes, $alcance );
 		$nombre   = static fn( array $t ): string => $t['apellidos'] . ', ' . $t['nombres'];
 		$h        = static fn( int $min ): float => round( $min / 60, 2 );
-		$titulo   = self::TIPOS[ $tipo ][0] . ' · ' . self::mesLargo( $mes );
+		$titulo   = self::TIPOS[ $tipo ][0] . ' · ' . ( $rango ? self::periodoTexto( $desde, $hasta ) : self::mesLargo( $mes ) );
+		$base     = array( 'titulo' => $titulo, 'filtros' => $filtros );
 
 		switch ( $tipo ) {
 			case 'resumen':
-				$filas = $personas ? Jornadas::prePlanilla( $personas, $mes ) : array();
+				$filas = $personas && ! $rango ? Jornadas::prePlanilla( $personas, $mes ) : array();
 				$salida = array();
 
 				foreach ( $personas as $t ) {
-					$f        = $filas[ (int) $t['id'] ] ?? new PrePlanilla();
+					$f        = $rango ? PrePlanilla::calcular( Informes::diasDelPeriodo( $t, $desde, $hasta ), array() ) : ( $filas[ (int) $t['id'] ] ?? new PrePlanilla() );
 					$salida[] = array(
 						$nombre( $t ),
 						(string) $t['dni'],
@@ -68,8 +72,7 @@ final class Reportes {
 					);
 				}
 
-				return array(
-					'titulo'   => $titulo,
+				return $base + array(
 					'columnas' => array( 'Persona', 'DNI', 'Días trabajados', 'Faltas', 'Justificados', 'Días con tardanza', 'Horas trabajadas', 'Extra (h)', 'Sáb., dom. y feriado (h)', 'Total adicional (h)' ),
 					'filas'    => $salida,
 				);
@@ -80,8 +83,8 @@ final class Reportes {
 				$salida = array();
 
 				foreach ( $personas as $t ) {
-					$dias   = Informes::diasDe( $t, $mes );
-					$marcas = 'diario' === $tipo ? Informes::marcasDelMes( (int) $t['id'], $mes ) : array();
+					$dias   = $rango ? Informes::diasDelPeriodo( $t, $desde, $hasta ) : Informes::diasDe( $t, $mes );
+					$marcas = 'diario' === $tipo ? Informes::marcasDelRango( (int) $t['id'], $desde, $hasta ) : array();
 
 					foreach ( $dias as $dia => $j ) {
 						$fila = self::filaDia( $tipo, $dia, $j, $nombre( $t ), $marcas[ $dia ] ?? array() );
@@ -93,7 +96,7 @@ final class Reportes {
 				}
 
 				if ( 'incidencias' === $tipo ) {
-					$salida = array_merge( $salida, self::correcciones( $mes, $personas ) );
+					$salida = array_merge( $salida, self::correcciones( $desde, $hasta, $personas ) );
 				}
 
 				usort( $salida, static fn( array $a, array $b ): int => array( $a[0], $a[1] ) <=> array( $b[0], $b[1] ) );
@@ -104,7 +107,7 @@ final class Reportes {
 					default       => array( 'Fecha', 'Persona', 'Incidencia', 'Detalle' ),
 				};
 
-				return array( 'titulo' => $titulo, 'columnas' => $columnas, 'filas' => $salida );
+				return $base + array( 'columnas' => $columnas, 'filas' => $salida );
 
 			case 'recibos':
 				$recibos = Recibos::delMes( $mes );
@@ -121,19 +124,25 @@ final class Reportes {
 					);
 				}
 
-				return array(
-					'titulo'   => $titulo,
+				return $base + array(
 					'columnas' => array( 'Persona', 'Número', 'Monto (S/)', 'Estado', 'Enviado el' ),
 					'filas'    => $salida,
 				);
 		}
 
-		return array( 'titulo' => $titulo, 'columnas' => array(), 'filas' => array() );
+		return $base + array( 'columnas' => array(), 'filas' => array() );
+	}
+
+	/** "del 01/11/2026 al 15/11/2026". */
+	public static function periodoTexto( string $desde, string $hasta ): string {
+		$f = static fn( string $d ): string => ( new DateTimeImmutable( $d ) )->format( 'd/m/Y' );
+
+		return 'del ' . $f( $desde ) . ' al ' . $f( $hasta );
 	}
 
 	/** @return array{nombre: string, contenido: string, hash: string} */
-	public static function excel( string $tipo, string $mes, ?array $alcance, string $generadoPor ): array {
-		$d    = self::datos( $tipo, $mes, $alcance );
+	public static function excel( string $tipo, string $mes, ?array $alcance, string $generadoPor, ?array $rango = null, string $filtros = '' ): array {
+		$d    = self::datos( $tipo, $mes, $alcance, $rango, $filtros );
 		$hoja = array( array_map( static fn( string $c ): string => '<b>' . $c . '</b>', $d['columnas'] ) );
 
 		foreach ( $d['filas'] as $f ) {
@@ -141,6 +150,12 @@ final class Reportes {
 		}
 
 		$hoja[] = array();
+		$hoja[] = array( ucfirst( $d['titulo'] ) );
+
+		if ( '' !== $filtros ) {
+			$hoja[] = array( 'Filtros: ' . $filtros );
+		}
+
 		$hoja[] = array( 'Generado por ' . $generadoPor . ' el ' . wp_date( 'Y-m-d H:i', null, Ajustes::zona() ) );
 
 		$contenido = (string) SimpleXLSXGen::fromArray( $hoja, mb_substr( self::TIPOS[ $tipo ][0], 0, 31 ) )
@@ -148,7 +163,7 @@ final class Reportes {
 			->setCompany( (string) Ajustes::todos()['razon_social'] );
 
 		return array(
-			'nombre'    => sanitize_file_name( strtolower( remove_accents( self::TIPOS[ $tipo ][0] ) ) ) . '-' . $mes . '.xlsx',
+			'nombre'    => sanitize_file_name( strtolower( remove_accents( self::TIPOS[ $tipo ][0] ) ) ) . '-' . ( $rango && 'recibos' !== $tipo ? $rango[0] . '-a-' . $rango[1] : $mes ) . '.xlsx',
 			'contenido' => $contenido,
 			'hash'      => hash( 'sha256', $contenido ),
 		);
@@ -252,7 +267,7 @@ final class Reportes {
 	 * @param array<int, array<string, mixed>> $personas
 	 * @return array<int, array<int, string>>
 	 */
-	private static function correcciones( string $mes, array $personas ): array {
+	private static function correcciones( string $desde, string $hasta, array $personas ): array {
 		global $wpdb;
 
 		if ( ! $personas ) {
@@ -263,8 +278,8 @@ final class Reportes {
 		$nombre = array_column( array_map( static fn( $t ) => array( (int) $t['id'], $t['apellidos'] . ', ' . $t['nombres'] ), $personas ), 1, 0 );
 		$c      = Tablas::nombre( 'correcciones' );
 		$zona   = Ajustes::zona();
-		$inicio = ( new DateTimeImmutable( $mes . '-01 00:00', $zona ) )->setTimezone( new DateTimeZone( 'UTC' ) );
-		$fin    = ( new DateTimeImmutable( $mes . '-01 00:00', $zona ) )->modify( '+1 month' )->setTimezone( new DateTimeZone( 'UTC' ) );
+		$inicio = ( new DateTimeImmutable( $desde . ' 00:00', $zona ) )->setTimezone( new DateTimeZone( 'UTC' ) );
+		$fin    = ( new DateTimeImmutable( $hasta . ' 00:00', $zona ) )->modify( '+1 day' )->setTimezone( new DateTimeZone( 'UTC' ) );
 		$filas  = $wpdb->get_results( $wpdb->prepare( "SELECT trabajador_id, marcado_utc, tipo, estado, justificacion FROM {$c} WHERE trabajador_id IN ({$ids}) AND marcado_utc >= %s AND marcado_utc < %s", $inicio->format( 'Y-m-d H:i:s' ), $fin->format( 'Y-m-d H:i:s' ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$estado = array( 'pendiente' => 'pendiente', 'aprobada' => 'aprobada', 'rechazada' => 'rechazada' );
 		$out    = array();

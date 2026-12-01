@@ -40,10 +40,15 @@ final class PantallaExportar {
 		$pedido  = isset( $_GET['mes'] ) ? sanitize_text_field( wp_unslash( $_GET['mes'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$mesSel  = in_array( $pedido, $meses, true ) ? $pedido : ( $meses[0] ?? wp_date( 'Y-m' ) );
 		$recient = Reportes::recientes();
+		$filtros = Filtros::actuales();
+		$rango   = self::rangoPedido();
+		$porFech = isset( $_GET['periodo'] ) && 'fechas' === $_GET['periodo']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$hoyL    = wp_date( 'Y-m-d', null, Ajustes::zona() );
+		$param   = array( 'mes' => $mesSel ) + ( $porFech && ! $rango instanceof \WP_Error && $rango ? array( 'periodo' => 'fechas', 'desde' => $rango[0], 'hasta' => $rango[1] ) : array() ) + Filtros::aParametros( $filtros );
 		?>
 		<div class="wrap">
 			<?php Avisos::mostrar(); ?>
-			<h1>Informes y exportación <span class="pk-h1-der"><?php echo esc_html( ucfirst( Reportes::mesLargo( $mesSel ) ) ); ?></span></h1>
+			<h1>Informes y exportación <span class="pk-h1-der"><?php echo esc_html( isset( $param['periodo'] ) ? ucfirst( Reportes::periodoTexto( $param['desde'], $param['hasta'] ) ) : ucfirst( Reportes::mesLargo( $mesSel ) ) ); ?></span></h1>
 
 			<?php if ( null !== $rota ) : ?>
 				<div class="notice notice-error inline"><p><strong>La cadena de marcas está rota desde la marca <?php echo (int) $rota; ?>.</strong> Alguien editó o borró marcas directamente en la base de datos. Avisa al administrador.</p></div>
@@ -51,14 +56,24 @@ final class PantallaExportar {
 
 			<form method="get" class="pk-fila espacio pk-mt-s">
 				<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>">
-				<label for="pka-inf-mes">Mes</label>
+				<label><input type="radio" name="periodo" value="mes" <?php checked( ! $porFech ); ?>> Mes</label>
+				<label class="screen-reader-text" for="pka-inf-mes">Mes</label>
 				<select id="pka-inf-mes" name="mes">
 					<?php foreach ( $meses as $mes ) : ?>
 						<option value="<?php echo esc_attr( $mes ); ?>" <?php selected( $mesSel, $mes ); ?>><?php echo esc_html( ucfirst( Reportes::mesLargo( $mes ) ) ); ?></option>
 					<?php endforeach; ?>
 				</select>
+				<label><input type="radio" name="periodo" value="fechas" <?php checked( $porFech ); ?>> Por fechas:</label>
+				<label for="pka-inf-desde">del</label>
+				<input type="date" id="pka-inf-desde" name="desde" max="<?php echo esc_attr( $hoyL ); ?>" value="<?php echo esc_attr( isset( $param['desde'] ) ? $param['desde'] : '' ); ?>">
+				<label for="pka-inf-hasta">al</label>
+				<input type="date" id="pka-inf-hasta" name="hasta" max="<?php echo esc_attr( $hoyL ); ?>" value="<?php echo esc_attr( isset( $param['hasta'] ) ? $param['hasta'] : '' ); ?>">
 				<button class="button">Ver</button>
 			</form>
+			<?php if ( $porFech && $rango instanceof \WP_Error ) : ?>
+				<div class="notice notice-error inline"><p><?php echo esc_html( $rango->get_error_message() ); ?></p></div>
+			<?php endif; ?>
+			<?php Filtros::barra( $filtros, array( 'areas', 'persona', 'cargo', 'horario', 'pago' ), array_diff_key( $param, Filtros::aParametros( $filtros ) ) + array( 'page' => self::SLUG ) ); ?>
 
 			<div class="pk-dos">
 				<div class="pk-caja">
@@ -67,12 +82,12 @@ final class PantallaExportar {
 						<?php foreach ( Reportes::permitidos() as $tipo ) : ?>
 							<li>
 								<div><strong><?php echo esc_html( Reportes::TIPOS[ $tipo ][0] ); ?></strong><span><?php echo esc_html( Reportes::TIPOS[ $tipo ][1] ); ?></span></div>
-								<a class="button" href="<?php echo esc_url( Menu::urlAccion( 'pka_reporte_excel', array( 'tipo' => $tipo, 'mes' => $mesSel ) ) ); ?>">Excel</a>
-								<a class="button" target="_blank" rel="noopener" href="<?php echo esc_url( Menu::urlAccion( 'pka_reporte_pdf', array( 'tipo' => $tipo, 'mes' => $mesSel ) ) ); ?>">PDF</a>
+								<a class="button" href="<?php echo esc_url( Menu::urlAccion( 'pka_reporte_excel', array( 'tipo' => $tipo ) + $param ) ); ?>">Excel</a>
+								<a class="button" target="_blank" rel="noopener" href="<?php echo esc_url( Menu::urlAccion( 'pka_reporte_pdf', array( 'tipo' => $tipo ) + $param ) ); ?>">PDF</a>
 							</li>
 						<?php endforeach; ?>
 					</ul>
-					<p class="description">Cada jefe baja solo a su equipo. El PDF se abre listo para imprimir o guardar como PDF.</p>
+					<p class="description">Salen con el periodo y los filtros elegidos arriba (los recibos, siempre por mes). Cada uno baja solo a las personas que puede ver. El PDF se abre listo para imprimir o guardar como PDF.</p>
 				</div>
 				<div class="pk-caja">
 					<h2>Descargas recientes</h2>
@@ -178,10 +193,10 @@ final class PantallaExportar {
 
 	/** Un informe de la maqueta G16 en Excel. */
 	public static function reporteExcel(): void {
-		[ $tipo, $mes ] = self::reportePedido( 'pka_reporte_excel' );
-		$xls            = Reportes::excel( $tipo, $mes, PantallaHoy::alcance(), wp_get_current_user()->display_name );
+		[ $tipo, $mes, $rango, $f ] = self::reportePedido( 'pka_reporte_excel' );
+		$xls                        = Reportes::excel( $tipo, $mes, Filtros::alcance( PantallaHoy::alcance(), $f, $rango ? $rango[1] : '' ), wp_get_current_user()->display_name, $rango, Filtros::resumen( $f ) );
 
-		Auditoria::registrar( 'reporte.descargar', 'registro', null, null, array( 'reporte' => Reportes::TIPOS[ $tipo ][0], 'mes' => $mes, 'formato' => 'Excel', 'hash' => $xls['hash'] ) );
+		Auditoria::registrar( 'reporte.descargar', 'registro', null, null, array_filter( array( 'reporte' => Reportes::TIPOS[ $tipo ][0], 'mes' => $rango ? Reportes::periodoTexto( $rango[0], $rango[1] ) : $mes, 'formato' => 'Excel', 'filtros' => Filtros::resumen( $f ), 'hash' => $xls['hash'] ) ) );
 
 		nocache_headers();
 		header( 'Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' );
@@ -193,8 +208,8 @@ final class PantallaExportar {
 
 	/** Un informe de la maqueta G16 en una página lista para imprimir o guardar como PDF. */
 	public static function reportePdf(): void {
-		[ $tipo, $mes ] = self::reportePedido( 'pka_reporte_pdf' );
-		$d              = Reportes::datos( $tipo, $mes, PantallaHoy::alcance() );
+		[ $tipo, $mes, $rango, $f ] = self::reportePedido( 'pka_reporte_pdf' );
+		$d                          = Reportes::datos( $tipo, $mes, Filtros::alcance( PantallaHoy::alcance(), $f, $rango ? $rango[1] : '' ), $rango, Filtros::resumen( $f ) );
 		$aj             = Ajustes::todos();
 		$numero         = static fn( mixed $v ): string => is_float( $v ) ? number_format_i18n( $v, 2 ) : (string) $v;
 
@@ -217,12 +232,15 @@ final class PantallaExportar {
 			<script src="<?php echo esc_url( \Pekokis\Asistencia\WordPress\Rutas::asset( 'admin.js' ) ); ?>"></script>
 			<h1><?php echo esc_html( (string) $aj['razon_social'] ); ?> · RUC <?php echo esc_html( (string) $aj['ruc'] ); ?></h1>
 			<h2><?php echo esc_html( ucfirst( $d['titulo'] ) ); ?></h2>
+			<?php if ( '' !== $d['filtros'] ) : ?>
+				<p><strong>Filtros:</strong> <?php echo esc_html( $d['filtros'] ); ?></p>
+			<?php endif; ?>
 			<p class="description">Generado el <?php echo esc_html( wp_date( 'Y-m-d H:i', null, Ajustes::zona() ) ); ?> por <?php echo esc_html( wp_get_current_user()->display_name ); ?>.</p>
 			<table class="widefat">
 				<thead><tr><?php foreach ( $d['columnas'] as $c ) : ?><th><?php echo esc_html( $c ); ?></th><?php endforeach; ?></tr></thead>
 				<tbody>
 				<?php if ( ! $d['filas'] ) : ?>
-					<tr><td colspan="<?php echo count( $d['columnas'] ); ?>">No hay nada que mostrar en este mes.</td></tr>
+					<tr><td colspan="<?php echo count( $d['columnas'] ); ?>">No hay nada que mostrar en este periodo.</td></tr>
 				<?php endif; ?>
 				<?php foreach ( $d['filas'] as $f ) : ?>
 					<tr><?php foreach ( $f as $v ) : ?><td><?php echo esc_html( $numero( $v ) ); ?></td><?php endforeach; ?></tr>
@@ -250,7 +268,41 @@ final class PantallaExportar {
 			wp_die( 'Informe o mes no válido.', 400 );
 		}
 
-		return array( $tipo, $mes );
+		$rango = isset( $_GET['periodo'] ) && 'fechas' === $_GET['periodo'] ? self::rangoPedido() : null;
+
+		if ( $rango instanceof \WP_Error ) {
+			wp_die( esc_html( $rango->get_error_message() ), 400 );
+		}
+
+		return array( $tipo, $mes, $rango, Filtros::desde( $_GET ) );
+	}
+
+	/**
+	 * El periodo por fechas pedido (?desde=&hasta=): hasta hoy y de un año como máximo.
+	 *
+	 * @return array{0: string, 1: string}|null|\WP_Error
+	 */
+	public static function rangoPedido(): array|null|\WP_Error {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended
+		$desde = isset( $_GET['desde'] ) ? sanitize_text_field( wp_unslash( $_GET['desde'] ) ) : '';
+		$hasta = isset( $_GET['hasta'] ) ? sanitize_text_field( wp_unslash( $_GET['hasta'] ) ) : '';
+		// phpcs:enable
+
+		if ( '' === $desde && '' === $hasta ) {
+			return null;
+		}
+
+		$hoy = wp_date( 'Y-m-d', null, Ajustes::zona() );
+
+		if ( ! \Pekokis\Asistencia\Nucleo\ValidacionTrabajador::esFecha( $desde ) || ! \Pekokis\Asistencia\Nucleo\ValidacionTrabajador::esFecha( $hasta ) || $desde > $hasta ) {
+			return new \WP_Error( 'pka_periodo', 'Elige las dos fechas del periodo, la primera antes que la segunda.' );
+		}
+
+		if ( $hasta > $hoy || ( new \DateTimeImmutable( $desde ) )->diff( new \DateTimeImmutable( $hasta ) )->days > 366 ) {
+			return new \WP_Error( 'pka_periodo', 'El periodo llega hasta hoy y dura como máximo un año.' );
+		}
+
+		return array( $desde, $hasta );
 	}
 
 	public static function descargarPrePlanilla(): void {

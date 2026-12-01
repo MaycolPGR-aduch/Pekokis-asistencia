@@ -50,8 +50,8 @@ final class PantallaPagos {
 		}
 
 		$mes      = self::mesPedido();
-		$area     = FiltroArea::actual();
-		$datos    = Informes::mes( $mes, FiltroArea::ids( $area ) );
+		$filtros  = Filtros::actuales();
+		$datos    = Informes::mes( $mes, Filtros::ids( $filtros, min( wp_date( 'Y-m-t', strtotime( $mes . '-15' ) ), Jornadas::ayer() ) ) );
 		$total    = $datos['total'];
 		$pagos    = Pagos::delMes( $mes );
 		$recibos  = Recibos::delMes( $mes );
@@ -94,12 +94,9 @@ final class PantallaPagos {
 						<option value="<?php echo esc_attr( $m ); ?>" <?php selected( $m, $mes ); ?>><?php echo esc_html( PantallaResumen::nombreMes( $m ) ); ?></option>
 					<?php endforeach; ?>
 				</select>
-				<?php FiltroArea::selector( $area, 'pka-p-area' ); ?>
 				<noscript><button class="button">Ver</button></noscript>
 			</form>
-			<?php if ( '' !== $area ) : ?>
-				<p><span class="pk-chip info"><?php echo esc_html( 'Solo el área ' . $area ); ?></span> <a href="<?php echo esc_url( self::url( $mes ) ); ?>">Ver todas</a></p>
-			<?php endif; ?>
+			<?php Filtros::barra( $filtros, array( 'areas', 'persona', 'cargo', 'horario', 'pago' ), array( 'page' => self::SLUG, 'mes' => $mes ) ); ?>
 			<p class="description">Las horas vienen de la asistencia (días terminados hasta <?php echo esc_html( min( wp_date( 'Y-m-t', strtotime( $mes . '-15' ) ), Jornadas::ayer() ) ); ?>). Si cambia una tarifa o un registro, el cálculo se actualiza solo. El recibo por honorarios no frena el pago: puede llegar después.</p>
 
 			<div class="pk-kpis tres pk-max">

@@ -273,6 +273,15 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
+### 01-12-2026 — versión 0.28.0: filtros
+- **Barra de filtros** en ocho pantallas: Dashboard, Asistencia de hoy, Registros, Resumen del mes, Informes, Calculadora, Contabilidad de horas y Perfiles.
+  - Filtra por áreas (varias), persona, cargo, horario y forma de pago.
+  - Muestra un chip con lo filtrado, se recuerda entre pantallas y se borra con "Quitar filtros".
+  - Siempre dentro de lo que el rol de cada uno permite ver.
+- **Informes:** además del mes, se pueden pedir por fechas (hasta un año). Los recibos siguen por mes. El Excel y el PDF anotan el periodo y los filtros.
+- No se agregó el filtro por estado (activos o cesados): Perfiles ya tiene sus pestañas, y las demás pantallas incluyen a quien cesó en ese periodo.
+- **Pruebas:** 183 unitarias y 396 de punta a punta (sección 31, nueva).
+
 ### 01-12-2026 — versión 0.27.0: roles y permisos
 - **Personas → Roles y permisos**, solo para el administrador. Reemplaza a "Delegar permisos".
   - **Roles con nombre:** se elige qué módulos ve cada rol, entre 11. En Registros se elige además "Solo ver" o "Ver y corregir".
@@ -513,7 +522,7 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 - [ ] **Pedidos de gerencia del 01-12** (decididos con Maycol el 01-12):
   - [x] **Áreas:** pantalla Personas → Áreas, en la 0.26.0.
   - [x] **Roles y permisos** por módulo y por área, en la 0.27.0.
-  - [ ] **Filtros** en reportes y dashboards: áreas (varias), persona, cargo, horario, forma de pago, estado y rango de fechas.
+  - [x] **Filtros** en reportes y dashboards, en la 0.28.0: áreas (varias), persona, cargo, horario y forma de pago; los informes también por rango de fechas.
   - [ ] **Día de evento:** se registra antes, solo gerencia, sin horas extra.
   - [ ] **Cambio de feriado:** se pide antes, sin plazo, para cualquier feriado, día completo; lo aprueba gerencia.
   - [ ] **Cumpleaños:** calendario en la app y el panel. Se muestra por defecto, con opción de ocultarlo, y avisa a gerencia el día anterior.

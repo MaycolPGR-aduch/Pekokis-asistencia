@@ -62,6 +62,22 @@ final class Informes {
 		return array_values( array_filter( PrePlanillas::trabajadoresDelMes( $mes ), static fn( array $t ): bool => null === $alcance || in_array( (int) $t['id'], $alcance, true ) ) );
 	}
 
+	/** Igual que personas(), para un periodo de fechas. */
+	public static function personasDelPeriodo( string $desde, string $hasta, ?array $alcance ): array {
+		return array_values( array_filter( PrePlanillas::trabajadoresDelPeriodo( $desde, $hasta ), static fn( array $t ): bool => null === $alcance || in_array( (int) $t['id'], $alcance, true ) ) );
+	}
+
+	/**
+	 * Días ya terminados del periodo de una persona.
+	 *
+	 * @return array<string, \Pekokis\Asistencia\Nucleo\CalculoJornada>
+	 */
+	public static function diasDelPeriodo( array $t, string $desde, string $hasta ): array {
+		$hasta = min( $hasta, Jornadas::ayer() );
+
+		return $hasta >= $desde ? ( Jornadas::delRango( array( $t ), $desde, $hasta )[ (int) $t['id'] ] ?? array() ) : array();
+	}
+
 	/**
 	 * Filas por trabajador y total de un mes.
 	 *
@@ -109,12 +125,19 @@ final class Informes {
 	 * @return array<string, array<int, array<string, mixed>>>
 	 */
 	public static function marcasDelMes( int $trabajadorId, string $mes ): array {
+		return self::marcasDelRango( $trabajadorId, $mes . '-01', ( new DateTimeImmutable( $mes . '-01' ) )->format( 'Y-m-t' ) );
+	}
+
+	/**
+	 * Todas las marcas del periodo, incluidas las anuladas, agrupadas por día.
+	 *
+	 * @return array<string, array<int, array<string, mixed>>>
+	 */
+	public static function marcasDelRango( int $trabajadorId, string $desde, string $hasta ): array {
 		global $wpdb;
 
 		$m     = Tablas::nombre( 'marcas' );
 		$c     = Tablas::nombre( 'correcciones' );
-		$desde = $mes . '-01';
-		$hasta = ( new DateTimeImmutable( $desde ) )->format( 'Y-m-t' );
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$filas = $wpdb->get_results(

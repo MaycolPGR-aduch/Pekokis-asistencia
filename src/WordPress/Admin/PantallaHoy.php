@@ -99,10 +99,11 @@ final class PantallaHoy {
 
 		[ 'ahora' => $ahora, 'dia' => $dia, 'alcance' => $alcance, 'filas' => $filas, 'cuentas' => $cuentas ] = self::datos();
 
-		$area = FiltroArea::actual();
+		$filtros = Filtros::actuales();
+		$conF    = Filtros::ids( $filtros );
 
-		if ( '' !== $area ) {
-			$filas   = array_values( array_filter( $filas, static fn( array $f ): bool => (bool) FiltroArea::aplicar( array( $f['t'] ), $area ) ) );
+		if ( null !== $conF ) {
+			$filas   = array_values( array_filter( $filas, static fn( array $f ): bool => in_array( (int) $f['t']['id'], $conF, true ) ) );
 			$cuentas = array_fill_keys( array_keys( $cuentas ), 0 );
 			foreach ( $filas as $f ) {
 				++$cuentas[ $f['r']->situacion ];
@@ -118,7 +119,7 @@ final class PantallaHoy {
 			$filas = array_values( array_filter( $filas, static fn( array $f ): bool => $f['r']->situacion === $filtro ) );
 		}
 
-		$base = add_query_arg( array_filter( array( 'page' => Menu::SLUG, 'area' => $area ) ), admin_url( 'admin.php' ) );
+		$base = add_query_arg( array( 'page' => Menu::SLUG ), admin_url( 'admin.php' ) );
 		$hora = static fn( ?DateTimeImmutable $m ): string => $m ? $m->setTimezone( $zona )->format( 'H:i' ) : '—';
 		?>
 		<div class="wrap">
@@ -132,13 +133,7 @@ final class PantallaHoy {
 
 			<?php self::alertas(); ?>
 
-			<?php if ( \Pekokis\Asistencia\WordPress\Areas::nombres() ) : ?>
-				<form method="get" class="pk-fila pk-mt-s">
-					<input type="hidden" name="page" value="<?php echo esc_attr( Menu::SLUG ); ?>">
-					<?php FiltroArea::selector( $area ); ?>
-					<noscript><button class="button">Ver</button></noscript>
-				</form>
-			<?php endif; ?>
+			<?php Filtros::barra( $filtros, array( 'areas', 'cargo', 'horario', 'pago' ), array( 'page' => Menu::SLUG ) ); ?>
 			<nav class="pk-pestanas pk-filtros" aria-label="Filtrar por situación">
 				<a href="<?php echo esc_url( $base ); ?>" class="<?php echo '' === $filtro ? 'activa' : ''; ?>" <?php echo '' === $filtro ? 'aria-current="page"' : ''; ?>>Todos <span class="pk-cuenta"><?php echo (int) $total; ?></span></a>
 				<?php foreach ( self::SITUACIONES as $clave => [ $etiqueta, $tipo ] ) : ?>

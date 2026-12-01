@@ -49,6 +49,7 @@ foreach ( array( 'trabajadores', 'marcas', 'auditoria', 'credenciales', 'disposi
 }
 delete_option( \Pekokis\Asistencia\WordPress\PruebaPiloto::OPCION );
 delete_option( \Pekokis\Asistencia\WordPress\Roles::OPCION );
+delete_user_meta( 1, 'pka_filtros' );
 foreach ( array( 'prueba28', 'supervisa.produccion' ) as $login ) { // De una corrida anterior que se cortó.
 	if ( $u = get_user_by( 'login', $login ) ) {
 		require_once ABSPATH . 'wp-admin/includes/user.php';
@@ -1821,6 +1822,66 @@ wp_delete_user( $uid30 );
 foreach ( array( $p30, $q30, $o30 ) as $x30 ) {
 	Trabajadores::cesar( (int) $x30, $hoy, 'Prueba' );
 }
+
+// ---- 31. Filtros en reportes y dashboards (0.28.0).
+WP_CLI::line( '31. Filtros: áreas, persona, cargo, horario, forma de pago y periodo' );
+wp_set_current_user( 1 );
+delete_user_meta( 1, \Pekokis\Asistencia\WordPress\Admin\Filtros::META );
+$FI  = \Pekokis\Asistencia\WordPress\Admin\Filtros::class;
+$a31 = Trabajadores::guardar( array( 'dni' => '77000038', 'nombres' => 'Filtro', 'apellidos' => 'Produccion', 'cargo' => 'Costurera', 'horario_id' => $hb26, 'areas' => array( 'Producción' ), 'cumpleanos_dia' => '1', 'cumpleanos_mes' => '1' ) );
+$b31 = Trabajadores::guardar( array( 'dni' => '77000039', 'nombres' => 'Filtro', 'apellidos' => 'Ventas', 'cargo' => 'Vendedora', 'horario_id' => $hb26, 'area_otra' => 'Ventas', 'cumpleanos_dia' => '1', 'cumpleanos_mes' => '1' ) );
+\Pekokis\Asistencia\WordPress\Sueldos::agregar( (int) $b31, array( 'modo' => 'horas' ) + $tarifas );
+$f31 = $FI::desde( array( 'f_areas' => array( 'produccion', 'No existe' ), 'f_pago' => 'raro' ) );
+$comprobar( 'Los filtros toman el nombre del área sin importar tildes y descartan lo que no existe', array( 'Producción' ) === $f31['areas'] && '' === $f31['pago'] && 1 === $FI::cuantos( $f31 ) );
+$ids31 = (array) $FI::ids( $f31 );
+$pago31 = (array) $FI::ids( $FI::desde( array( 'f_pago' => 'horas' ) ) );
+$cargo31 = (array) $FI::ids( $FI::desde( array( 'f_cargo' => 'costurera' ) ) );
+$comprobar( 'Filtran por área, forma de pago y cargo; sin filtros no limitan',
+	in_array( (int) $a31, $ids31, true ) && ! in_array( (int) $b31, $ids31, true ) && in_array( (int) $b31, $pago31, true ) && ! in_array( (int) $a31, $pago31, true )
+	&& array( (int) $a31 ) === $cargo31 && null === $FI::ids( $FI::vacios() ) && array( (int) $a31 ) === $FI::alcance( array( (int) $a31, (int) $b31 ), $f31 ) && 'Solo el área Producción' === $FI::resumen( $f31 )
+);
+$_GET = array( 'f' => '1', 'f_areas' => array( 'Producción' ), 'f_persona' => (string) $a31 );
+$FI::actuales();
+$_GET = array();
+$guard31 = $FI::actuales();
+$_GET = array( 'f' => '0' );
+$FI::actuales();
+$_GET = array();
+$comprobar( 'Se recuerdan al pasar de una pantalla a otra (sin la persona) y "Quitar filtros" los borra', array( 'Producción' ) === $guard31['areas'] && 0 === $guard31['persona'] && 0 === $FI::cuantos( $FI::actuales() ) );
+
+$_GET   = array( 'f' => '1', 'f_areas' => array( 'Producción' ) );
+$htmlD31 = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaDashboard::class, 'pintar' ) );
+$_GET   = array();
+$htmlE31 = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaExportar::class, 'pintar' ) );
+$_GET   = array( 'f' => '0' );
+$FI::actuales();
+$_GET   = array();
+$comprobar( 'La barra sale en el Dashboard e Informes, con el chip de lo filtrado y las descargas con los filtros',
+	str_contains( $htmlD31, 'Aplicar filtros' ) && str_contains( $htmlD31, 'Solo el área Producción' ) && str_contains( $htmlE31, 'f_areas' ) && str_contains( $htmlE31, 'Por fechas' )
+);
+$ay31  = \Pekokis\Asistencia\WordPress\Jornadas::ayer();
+$de31  = ( new DateTimeImmutable( $ay31 ) )->modify( '-40 days' )->format( 'Y-m-d' );
+$RP    = \Pekokis\Asistencia\WordPress\Reportes::class;
+$res31 = $RP::datos( 'resumen', substr( $ay31, 0, 7 ), null, array( $de31, $ay31 ), 'Solo el área Producción' );
+$dia31 = $RP::datos( 'diario', substr( $ay31, 0, 7 ), null, array( $ay31, $ay31 ) );
+$rec31 = $RP::datos( 'recibos', substr( $ay31, 0, 7 ), null, array( $de31, $ay31 ) );
+$xls31 = $RP::excel( 'extra', substr( $ay31, 0, 7 ), null, 'Prueba', array( $de31, $ay31 ), 'Solo el área Producción' );
+$comprobar( 'Informes por fechas: el título dice el periodo, el diario trae solo esos días, los recibos siguen por mes y el Excel lleva los filtros',
+	str_contains( $res31['titulo'], 'del ' ) && 'Solo el área Producción' === $res31['filtros'] && $res31['filas']
+	&& ! array_filter( $dia31['filas'], static fn( $f ) => $f[0] !== $ay31 ) && ! str_contains( $rec31['titulo'], 'del ' ) && str_contains( $xls31['nombre'], '-a-' ),
+	wp_json_encode( array( $res31['titulo'], count( $res31['filas'] ), $rec31['titulo'], $xls31['nombre'] ) )
+);
+$EX = \Pekokis\Asistencia\WordPress\Admin\PantallaExportar::class;
+$_GET = array( 'desde' => $ay31, 'hasta' => $de31 );
+$mal31 = $EX::rangoPedido();
+$_GET = array( 'desde' => $de31, 'hasta' => ( new DateTimeImmutable( $hoy ) )->modify( '+5 days' )->format( 'Y-m-d' ) );
+$fut31 = $EX::rangoPedido();
+$_GET = array( 'desde' => $de31, 'hasta' => $ay31 );
+$ok31 = $EX::rangoPedido();
+$_GET = array();
+$comprobar( 'El periodo pide las dos fechas en orden, hasta hoy', $mal31 instanceof WP_Error && $fut31 instanceof WP_Error && array( $de31, $ay31 ) === $ok31 );
+Trabajadores::cesar( (int) $a31, $hoy, 'Prueba' );
+Trabajadores::cesar( (int) $b31, $hoy, 'Prueba' );
 
 $comprobar( 'presencia por IP del taller', ( $_SERVER['REMOTE_ADDR'] = '203.0.113.10' ) && Presencia::enRedDelTaller() );
 

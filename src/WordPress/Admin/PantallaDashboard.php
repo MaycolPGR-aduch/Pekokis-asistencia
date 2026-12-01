@@ -44,7 +44,8 @@ final class PantallaDashboard {
 		$ahora    = new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) );
 		$zona     = Ajustes::zona();
 		$hoy      = Ajustes::diaLaboral()->de( $ahora );
-		$alcance  = PantallaHoy::alcance();
+		$filtros  = Filtros::actuales();
+		$alcance  = Filtros::alcance( PantallaHoy::alcance(), $filtros );
 		$personas = array_values( array_filter( Trabajadores::listar(), static fn( array $t ): bool => null === $alcance || in_array( (int) $t['id'], $alcance, true ) ) );
 		$mes      = substr( $hoy, 0, 7 );
 		$meses    = Exportes::meses();
@@ -64,6 +65,7 @@ final class PantallaDashboard {
 		<div class="wrap">
 			<?php Avisos::mostrar(); ?>
 			<h1>Dashboard <span class="pk-h1-der">Hoy · <?php echo esc_html( wp_date( 'l j \d\e F', $ahora->getTimestamp(), $zona ) ); ?></span></h1>
+			<?php Filtros::barra( $filtros, array( 'areas', 'cargo', 'horario', 'pago' ), array( 'page' => self::SLUG ) ); ?>
 
 			<div class="pk-kpis">
 				<a class="pk-kpi" href="<?php echo esc_url( admin_url( 'admin.php?page=' . Menu::SLUG ) ); ?>">

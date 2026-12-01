@@ -78,7 +78,8 @@ final class PantallaRegistros {
 		}
 
 		$f        = self::filtros();
-		$alcance  = PantallaHoy::alcance();
+		$filtros  = Filtros::actuales();
+		$alcance  = Filtros::alcance( PantallaHoy::alcance(), $filtros, $f['hasta'] );
 		$personas = array_values( array_filter( Trabajadores::listar(), static fn( array $t ): bool => ( null === $alcance || in_array( (int) $t['id'], $alcance, true ) ) && ( ! $f['persona'] || (int) $t['id'] === $f['persona'] ) ) );
 		$filas    = self::filas( $personas, $f );
 		$editar   = isset( $_GET['editar'] ) ? absint( $_GET['editar'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -115,6 +116,7 @@ final class PantallaRegistros {
 					<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=' . PantallaExportar::SLUG ) ); ?>">Exportar</a>
 				<?php endif; ?>
 			</form>
+			<?php Filtros::barra( $filtros, array( 'areas', 'cargo', 'horario', 'pago' ), array_filter( array( 'page' => self::SLUG, 'persona' => $f['persona'] ? $f['persona'] : '', 'desde' => $f['desde'], 'hasta' => $f['hasta'], 'estado' => $f['estado'] ) ) ); ?>
 
 			<div class="pk-desplaza">
 				<table class="widefat striped">

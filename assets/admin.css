@@ -536,3 +536,14 @@ td.pk-sim-igual { color: var(--pk-muted); }
 	body.pk-pagina .wrap input.regular-text, body.pk-pagina .wrap select, body.pk-pagina .wrap textarea, body.pk-pagina .wrap input[type="text"] { max-width: 100%; }
 	body.pk-pagina .wrap .pk-caja, body.pk-pagina .wrap .pk-fila { min-width: 0; }
 }
+
+/* Barra de filtros (0.28.0): plegable, con un chip que resume lo filtrado. */
+body.pk-pagina .pk-barra-filtros { background: var(--pk-blanco, #fff); border: 1px solid var(--pk-line); border-radius: var(--pk-r-m, 12px); padding: 0; max-width: 960px; }
+body.pk-pagina .pk-barra-filtros > summary { cursor: pointer; padding: 8px 14px; font-weight: 600; list-style: none; }
+body.pk-pagina .pk-barra-filtros > summary::-webkit-details-marker { display: none; }
+body.pk-pagina .pk-barra-filtros[open] > summary { border-bottom: 1px solid var(--pk-line); }
+body.pk-pagina .pk-barra-filtros-form { padding: 10px 14px 4px; }
+body.pk-pagina .pk-barra-filtros-form fieldset { margin: 0 0 8px; }
+body.pk-pagina .pk-barra-filtros-campos { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+body.pk-pagina .pk-barra-filtros-campos p { margin: 4px 0; }
+body.pk-pagina .pk-barra-filtros-activos { margin: 6px 0 0; }

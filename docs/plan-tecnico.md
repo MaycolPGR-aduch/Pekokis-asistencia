@@ -295,6 +295,22 @@ Decidido el 14-11-2026, siguiendo las maquetas entregadas por Pekokis (`CONTEXTO
 - **Mis horas (T5/T6):** horas, extra y días completos (sin dinero), "Te falta marcar", calendario con cada día tocable y el detalle con sus pasos, otras salidas y correcciones pedidas. "Pedir corrección" manda la hora, qué pasó y un comentario a `POST /correcciones`.
 - **Perfil (T7):** DNI oculto; "Ver" lo trae con `POST /yo/dni` y queda en el historial.
 
+### 6.22 Filtros en reportes y dashboards (versión 0.28.0)
+
+- `Admin\Filtros`:
+  - Parámetros: `f=1` (aplicar) o `f=0` (limpiar), `f_areas[]`, `f_persona`, `f_cargo`, `f_horario` y `f_pago` (fijo/horas). `?area=` también vale (enlaces anteriores).
+  - `actuales()` guarda lo aplicado en la meta del usuario `pka_filtros` (sin la persona) y lo devuelve al abrir otra pantalla.
+  - `ids( $f, $dia )`: personas de cualquier estado que cumplen los filtros, o null si no hay ninguno. La forma de pago se mira con `Sueldos::vigente` ese día. `alcance( $alcancePermisos, $f )` intersecta con el alcance; `aplicar()` filtra listas; `resumen()` da el texto del chip.
+  - `barra( $f, $campos, $ocultos )` dibuja un `<details>` con el formulario GET y el chip de lo filtrado.
+- Dónde se usa:
+  - Dashboard, Resumen del mes y Registros: `Filtros::alcance( PantallaHoy::alcance(), … )`.
+  - Hoy, Calculadora, Contabilidad de horas y Perfiles: `ids` o `aplicar`, en lugar del selector de una sola área de `FiltroArea`, que queda para los chips y el `?area=`.
+- Informes: periodo por mes o por fechas (`periodo=fechas&desde&hasta`, hasta hoy y como máximo un año; `PantallaExportar::rangoPedido()`).
+  - `Reportes::datos/excel( …, ?array $rango, string $filtros )`.
+  - Por fechas: el resumen usa `PrePlanilla::calcular` sobre `Informes::diasDelPeriodo()`, y el detalle diario, la extra y las incidencias usan `marcasDelRango` y `correcciones( $desde, $hasta )`.
+  - Los recibos siguen por mes. Las personas salen de `PrePlanillas::trabajadoresDelPeriodo()`.
+  - Las descargas llevan los filtros en la dirección; el Excel y el PDF los anotan.
+
 ### 6.21 Roles y permisos (versión 0.27.0)
 
 - `WordPress\Roles`: los roles van en la opción `pka_roles` (clave => nombre, modulos, alcance todo/areas y áreas) y el rol de cada usuario en su meta `pka_rol`.

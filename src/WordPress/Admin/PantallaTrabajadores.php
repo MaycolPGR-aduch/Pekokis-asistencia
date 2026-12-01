@@ -70,8 +70,8 @@ final class PantallaTrabajadores {
 	private static function lista(): void {
 		$estado   = isset( $_GET['estado'] ) && Trabajadores::CESADO === $_GET['estado'] ? Trabajadores::CESADO : Trabajadores::ACTIVO; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$busqueda = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$area     = FiltroArea::actual();
-		$filas    = FiltroArea::aplicar( Trabajadores::listar( $estado, $busqueda ), $area );
+		$filtros  = Filtros::actuales();
+		$filas    = Filtros::aplicar( Trabajadores::listar( $estado, $busqueda ), $filtros );
 		$base     = admin_url( 'admin.php?page=' . self::SLUG );
 		?>
 		<h1>Perfiles de trabajadores <a href="<?php echo esc_url( add_query_arg( 'vista', 'editar', $base ) ); ?>" class="page-title-action">+ Nuevo trabajador</a></h1>
@@ -86,10 +86,11 @@ final class PantallaTrabajadores {
 			<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>">
 			<input type="hidden" name="estado" value="<?php echo esc_attr( $estado ); ?>">
 			<label class="screen-reader-text" for="pka-buscar">Buscar trabajador</label>
-			<?php FiltroArea::selector( $area ); ?>
 			<input type="search" id="pka-buscar" name="s" value="<?php echo esc_attr( $busqueda ); ?>" placeholder="Nombre, DNI o área">
 			<button class="button">Buscar</button>
 		</form>
+		<br class="clear">
+		<?php Filtros::barra( $filtros, array( 'areas', 'cargo', 'horario', 'pago' ), array_filter( array( 'page' => self::SLUG, 'estado' => Trabajadores::CESADO === $estado ? $estado : '' ) ) ); ?>
 
 		<table class="widefat striped pk-limpia">
 			<thead>

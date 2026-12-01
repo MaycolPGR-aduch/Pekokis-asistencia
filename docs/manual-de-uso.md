@@ -256,7 +256,7 @@ Si cambia una tarifa o se corrige un registro, el cálculo se actualiza solo. El
 | --- | --- |
 | Resumen del mes | Cómo va el mes, los totales por trabajador (días, tardanzas, horas, extras) y la comparación con los meses anteriores. Cada jefe ve solo a su equipo |
 | Informe por persona | Elige trabajador y mes → **Ver informe**: su calendario y el detalle de cada día. **Descargar Excel** o **Imprimir o guardar PDF** |
-| Informes → Descargar un informe | Elige el mes y baja en **Excel** o **PDF**: Resumen mensual por persona, Detalle diario, Horas extra, Incidencias (faltas, días incompletos, tardanzas y correcciones) y Recibos por honorarios. Al lado, las **Descargas recientes** |
+| Informes → Descargar un informe | Elige el **mes** o un **periodo de fechas** (*Por fechas*, hasta un año; los recibos siempre por mes), aplica los **Filtros** si quieres, y baja en **Excel** o **PDF**: Resumen mensual por persona, Detalle diario, Horas extra, Incidencias (faltas, días incompletos, tardanzas y correcciones) y Recibos por honorarios. Al lado, las **Descargas recientes** |
 | Informes → Registro oficial | **Descargar Excel** del registro de asistencia del mes, con todas las marcas y la hoja de integridad. Es el que se guarda 5 años |
 | Informes → Planilla de pagos | **Descargar planilla de pagos** del mes (la misma de la Calculadora) |
 | Informes → Respaldo por correo | Cada mes se envía solo el Excel al correo indicado; **Enviar respaldo** lo manda ahora. Necesita el correo del sitio configurado (pendiente) |
@@ -271,7 +271,7 @@ Estas pantallas las usa RR.HH. o el administrador para preparar el sistema y man
 **Perfiles** (las personas)
 
 - **+ Nuevo trabajador:** nombre, DNI, cumpleaños, teléfono, horario, áreas y honorario mensual. Con el cumpleaños registrado, la persona puede activar su celular sola en el taller.
-- **Áreas:** una persona puede estar en **varias** (casillas, y *Otra área* para crear una nueva). Ninguna área tiene jefe: todo lo aprueba gerencia. En **Perfiles**, **Asistencia de hoy**, la **Calculadora de pagos** y la **Contabilidad de horas** hay un selector *Todas las áreas* para ver solo un área (en la Calculadora, los totales también son del área).
+- **Áreas:** una persona puede estar en **varias** (casillas, y *Otra área* para crear una nueva). Ninguna área tiene jefe: todo lo aprueba gerencia. Para ver solo algunas áreas, usa los **Filtros** (abajo).
 - **Personas → Áreas:** la lista de áreas de la empresa, con cuántas personas activas tiene cada una (el número lleva a Perfiles filtrado por esa área).
   - **+ Crear área:** sin comas y sin repetir. "Producción" y "produccion" son la misma.
   - **Renombrar:** cambia el nombre en todos los perfiles.
@@ -303,6 +303,19 @@ Estas pantallas las usa RR.HH. o el administrador para preparar el sistema y man
 | Prueba piloto | Solo el administrador: borrar lo registrado en la prueba y empezar de cero (ver abajo) |
 
 Arriba de esta pantalla está **Estado del sistema**: si dice *✔ todo en orden*, el cron, la base de datos y la configuración funcionan.
+
+**Filtros** (Dashboard, Asistencia de hoy, Registros, Resumen del mes, Informes, Calculadora de pagos, Contabilidad de horas y Perfiles)
+
+- Toca **Filtros** para abrir la barra. Se puede filtrar por:
+  - **áreas**, varias a la vez (si no marcas ninguna, salen todas las áreas);
+  - **persona**;
+  - **cargo**;
+  - **horario**;
+  - **forma de pago** (sueldo fijo o por horas), solo quien ve sueldos.
+- **Aplicar filtros:** arriba queda un chip con lo filtrado, por ejemplo *Solo el área Producción*. Las cifras, tablas y gráficos de la pantalla se recalculan.
+- Los filtros **se recuerdan** al pasar de una pantalla a otra. **Quitar filtros** los borra.
+- En **Informes**, el Excel y el PDF salen con los filtros elegidos y los anotan.
+- Los filtros siempre quedan dentro de lo que cada uno puede ver según su rol.
 
 **Prueba piloto** (Seguridad y reglas → pestaña *Prueba piloto*, solo el administrador)
 

@@ -30,8 +30,11 @@ final class PrePlanillas {
 
 	/** Trabajadores que estuvieron activos en algún día del mes. */
 	public static function trabajadoresDelMes( string $mes ): array {
-		$desde = $mes . '-01';
-		$hasta = ( new DateTimeImmutable( $desde ) )->format( 'Y-m-t' );
+		return self::trabajadoresDelPeriodo( $mes . '-01', ( new DateTimeImmutable( $mes . '-01' ) )->format( 'Y-m-t' ) );
+	}
+
+	/** Trabajadores que estuvieron activos en algún día del periodo. */
+	public static function trabajadoresDelPeriodo( string $desde, string $hasta ): array {
 		$todos    = array_merge( Trabajadores::listar( Trabajadores::ACTIVO ), Trabajadores::listar( Trabajadores::CESADO ) );
 		$vinculos = Trabajadores::vinculos( $todos );
 

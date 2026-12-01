@@ -37,7 +37,8 @@ final class PantallaResumen {
 		}
 
 		$mes       = self::mesPedido();
-		$alcance   = PantallaHoy::alcance();
+		$filtros   = Filtros::actuales();
+		$alcance   = Filtros::alcance( PantallaHoy::alcance(), $filtros );
 		$datos     = Informes::mes( $mes, $alcance );
 		$total     = $datos['total'];
 		$sueldos   = current_user_can( Capacidades::VER_SUELDOS );
@@ -61,8 +62,9 @@ final class PantallaResumen {
 				</select>
 				<noscript><button class="button">Ver</button></noscript>
 			</form>
+			<?php Filtros::barra( $filtros, array( 'areas', 'persona', 'cargo', 'horario', 'pago' ), array( 'page' => self::SLUG, 'mes' => $mes ) ); ?>
 			<p class="description">
-				<?php echo is_array( $alcance ) ? 'Solo tu equipo.' : 'Todo el taller.'; ?>
+				<?php echo Filtros::cuantos( $filtros ) ? '' : ( is_array( $alcance ) ? 'Solo tu equipo.' : 'Todo el taller.' ); ?>
 				<?php echo $hasta >= $mes . '-01' ? esc_html( 'Días calculados hasta el ' . $hasta . ' (el día de hoy no entra).' ) : 'Este mes todavía no tiene días terminados.'; ?>
 
 			</p>
