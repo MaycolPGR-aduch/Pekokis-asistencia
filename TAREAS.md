@@ -273,6 +273,31 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
+### 02-12-2026 — 0.32.0 en producción, probada por Claude
+- Maycol la subió. Verificado:
+  - sw.js dice pka-0.32.0 y "Estado del sistema" está en orden.
+  - Cargan sin errores 91 páginas, entre ellas todas las nuevas.
+  - El catálogo de áreas se llenó solo: Producción (4), TI (2) y Ventas (1).
+- Probado en producción con datos de prueba:
+  - **Áreas:** crear (rechaza un duplicado aunque cambien mayúsculas o tildes), unir, renombrar (no deja usar el nombre de otra área) y archivar. Producción no se deja archivar.
+    - Queda archivada "Prueba Claude (borrar)", porque las áreas no se borran.
+  - **Roles:** pide al menos un módulo y un área. Se le dio el rol a Carla (de prueba) y sus permisos reales (vistos en la API de WordPress) fueron solo ver el equipo.
+    - Al editar el rol se actualizaron.
+    - Al quitarle el acceso quedó sin permisos, y el rol se borró.
+    - Carla perdió sus permisos sueltos anteriores; es de prueba.
+  - **Filtros:** el Dashboard pasó de 7 a 4 personas con Producción, y el filtro se mantuvo en la Calculadora y en Perfiles. El Excel y el PDF por fechas salen con el periodo y el filtro. Los filtros quedaron limpios.
+  - **Eventos:** pide horario y fecha futura. Con un evento para Beto (de prueba) hoy, Asistencia de hoy lo mostró como "Ausencia justificada · Evento: …". Anularlo pide motivo, y Beto volvió a "Sin marcar".
+    - Queda en la lista como anulado.
+  - **Cambio de feriado y cumpleaños, en el panel:**
+    - Están la sección de Solicitudes, el calendario y la tarjeta del Dashboard, y el aviso "Cumpleaños de mañana" en Ajustes.
+    - Las rutas de la app responden 401 sin sesión, como deben.
+  - **Aviso de datos:** es el texto de fábrica y ya menciona el cumpleaños. Pasó a la versión 2 ("la aceptaron 0 de 7"), así que todos lo vuelven a aceptar al marcar.
+- **Error encontrado:** Informes cae con "error crítico" desde que se bajó un informe por fechas. Lo arregla la 0.32.1, que falta subir.
+- **Falta probar con un celular:**
+  - pedir un cambio de feriado desde la app y aprobarlo;
+  - ver el calendario de cumpleaños y ocultar el propio;
+  - aceptar el aviso nuevo.
+
 ### 02-12-2026 — versión 0.32.1: arreglos de la prueba en producción
 - **Informes caía con "error crítico"** después de bajar un informe por fechas. La Auditoría guardaba el periodo ("del 01/11 al 30/11") donde va el mes, y "Descargas recientes" lo leía como un mes.
   - Ahora se guardan por separado.
