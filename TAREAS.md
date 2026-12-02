@@ -273,6 +273,15 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
+### 02-12-2026 — versión 0.32.1: arreglos de la prueba en producción
+- **Informes caía con "error crítico"** después de bajar un informe por fechas. La Auditoría guardaba el periodo ("del 01/11 al 30/11") donde va el mes, y "Descargas recientes" lo leía como un mes.
+  - Ahora se guardan por separado.
+  - "Descargas recientes" tolera los registros que ya quedaron, porque la Auditoría no se edita.
+  - Nueva comprobación de punta a punta.
+- **Dashboard:** "Por decidir" ahora respeta los filtros.
+- **Auditoría:** las acciones nuevas tienen su tipo (Área, Permisos, Evento, Feriado, Prueba piloto). Antes salían como "Otro".
+- **Pruebas:** 188 unitarias y 420 de punta a punta.
+
 ### 02-12-2026 — versión 0.32.0: horario del evento
 - Maycol decidió que un evento en el día libre de alguien cuente con el horario del evento.
 - **Cómo se registra ahora un evento:** además de la fecha, lleva su horario (de qué hora a qué hora) y los minutos de comida. Por defecto, de 9:00 a 19:30 con 60 minutos.

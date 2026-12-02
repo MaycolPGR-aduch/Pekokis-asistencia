@@ -60,7 +60,7 @@ final class PantallaDashboard {
 		$recibos  = current_user_can( Capacidades::RECIBOS ) ? Recibos::delMes( $mesPago ) : null;
 		$nombreMes     = wp_date( 'F', ( new DateTimeImmutable( $mes . '-15 12:00', $zona ) )->getTimestamp(), $zona );
 		$nombreMesPago = wp_date( 'F', ( new DateTimeImmutable( $mesPago . '-15 12:00', $zona ) )->getTimestamp(), $zona );
-		$solicitudes   = PantallaSolicitudes::pendientes();
+		$solicitudes   = PantallaSolicitudes::pendientes( $alcance );
 		?>
 		<div class="wrap">
 			<?php Avisos::mostrar(); ?>

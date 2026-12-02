@@ -196,7 +196,7 @@ final class PantallaExportar {
 		[ $tipo, $mes, $rango, $f ] = self::reportePedido( 'pka_reporte_excel' );
 		$xls                        = Reportes::excel( $tipo, $mes, Filtros::alcance( PantallaHoy::alcance(), $f, $rango ? $rango[1] : '' ), wp_get_current_user()->display_name, $rango, Filtros::resumen( $f ) );
 
-		Auditoria::registrar( 'reporte.descargar', 'registro', null, null, array_filter( array( 'reporte' => Reportes::TIPOS[ $tipo ][0], 'mes' => $rango ? Reportes::periodoTexto( $rango[0], $rango[1] ) : $mes, 'formato' => 'Excel', 'filtros' => Filtros::resumen( $f ), 'hash' => $xls['hash'] ) ) );
+		Auditoria::registrar( 'reporte.descargar', 'registro', null, null, array_filter( array( 'reporte' => Reportes::TIPOS[ $tipo ][0], 'mes' => $mes, 'periodo' => $rango ? Reportes::periodoTexto( $rango[0], $rango[1] ) : '', 'formato' => 'Excel', 'filtros' => Filtros::resumen( $f ), 'hash' => $xls['hash'] ) ) );
 
 		nocache_headers();
 		header( 'Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' );

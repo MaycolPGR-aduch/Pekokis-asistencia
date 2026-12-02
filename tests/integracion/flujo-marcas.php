@@ -1883,6 +1883,14 @@ $fut31 = $EX::rangoPedido();
 $_GET = array( 'desde' => $de31, 'hasta' => $ay31 );
 $ok31 = $EX::rangoPedido();
 $_GET = array();
+// Una descarga por fechas queda en "Descargas recientes" sin tumbar la pantalla (0.32.1).
+\Pekokis\Asistencia\WordPress\Auditoria::registrar( 'reporte.descargar', 'registro', null, null, array( 'reporte' => 'Resumen mensual por persona', 'mes' => 'del 01/11/2026 al 30/11/2026', 'formato' => 'Excel' ) );
+\Pekokis\Asistencia\WordPress\Auditoria::registrar( 'reporte.descargar', 'registro', null, null, array( 'reporte' => 'Horas extra', 'mes' => '2026-11', 'periodo' => 'del 01/11/2026 al 15/11/2026', 'formato' => 'Excel' ) );
+$rec31 = \Pekokis\Asistencia\WordPress\Reportes::recientes();
+$comprobar( 'Descargas recientes muestra las de periodo por fechas (también las guardadas con el formato anterior)',
+	str_contains( $rec31[0]['titulo'], 'del 01/11/2026 al 15/11/2026' ) && str_contains( $rec31[1]['titulo'], 'del 01/11/2026 al 30/11/2026' ) && str_contains( $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaExportar::class, 'pintar' ) ), 'Descargas recientes' ),
+	wp_json_encode( array_slice( $rec31, 0, 2 ) )
+);
 $comprobar( 'El periodo pide las dos fechas en orden, hasta hoy', $mal31 instanceof WP_Error && $fut31 instanceof WP_Error && array( $de31, $ay31 ) === $ok31 );
 Trabajadores::cesar( (int) $a31, $hoy, 'Prueba' );
 Trabajadores::cesar( (int) $b31, $hoy, 'Prueba' );

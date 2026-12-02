@@ -23,8 +23,8 @@ final class PantallaSolicitudes {
 	}
 
 	/** Cuántas cosas esperan una decisión de quien mira (solicitudes + marcas por revisar). */
-	public static function pendientes(): int {
-		$alcance = PantallaHoy::alcance();
+	public static function pendientes( array|null|false $alcance = false ): int {
+		$alcance = false === $alcance ? PantallaHoy::alcance() : $alcance; // El Dashboard pasa el suyo (con los filtros).
 		$n       = current_user_can( Capacidades::APROBAR ) ? count( Correcciones::pendientes( $alcance ) ) + count( Revisiones::pendientes( $alcance ) ) : 0;
 
 		return $n + ( current_user_can( Capacidades::HORARIOS ) ? count( \Pekokis\Asistencia\WordPress\FeriadoCambios::pendientes( $alcance ) ) : 0 );

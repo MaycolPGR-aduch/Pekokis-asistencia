@@ -191,7 +191,8 @@ final class Reportes {
 				'informe.descargar'     => 'Informe por persona',
 				default                 => 'Auditoría',
 			};
-			$mes    = isset( $d['mes'] ) ? ' · ' . self::mesLargo( (string) $d['mes'] ) : '';
+			// "mes" es Y-m; los informes por fechas guardan además su "periodo" en palabras.
+			$mes    = isset( $d['periodo'] ) ? ' · ' . (string) $d['periodo'] : ( isset( $d['mes'] ) ? ' · ' . ( preg_match( '/^\d{4}-\d{2}$/', (string) $d['mes'] ) ? self::mesLargo( (string) $d['mes'] ) : (string) $d['mes'] ) : '' );
 			$out[]  = array(
 				'titulo'  => $nombre . $mes,
 				'detalle' => self::fechaLocal( (string) $f['creado_utc'], 'j \d\e F' ) . ' · ' . (string) ( $d['formato'] ?? ( 'historial.exportar' === $f['accion'] ? 'CSV' : 'Excel' ) ),
