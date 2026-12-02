@@ -141,7 +141,10 @@ Todo está en el menú **Asistencia**, agrupado en Control, Pagos, Personas y Si
 **Dashboard** (la primera pantalla)
 
 - Cuatro cifras del día: en el taller, llegaron tarde, sin marcar y solicitudes por decidir.
-- Las horas por día de la semana.
+- **Horas por día del mes:** una barra por día, con las horas normales y las extra encima.
+  - Los días que aún no pasan quedan vacíos, y a la izquierda está la escala en horas.
+  - Al pasar el mouse por una barra se ve el total del día.
+  - Un día sin salida marcada suma solo hasta la última marca, así que la barra sale baja hasta que se corrige.
 - **Requiere tu atención:** lo pendiente, con un botón para ir a resolverlo. Incluye ausentes, solicitudes, marcas por revisar, recibos sin revisar y una pantalla del QR que no se conecta.
 
 **Asistencia de hoy**

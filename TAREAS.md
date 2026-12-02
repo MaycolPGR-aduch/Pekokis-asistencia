@@ -273,7 +273,15 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
-### 02-12-2026 — 0.32.1 en producción, verificada por Claude
+### 02-12-2026 — versión 0.32.2: gráfico de horas por día
+- Maycol vio que el gráfico del Dashboard era un solo bloque rosado. El dato estaba bien: el 1 de diciembre sumó 8,23 h, porque Reyna y Marcos no marcaron salida. El problema era el dibujo: solo pintaba los días cerrados, así que el día 1 ocupaba todo el ancho y todo el alto.
+- **Ahora dibuja todo el mes:**
+  - Los días que aún no pasan quedan vacíos, con el número apagado.
+  - A la izquierda está la escala en horas redondas (por ejemplo 10 h y 5 h), con una línea a la mitad.
+  - Las horas extra van arriba de las normales, con la punta redondeada.
+  - En el celular se ven solo los días impares, para que los números no se monten.
+- **Pruebas:** 188 unitarias y 421 de punta a punta (nueva: el gráfico tiene todos los días del mes y la escala redonda).
+
 - Maycol subió la 0.32.1. sw.js dice pka-0.32.1, y las 27 pantallas del panel cargan sin errores.
 - **Informes vuelve a abrir.** "Descargas recientes" muestra bien la descarga por fechas que lo había tumbado ("del 01/11/2026 al 30/11/2026").
 - **Auditoría:** las acciones nuevas salen con su tipo (Área, Permisos, Evento, Feriado). Ninguna sale como "Otro".

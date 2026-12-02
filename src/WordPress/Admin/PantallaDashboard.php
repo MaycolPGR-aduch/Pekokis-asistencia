@@ -125,7 +125,7 @@ final class PantallaDashboard {
 				<div class="pk-caja">
 					<h2>Horas por día · <?php echo esc_html( $nombreMes ); ?></h2>
 					<div class="pk-leyenda-graf"><i class="no"></i> Normales <i class="ex"></i> Extra</div>
-					<?php self::grafico( $porDia ); ?>
+					<?php self::grafico( $porDia, $mes ); ?>
 				</div>
 				<div class="pk-caja">
 					<h2>Requiere tu atención</h2>
@@ -204,30 +204,72 @@ final class PantallaDashboard {
 		return $dias;
 	}
 
-	/** Barras apiladas (normales y extra), como el gráfico de la maqueta. */
-	private static function grafico( array $porDia ): void {
+	/**
+	 * Barras apiladas (normales y extra), como el gráfico de la maqueta. Dibuja
+	 * todo el mes: los días que aún no se cierran quedan vacíos, así cada barra
+	 * tiene su ancho desde el día 1 (0.32.2). A la izquierda, la escala en horas
+	 * redondas, con una línea a la mitad.
+	 *
+	 * @param array<string, array{trabajado: int, extra: int}> $porDia Días cerrados (hasta ayer).
+	 */
+	private static function grafico( array $porDia, string $mes ): void {
 		if ( ! $porDia ) {
 			echo '<p class="description">Todavía no hay días cerrados este mes.</p>';
 			return;
 		}
 
-		$max = max( 60, max( array_column( $porDia, 'trabajado' ) ) );
-		echo '<div class="pk-barras" role="img" aria-label="Horas trabajadas por día del mes">';
+		$tope = self::topeHoras( max( array_column( $porDia, 'trabajado' ) ) / 60 );
+		$max  = $tope * 60;
+		$dias = (int) ( new DateTimeImmutable( $mes . '-01' ) )->format( 't' );
 
-		foreach ( $porDia as $dia => $v ) {
-			$extra   = min( $v['extra'], $v['trabajado'] );
-			$normal  = $v['trabajado'] - $extra;
-			$titulo  = wp_date( 'D j', strtotime( $dia . ' 12:00:00' ) ) . ': ' . PrePlanilla::horasDecimal( $v['trabajado'] ) . ' h' . ( $extra ? ' (' . PrePlanilla::horasDecimal( $extra ) . ' h extra)' : '' );
-			printf(
-				'<div class="col" title="%s"><div class="pila"><i class="ex" style="height:%s%%"></i><i class="no" style="height:%s%%"></i></div><span>%d</span></div>',
-				esc_attr( $titulo ),
-				esc_attr( (string) round( 100 * $extra / $max, 1 ) ),
-				esc_attr( (string) round( 100 * $normal / $max, 1 ) ),
-				(int) substr( $dia, 8, 2 )
-			);
+		echo '<div class="pk-barras-graf"><div class="pk-barras-eje" aria-hidden="true">';
+
+		foreach ( array( 1, 0.5 ) as $f ) {
+			printf( '<span style="bottom:%d%%">%s h</span>', (int) ( 100 * $f ), esc_html( self::horasEje( $tope * $f ) ) );
 		}
 
-		echo '</div>';
+		printf( '<span style="bottom:0">0</span></div><div class="pk-barras" role="img" aria-label="%s">', esc_attr( 'Horas trabajadas por día del mes, con la escala hasta ' . self::horasEje( $tope ) . ' h' ) );
+
+		for ( $n = 1; $n <= $dias; $n++ ) {
+			$dia = sprintf( '%s-%02d', $mes, $n );
+
+			if ( ! isset( $porDia[ $dia ] ) ) {
+				printf( '<div class="col futuro"><div class="pila"></div><span>%d</span></div>', (int) $n );
+				continue;
+			}
+
+			$v      = $porDia[ $dia ];
+			$extra  = min( $v['extra'], $v['trabajado'] );
+			$normal = $v['trabajado'] - $extra;
+			$titulo = wp_date( 'D j', strtotime( $dia . ' 12:00:00' ) ) . ': ' . PrePlanilla::horasDecimal( $v['trabajado'] ) . ' h' . ( $extra ? ' (' . PrePlanilla::horasDecimal( $extra ) . ' h extra)' : '' );
+			$pila   = ( $extra ? sprintf( '<i class="ex" style="height:%s%%"></i>', esc_attr( (string) round( 100 * $extra / $max, 1 ) ) ) : '' )
+				. ( $normal ? sprintf( '<i class="no" style="height:%s%%"></i>', esc_attr( (string) round( 100 * $normal / $max, 1 ) ) ) : '' );
+
+			printf( '<div class="col" title="%s"><div class="pila">%s</div><span>%d</span></div>', esc_attr( $titulo ), $pila, (int) $n ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
+
+		echo '</div></div>';
+	}
+
+	/** Tope "redondo" de la escala, en horas: 1, 2, 3, 4, 5, 6, 8 o 10 por potencia de 10. */
+	public static function topeHoras( float $horas ): float {
+		if ( $horas <= 1 ) {
+			return 1.0;
+		}
+
+		$potencia = 10 ** floor( log10( $horas ) );
+
+		foreach ( array( 1, 2, 3, 4, 5, 6, 8, 10 ) as $m ) {
+			if ( $horas <= $m * $potencia + 1e-9 ) {
+				return (float) ( $m * $potencia );
+			}
+		}
+
+		return (float) ( 10 * $potencia );
+	}
+
+	private static function horasEje( float $horas ): string {
+		return floor( $horas ) === $horas ? (string) (int) $horas : number_format( $horas, 1, ',', '' );
 	}
 
 	/**

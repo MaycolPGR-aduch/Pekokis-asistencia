@@ -1001,6 +1001,12 @@ $dibujar = static function ( callable $f ): string {
 };
 $htmlDash = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaDashboard::class, 'pintar' ) );
 $comprobar( 'Dashboard: cifras, gráfico y "Requiere tu atención"', str_contains( $htmlDash, 'En el taller hoy' ) && str_contains( $htmlDash, 'Horas por día' ) && str_contains( $htmlDash, 'Requiere tu atención' ) && str_contains( $htmlDash, 'Por pagar de' ) );
+$PD = \Pekokis\Asistencia\WordPress\Admin\PantallaDashboard::class;
+$comprobar(
+	'Dashboard: el gráfico dibuja todos los días del mes (los que faltan, vacíos) con la escala en horas redondas',
+	( str_contains( $htmlDash, 'Todavía no hay días cerrados' ) || ( preg_match_all( '/<div class="col[ "]/', $htmlDash ) === (int) wp_date( 't', null, \Pekokis\Asistencia\WordPress\Ajustes::zona() ) && str_contains( $htmlDash, 'pk-barras-eje' ) ) )
+	&& 10.0 === $PD::topeHoras( 8.23 ) && 60.0 === $PD::topeHoras( 57 ) && 1.0 === $PD::topeHoras( 0.4 ) && 2.0 === $PD::topeHoras( 1.5 ) && 8.0 === $PD::topeHoras( 8 )
+);
 $htmlSol = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaSolicitudes::class, 'pintar' ) );
 $comprobar( 'Solicitudes: bandeja con la hora final para aprobar con otra hora', str_contains( $htmlSol, 'Solicitudes "olvidé marcar"' ) && str_contains( $htmlSol, 'Marcas por revisar' ) );
 $fichaOk = true;
