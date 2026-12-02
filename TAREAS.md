@@ -273,6 +273,16 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
+### 02-12-2026 — versión 0.32.0: horario del evento
+- Maycol decidió que un evento en el día libre de alguien cuente con el horario del evento.
+- **Cómo se registra ahora un evento:** además de la fecha, lleva su horario (de qué hora a qué hora) y los minutos de comida. Por defecto, de 9:00 a 19:30 con 60 minutos.
+- **Cómo se cuenta:**
+  - En un día laborable sigue contando el horario de cada persona, sin extra.
+  - En su día libre (sábado, domingo o feriado) cuentan las horas del evento menos la comida, pagadas como las de ese día. Ejemplo: un domingo de 10:00 a 18:00 son 7 h de domingo.
+- BD v20.
+- **Pruebas:** la sección 9 de punta a punta fallaba los primeros días del mes, porque los días sin marcas de la última semana caían en dos meses. Ahora usa los del mes que tenga más.
+- **Resultado:** 188 unitarias y 419 de punta a punta.
+
 ### 01-12-2026 — versión 0.31.0: cumpleaños
 - **En la app:**
   - Perfil → Cumpleaños: el calendario del mes, solo con el día y sin el año.
@@ -555,7 +565,7 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
   - [x] **Áreas:** pantalla Personas → Áreas, en la 0.26.0.
   - [x] **Roles y permisos** por módulo y por área, en la 0.27.0.
   - [x] **Filtros** en reportes y dashboards, en la 0.28.0: áreas (varias), persona, cargo, horario y forma de pago; los informes también por rango de fechas.
-  - [x] **Día de evento**, en la 0.29.0: se registra antes, solo gerencia, sin horas extra. Por decidir: si el evento cae en un día libre, hoy no suma horas.
+  - [x] **Día de evento**, en la 0.29.0: se registra antes, solo gerencia, sin horas extra. En la 0.32.0, si cae en el día libre de alguien, cuenta con el horario del evento (decidido por Maycol el 02-12).
   - [x] **Cambio de feriado**, en la 0.30.0: se pide antes, sin plazo, para cualquier feriado, día completo; lo aprueba gerencia. Falta mostrarlo en la versión celular de gerencia.
   - [x] **Cumpleaños**, en la 0.31.0: calendario en la app y el panel. Se muestra por defecto, con opción de ocultarlo, y avisa a gerencia el día anterior.
 - [x] **Prueba piloto (pedido de Maycol, 28-11)**, en la 0.25.0: Seguridad y reglas → *Prueba piloto* para borrar lo registrado en la prueba y empezar de cero, con respaldo por mes, confirmación y cierre definitivo al pasar al uso real.

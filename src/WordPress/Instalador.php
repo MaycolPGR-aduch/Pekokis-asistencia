@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  * lo que RR.HH. haya cambiado.
  */
 final class Instalador {
-	public const VERSION_BD = '19';
+	public const VERSION_BD = '20';
 
 	private const OPCION_VERSION = 'pka_version_bd';
 
@@ -482,6 +482,9 @@ final class Instalador {
 				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 				nombre varchar(120) NOT NULL,
 				fecha date NOT NULL,
+				entrada time NULL,
+				salida time NULL,
+				comida_min smallint(5) unsigned NOT NULL DEFAULT 60,
 				nota varchar(255) NOT NULL DEFAULT '',
 				estado varchar(12) NOT NULL DEFAULT 'vigente',
 				creado_por bigint(20) unsigned NOT NULL,

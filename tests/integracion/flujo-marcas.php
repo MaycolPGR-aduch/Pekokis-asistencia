@@ -490,6 +490,10 @@ $Aus = \Pekokis\Asistencia\WordPress\Ausencias::class;
 $wpdb->update( Tablas::nombre( 'trabajadores' ), array( 'creado_en' => gmdate( 'Y-m-d H:i:s', time() - 10 * DAY_IN_SECONDS ) ), array( 'id' => $id2 ) );
 $faltasLuis = static fn() => array_values( array_map( static fn( $p ) => $p['dia'], array_filter( \Pekokis\Asistencia\WordPress\Seguimiento::pendientes( null, $hoy ), static fn( $p ) => (int) $p['trabajador']['id'] === $id2 && 'falta' === $p['tipo'] ) ) );
 $antes = $faltasLuis();
+// Los días que se usan abajo tienen que caer en el mismo mes (a comienzos de mes, la última semana toca dos meses).
+$porMes = array_count_values( array_map( static fn( string $d ): string => substr( $d, 0, 7 ), $antes ) );
+arsort( $porMes );
+$antes = array_values( array_filter( $antes, static fn( string $d ): bool => str_starts_with( $d, (string) array_key_first( $porMes ) ) ) );
 $comprobar( 'Luis tiene días laborables sin marcas', count( $antes ) >= 2, wp_json_encode( $antes ) );
 [ $diaFeriado, $diaVacaciones ] = array( $antes[0], $antes[1] );
 
@@ -1893,10 +1897,11 @@ $hoyL32 = wp_date( 'Y-m-d', null, \Pekokis\Asistencia\WordPress\Ajustes::zona() 
 $comprobar( 'Un evento pide nombre, fecha que no haya pasado y quiénes van',
 	$EV::crear( array( 'nombre' => '', 'fecha' => $hoyL32, 'personas' => array( (int) $e32 ) ) ) instanceof WP_Error
 	&& $EV::crear( array( 'nombre' => 'Feria', 'fecha' => ( new DateTimeImmutable( $hoyL32 ) )->modify( '-1 day' )->format( 'Y-m-d' ), 'personas' => array( (int) $e32 ) ) ) instanceof WP_Error
-	&& $EV::crear( array( 'nombre' => 'Feria', 'fecha' => $hoyL32 ) ) instanceof WP_Error
+	&& $EV::crear( array( 'nombre' => 'Feria', 'fecha' => $hoyL32, 'entrada' => '09:00', 'salida' => '19:30' ) ) instanceof WP_Error
+	&& $EV::crear( array( 'nombre' => 'Feria', 'fecha' => $hoyL32, 'personas' => array( (int) $e32 ), 'entrada' => '18:00', 'salida' => '10:00' ) ) instanceof WP_Error
 );
-$ev32 = $EV::crear( array( 'nombre' => 'Feria escolar', 'fecha' => $hoyL32, 'personas' => array( (int) $e32 ), 'nota' => 'Stand 12' ) );
-$porArea32 = $EV::crear( array( 'nombre' => 'Inventario', 'fecha' => ( new DateTimeImmutable( $hoyL32 ) )->modify( '+3 days' )->format( 'Y-m-d' ), 'areas' => array( 'Producción' ) ) );
+$ev32 = $EV::crear( array( 'nombre' => 'Feria escolar', 'fecha' => $hoyL32, 'entrada' => '09:00', 'salida' => '19:30', 'personas' => array( (int) $e32 ), 'nota' => 'Stand 12' ) );
+$porArea32 = $EV::crear( array( 'nombre' => 'Inventario', 'fecha' => ( new DateTimeImmutable( $hoyL32 ) )->modify( '+3 days' )->format( 'Y-m-d' ), 'entrada' => '09:00', 'salida' => '19:30', 'areas' => array( 'Producción' ) ) );
 $comprobar( 'Se registra para personas o para un área entera', is_int( $ev32 ) && is_int( $porArea32 ) && in_array( (int) $e32, $EV::personas( (int) $porArea32 ), true ) && count( $EV::personas( (int) $porArea32 ) ) === count( \Pekokis\Asistencia\WordPress\Admin\FiltroArea::aplicar( Trabajadores::listar(), 'Producción' ) ) );
 $CM::marcaManual( (int) $e32, $hoyL32, '10:40', $A::ENTRADA, null, 'Llegó tarde al stand' );
 $h32  = \Pekokis\Asistencia\WordPress\Horarios::deTrabajador( Trabajadores::buscar( (int) $e32 ), $hoyL32 );
@@ -1918,9 +1923,19 @@ $wpdb->insert( Tablas::nombre( 'eventos' ), array( 'nombre' => 'Evento pasado', 
 $wpdb->insert( Tablas::nombre( 'evento_personas' ), array( 'evento_id' => (int) $wpdb->insert_id, 'trabajador_id' => (int) $e32 ) );
 $seg32 = array_map( static fn( $p ) => $p['dia'], \Pekokis\Asistencia\WordPress\Seguimiento::pendientes( array( (int) $e32 ), $hoy ) );
 $comprobar( 'El día del evento no sale como falta en el seguimiento', ! in_array( $p32, $seg32, true ), wp_json_encode( $seg32 ) );
+// Un evento en su día libre (el domingo pasado): cuenta el horario del evento menos la comida.
+$dom32 = ( new DateTimeImmutable( $hoy ) )->modify( 'last sunday' )->format( 'Y-m-d' );
+$wpdb->insert( Tablas::nombre( 'eventos' ), array( 'nombre' => 'Feria de domingo', 'fecha' => $dom32, 'entrada' => '10:00:00', 'salida' => '18:00:00', 'comida_min' => 60, 'estado' => 'vigente', 'creado_por' => 1, 'creado_en' => gmdate( 'Y-m-d H:i:s' ) ) );
+$wpdb->insert( Tablas::nombre( 'evento_personas' ), array( 'evento_id' => (int) $wpdb->insert_id, 'trabajador_id' => (int) $e32 ) );
+$jd32 = \Pekokis\Asistencia\WordPress\Jornadas::delRango( array( Trabajadores::buscar( (int) $e32 ) ), $dom32, $dom32 )[ (int) $e32 ][ $dom32 ] ?? null;
+$hd32 = \Pekokis\Asistencia\WordPress\Horarios::deTrabajador( Trabajadores::buscar( (int) $e32 ), $dom32 );
+$comprobar( 'Si el evento cae en su día libre, cuenta el horario del evento menos la comida (como horas de ese día)',
+	$jd32 && 'Feria de domingo' === $jd32->evento && ( $hd32->laborable ? $jd32->minutosEsperados === $jd32->minutosTrabajados : ( 420 === $jd32->minutosTrabajados && 420 === $jd32->minutosDomingo ) ),
+	$jd32 ? wp_json_encode( array( $hd32->laborable, $jd32->minutosTrabajados, $jd32->minutosDomingo ) ) : 'null'
+);
 $comprobar( 'Queda en la auditoría', 2 <= (int) $wpdb->get_var( "SELECT COUNT(*) FROM " . Tablas::nombre( 'auditoria' ) . " WHERE accion LIKE 'evento.%'" ) ); // phpcs:ignore
 $htmlE32 = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaEventos::class, 'pintar' ) );
-$comprobar( 'Pantalla Eventos: registrar y la lista con su estado', str_contains( $htmlE32, '+ Nuevo evento' ) && str_contains( $htmlE32, 'Toda el área Producción' ) && str_contains( $htmlE32, 'Inventario' ) && str_contains( $htmlE32, 'Anulado' ) );
+$comprobar( 'Pantalla Eventos: registrar con su horario y la lista con su estado', str_contains( $htmlE32, '+ Nuevo evento' ) && str_contains( $htmlE32, 'Horario del evento' ) && str_contains( $htmlE32, 'Toda el área Producción' ) && str_contains( $htmlE32, 'Inventario' ) && str_contains( $htmlE32, '09:00 a 19:30' ) && str_contains( $htmlE32, 'Anulado' ) );
 $EV::anular( (int) $porArea32, 'Prueba' );
 Trabajadores::cesar( (int) $e32, $hoy, 'Prueba' );
 

@@ -295,6 +295,17 @@ Decidido el 14-11-2026, siguiendo las maquetas entregadas por Pekokis (`CONTEXTO
 - **Mis horas (T5/T6):** horas, extra y días completos (sin dinero), "Te falta marcar", calendario con cada día tocable y el detalle con sus pasos, otras salidas y correcciones pedidas. "Pedir corrección" manda la hora, qué pasó y un comentario a `POST /correcciones`.
 - **Perfil (T7):** DNI oculto; "Ver" lo trae con `POST /yo/dni` y queda en el historial.
 
+### 6.26 Horario del evento (versión 0.32.0)
+
+- `eventos.entrada`, `eventos.salida` y `eventos.comida_min` (BD v20).
+  - `Eventos::crear()` exige el horario (`DiaDeEvento::horasEvento`) y una comida de 0 a 180 minutos.
+  - `delRango()` los devuelve.
+- `DiaDeEvento::marcas( $horario, $dia, $zona, $entrada, $salida, $comida )`:
+  - En un día laborable usa su horario (como antes).
+  - En su día libre usa el horario del evento, con la comida como salida por "refrigerio" y regreso a mitad de la jornada.
+  - Esas horas se clasifican como las de ese día (sábado, domingo, feriado).
+- Pruebas: la sección 9 elegía días de la última semana que a comienzos de mes caían en dos meses. Ahora usa los del mes con más días.
+
 ### 6.25 Calendario de cumpleaños (versión 0.31.0)
 
 - `trabajadores.cumple_oculto` (BD v19).

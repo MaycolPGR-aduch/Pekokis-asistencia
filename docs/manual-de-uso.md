@@ -318,10 +318,10 @@ Estas pantallas las usa RR.HH. o el administrador para preparar el sistema y man
 **Eventos** (Control → Eventos, solo gerencia)
 
 Para los eventos de Pekokis donde no se puede marcar la entrada o la comida a la hora.
-- Se registran **antes** del evento con **+ Nuevo evento**: el nombre, la fecha y quiénes van (un área entera con *Toda el área …*, o personas sueltas). Opcionalmente, una nota.
+- Se registran **antes** del evento con **+ Nuevo evento**: el nombre, la fecha, el **horario del evento** (de qué hora a qué hora, y los minutos de comida; por defecto 9:00 a 19:30 con 60 minutos) y quiénes van (un área entera con *Toda el área …*, o personas sueltas). Opcionalmente, una nota.
 - Ese día, para quienes van, la jornada cuenta como trabajada **según su horario**: sin tardanza, sin descuento de comida y sin horas extra. Las marcas que sí hagan se guardan igual en el registro.
 - En **Asistencia de hoy** aparecen como *Justificado* con el nombre del evento. No salen avisos de "no llegó" ni faltas en el seguimiento.
-- Si el evento cae en el **día libre** de alguien (sábado, domingo o feriado), ese día no suma horas. Si se le va a pagar, ajústalas en **Contabilidad de horas**.
+- Si el evento cae en el **día libre** de alguien (sábado, domingo o feriado), cuentan las **horas del evento menos la comida**, y se pagan como las de ese día: el sábado según la semana, el domingo y el feriado con su tarifa. Por ejemplo, un domingo de 10:00 a 18:00 con 60 minutos de comida son 7 horas de domingo.
 - Un evento se puede **Anular** con un motivo; entonces vuelven a contar las marcas reales. Todo queda en la Auditoría.
 
 **Seguridad y reglas** (7 pestañas; lo cambiado se resalta y avisa si sales sin guardar)

@@ -44,12 +44,35 @@ final class DiaDeEventoTest extends TestCase {
 		$this->assertSame( 'Evento: Feria escolar', $j->detalle );
 	}
 
-	public function test_en_su_dia_libre_no_suma_horas(): void {
-		$libre = HorarioDelDia::libre( 'Domingo' );
-		$j     = CalculoJornada::calcular( DiaDeEvento::marcas( $libre, self::DOMINGO, $this->zona() ), $libre, self::DOMINGO, $this->zona(), new ReglasPago(), array(), null, 0, 'Feria' );
+	public function test_en_su_dia_libre_cuenta_el_horario_del_evento_menos_la_comida(): void {
+		$libre  = HorarioDelDia::libre( 'Domingo' );
+		$marcas = DiaDeEvento::marcas( $libre, self::DOMINGO, $this->zona(), '10:00', '18:00', 60 );
+		$j      = CalculoJornada::calcular( $marcas, $libre, self::DOMINGO, $this->zona(), new ReglasPago(), array(), null, 0, 'Feria' );
 
-		$this->assertSame( 0, $j->minutosTrabajados );
-		$this->assertSame( 0, $j->minutosDomingo );
+		$this->assertCount( 4, $marcas, 'Entrada, comida (salida y regreso) y fin' );
+		$this->assertSame( 420, $j->minutosTrabajados, '8 h del evento menos 1 h de comida' );
+		$this->assertSame( 420, $j->minutosDomingo, 'Se pagan como horas de domingo' );
 		$this->assertSame( 'Evento: Feria', $j->detalle );
+
+		$sinComida = CalculoJornada::calcular( DiaDeEvento::marcas( $libre, self::DOMINGO, $this->zona(), '10:00', '13:00', 0 ), $libre, self::DOMINGO, $this->zona(), new ReglasPago(), array(), null, 0, 'Feria' );
+		$this->assertSame( 180, $sinComida->minutosTrabajados );
+
+		$sinHorario = CalculoJornada::calcular( DiaDeEvento::marcas( $libre, self::DOMINGO, $this->zona() ), $libre, self::DOMINGO, $this->zona(), new ReglasPago(), array(), null, 0, 'Feria' );
+		$this->assertSame( 0, $sinHorario->minutosTrabajados, 'Sin horario del evento no hay qué contar' );
+	}
+
+	public function test_en_un_dia_laborable_manda_su_horario_y_no_el_del_evento(): void {
+		$h = $this->horario();
+		$j = CalculoJornada::calcular( DiaDeEvento::marcas( $h, self::MIERCOLES, $this->zona(), '08:00', '22:00', 0 ), $h, self::MIERCOLES, $this->zona(), new ReglasPago(), array(), null, 0, 'Feria' );
+
+		$this->assertSame( $j->minutosEsperados, $j->minutosTrabajados );
+		$this->assertSame( 0, $j->minutosExtra, 'Un evento más largo no paga extra' );
+	}
+
+	public function test_horario_del_evento_valido(): void {
+		$this->assertSame( array( '10:00', '18:00' ), DiaDeEvento::horasEvento( '10:00:00', '18:00' ) );
+		$this->assertNull( DiaDeEvento::horasEvento( '18:00', '10:00' ) );
+		$this->assertNull( DiaDeEvento::horasEvento( '', '18:00' ) );
+		$this->assertNull( DiaDeEvento::horasEvento( '25:00', '26:00' ) );
 	}
 }

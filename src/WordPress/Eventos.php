@@ -9,16 +9,19 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Días de evento (Control → Eventos, 0.29.0), solo gerencia. Se registran
- * antes del evento con las personas que van. Ese día cuenta como trabajado
- * según el horario de cada una, sin tardanza, sin descuento de comida y sin
- * horas extra (ver Nucleo\DiaDeEvento). Las marcas que sí hagan se conservan.
+ * antes del evento con las personas que van y el horario del evento. Ese día
+ * cuenta como trabajado según el horario de cada una, sin tardanza, sin
+ * descuento de comida y sin horas extra; si cae en su día libre, con el
+ * horario del evento menos la comida (0.32.0; ver Nucleo\DiaDeEvento). Las
+ * marcas que sí hagan se conservan.
  */
 final class Eventos {
 	public const VIGENTE = 'vigente';
 	public const ANULADO = 'anulado';
 
 	/**
-	 * @param array<string, mixed> $entrada nombre, fecha, personas (ids), areas (nombres: todas sus personas activas), nota.
+	 * @param array<string, mixed> $entrada nombre, fecha, entrada y salida (HH:MM), comida (minutos), personas (ids),
+	 *                                    areas (nombres: todas sus personas activas), nota.
 	 */
 	public static function crear( array $entrada ): int|WP_Error {
 		global $wpdb;
@@ -40,6 +43,17 @@ final class Eventos {
 			return new WP_Error( 'pka_evento_fecha', 'El evento se registra antes: la fecha no puede haber pasado.' );
 		}
 
+		$horas  = \Pekokis\Asistencia\Nucleo\DiaDeEvento::horasEvento( (string) ( $entrada['entrada'] ?? '' ), (string) ( $entrada['salida'] ?? '' ) );
+		$comida = (int) ( $entrada['comida'] ?? 60 );
+
+		if ( null === $horas ) {
+			return new WP_Error( 'pka_evento_horario', 'Pon el horario del evento (la hora de inicio antes que la de fin): cuenta para quien lo tenga en su día libre.' );
+		}
+
+		if ( $comida < 0 || $comida > 180 ) {
+			return new WP_Error( 'pka_evento_comida', 'La comida va de 0 a 180 minutos.' );
+		}
+
 		$ids = self::personasElegidas( $entrada );
 
 		if ( ! $ids ) {
@@ -51,6 +65,9 @@ final class Eventos {
 			array(
 				'nombre'     => $nombre,
 				'fecha'      => $fecha,
+				'entrada'    => $horas[0],
+				'salida'     => $horas[1],
+				'comida_min' => $comida,
 				'nota'       => mb_substr( $nota, 0, 255 ),
 				'estado'     => self::VIGENTE,
 				'creado_por' => get_current_user_id(),
@@ -64,7 +81,7 @@ final class Eventos {
 		}
 
 		Tardanzas::resincronizar( $ids, $fecha, $fecha );
-		Auditoria::registrar( 'evento.crear', 'evento', $id, null, array( 'nombre' => $nombre, 'fecha' => $fecha, 'personas' => count( $ids ) ) );
+		Auditoria::registrar( 'evento.crear', 'evento', $id, null, array( 'nombre' => $nombre, 'fecha' => $fecha, 'horario' => $horas[0] . ' a ' . $horas[1], 'personas' => count( $ids ) ) );
 
 		return $id;
 	}
@@ -119,7 +136,7 @@ final class Eventos {
 	 * Eventos vigentes del periodo por persona y día.
 	 *
 	 * @param int[]|null $ids null = todos.
-	 * @return array<int, array<string, array{id: int, nombre: string}>> trabajador => día => evento
+	 * @return array<int, array<string, array{id: int, nombre: string, entrada: ?string, salida: ?string, comida: int}>> trabajador => día => evento
 	 */
 	public static function delRango( ?array $ids, string $desde, string $hasta ): array {
 		global $wpdb;
@@ -134,14 +151,20 @@ final class Eventos {
 		$out   = array();
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT e.id, e.nombre, e.fecha, p.trabajador_id FROM {$e} e JOIN {$p} p ON p.evento_id = e.id WHERE e.estado = %s AND e.fecha BETWEEN %s AND %s{$donde}", self::VIGENTE, $desde, $hasta ), ARRAY_A ) as $f ) {
-			$out[ (int) $f['trabajador_id'] ][ (string) $f['fecha'] ] ??= array( 'id' => (int) $f['id'], 'nombre' => (string) $f['nombre'] );
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT e.id, e.nombre, e.fecha, e.entrada, e.salida, e.comida_min, p.trabajador_id FROM {$e} e JOIN {$p} p ON p.evento_id = e.id WHERE e.estado = %s AND e.fecha BETWEEN %s AND %s{$donde}", self::VIGENTE, $desde, $hasta ), ARRAY_A ) as $f ) {
+			$out[ (int) $f['trabajador_id'] ][ (string) $f['fecha'] ] ??= array(
+				'id'      => (int) $f['id'],
+				'nombre'  => (string) $f['nombre'],
+				'entrada' => null !== $f['entrada'] ? (string) $f['entrada'] : null,
+				'salida'  => null !== $f['salida'] ? (string) $f['salida'] : null,
+				'comida'  => (int) $f['comida_min'],
+			);
 		}
 
 		return $out;
 	}
 
-	/** @return array{id: int, nombre: string}|null El evento de la persona ese día. */
+	/** @return array{id: int, nombre: string, entrada: ?string, salida: ?string, comida: int}|null El evento de la persona ese día. */
 	public static function de( int $trabajadorId, string $dia ): ?array {
 		return self::delRango( array( $trabajadorId ), $dia, $dia )[ $trabajadorId ][ $dia ] ?? null;
 	}

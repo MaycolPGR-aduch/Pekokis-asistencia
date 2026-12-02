@@ -50,12 +50,13 @@ final class Jornadas {
 					continue;
 				}
 
-				// Día de evento: cuenta su horario tal cual (las marcas reales se conservan en el registro).
+				// Día de evento: cuenta su horario tal cual, o el del evento si es su día libre
+				// (las marcas reales se conservan en el registro).
 				$horario = Horarios::deTrabajador( $t, $dia );
 				$evento  = $eventos[ $id ][ $dia ] ?? null;
 
 				$resultado[ $id ][ $dia ] = CalculoJornada::calcular(
-					$evento ? DiaDeEvento::marcas( $horario, $dia, $zona ) : ( $marcas[ $id ][ $dia ] ?? array() ),
+					$evento ? DiaDeEvento::marcas( $horario, $dia, $zona, $evento['entrada'], $evento['salida'], $evento['comida'] ) : ( $marcas[ $id ][ $dia ] ?? array() ),
 					$horario,
 					$dia,
 					$zona,
