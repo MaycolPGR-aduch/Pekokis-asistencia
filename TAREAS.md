@@ -273,6 +273,13 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
+### 02-12-2026 — 0.32.1 en producción, verificada por Claude
+- Maycol subió la 0.32.1. sw.js dice pka-0.32.1, y las 27 pantallas del panel cargan sin errores.
+- **Informes vuelve a abrir.** "Descargas recientes" muestra bien la descarga por fechas que lo había tumbado ("del 01/11/2026 al 30/11/2026").
+- **Auditoría:** las acciones nuevas salen con su tipo (Área, Permisos, Evento, Feriado). Ninguna sale como "Otro".
+- **Dashboard:** "Por decidir" respeta el filtro de áreas: 7 en total, 7 en Producción, 0 en TI y 0 en Ventas. Los filtros quedaron limpios.
+- **Sigue faltando probar con un celular:** el cambio de feriado, el calendario de cumpleaños y aceptar el aviso nuevo.
+
 ### 02-12-2026 — 0.32.0 en producción, probada por Claude
 - Maycol la subió. Verificado:
   - sw.js dice pka-0.32.0 y "Estado del sistema" está en orden.
@@ -292,7 +299,7 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
     - Están la sección de Solicitudes, el calendario y la tarjeta del Dashboard, y el aviso "Cumpleaños de mañana" en Ajustes.
     - Las rutas de la app responden 401 sin sesión, como deben.
   - **Aviso de datos:** es el texto de fábrica y ya menciona el cumpleaños. Pasó a la versión 2 ("la aceptaron 0 de 7"), así que todos lo vuelven a aceptar al marcar.
-- **Error encontrado:** Informes cae con "error crítico" desde que se bajó un informe por fechas. Lo arregla la 0.32.1, que falta subir.
+- **Error encontrado:** Informes cae con "error crítico" desde que se bajó un informe por fechas. Lo arregla la 0.32.1, ya en producción (verificada el mismo día).
 - **Falta probar con un celular:**
   - pedir un cambio de feriado desde la app y aprobarlo;
   - ver el calendario de cumpleaños y ocultar el propio;
