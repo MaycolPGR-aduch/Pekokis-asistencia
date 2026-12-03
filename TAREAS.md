@@ -273,6 +273,12 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
+### 03-12-2026 — 0.32.2 en producción, verificada por Claude
+- sw.js dice pka-0.32.2 y el Dashboard carga sin errores.
+- **El gráfico dibuja los 31 días de diciembre.** El 1 y el 2 tienen barra, y el resto está vacío. La escala va hasta 20 h, con una línea en 10 h.
+  - **1 de diciembre:** 8,23 h. Reyna y Marcos no marcaron salida.
+  - **2 de diciembre:** 12,87 h, con 3,37 h extra. Es solo Reyna, de 09:00 a 22:54, y el día está "Fuera de reglas": falta revisar en Registros si esa salida es real.
+
 ### 02-12-2026 — versión 0.32.2: gráfico de horas por día
 - Maycol vio que el gráfico del Dashboard era un solo bloque rosado. El dato estaba bien: el 1 de diciembre sumó 8,23 h, porque Reyna y Marcos no marcaron salida. El problema era el dibujo: solo pintaba los días cerrados, así que el día 1 ocupaba todo el ancho y todo el alto.
 - **Ahora dibuja todo el mes:**
