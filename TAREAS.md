@@ -3,11 +3,78 @@
 Este archivo lleva lo hecho, lo pendiente y la bitácora del proyecto. Se actualiza cada vez que avanzamos.
 El detalle técnico de cada punto está en [docs/plan-tecnico.md](docs/plan-tecnico.md).
 
-**Estado actual:** en producción está la **0.20.0** (subida el 22-11): simulador de pagos, gerencia en tablet (TG0–TG8) y Auditoría, Horarios por persona, Feriados e Informes con el diseño de las maquetas (G5, G7, G9, G16). En producción está la **0.17.0** (subida el 22-11): la pantalla del QR con el diseño de la maqueta, el QR cada 30 minutos con el modo "WiFi del taller y QR", y los arreglos de la 0.16.1. La 0.16.0 agrega: avisos por correo (fase 4); el pago por recibos por honorarios de las maquetas (honorario y tarifas, horas extra automáticas); la **calculadora de pagos** con "Ver cálculo" y "Pagado"; los **recibos por honorarios** (el trabajador los sube desde la app y gerencia los revisa); y la **app del trabajador con el diseño de las maquetas** (entra una vez con su huella y ve las pestañas Marcar, Mis horas, Mi recibo y Perfil, con "Tu día" en 4 pasos, el detalle de cada día y "Pedir corrección"); y la **etapa B**: PIN de ingreso, registro propio y cambio de celular aprobados por gerencia (Asistencia → Celulares), liberar el celular, QR de hasta 30 min, jornadas que pasan la medianoche y el recordatorio de campaña. Y el **panel de gerencia con el diseño de las maquetas** (dentro de wp-admin): menú por grupos, Dashboard, Solicitudes con "aprobar con otra hora", ficha con pestañas y delegar permisos. La cubren 150 pruebas del núcleo y 244 de punta a punta. **Siguiente:** subir la versión y confirmar con el responsable lo marcado "por confirmar" (16 h, aprobación de gerencia, vigencia del QR). También falta el correo de RR.HH., la red o pantalla del taller, cambiar `PKA_SECRETO` y hacer el piloto.
+**Estado actual (03-12-2026):** en producción está la **0.32.2**, con todo lo de las maquetas, los cambios pedidos por gerencia, roles y permisos, filtros, eventos, cambio de feriado y cumpleaños. Hay 4 trabajadores reales en prueba. **Siguiente:** el [plan de arranque](#plan-de-arranque-armado-el-03-12-2026), para empezar oficialmente el viernes 1 de enero de 2027.
 
 **Estrategia:** primero un MVP con las fases 0 y 1 del plan (registro de asistencia funcionando y conforme a la norma). Después, mejoras por etapas según lo que opine gerencia.
 
 Leyenda: `[x]` hecho · `[ ]` pendiente · `[~]` en curso
+
+---
+
+## Plan de arranque (armado el 03-12-2026)
+
+**Meta:** que desde el **viernes 1 de enero de 2027** la asistencia oficial y la planilla de enero salgan del sistema. Diciembre es la prueba con todos, en paralelo con el método actual.
+
+**Dónde estamos (revisado en producción el 03-12):**
+- La 0.32.2 funciona y "Estado del sistema" está en orden.
+- Solo hay 4 trabajadores reales (Maycol, Reyna, Marcos y Brigitte), y casi no marcan bien. Desde el 16-11, Brigitte no marcó ningún día y, de unos 10 días con marcas, solo 1 salió normal.
+- Además sigue activa una red de pruebas, el correo no está configurado y el aviso de datos no tiene revisión legal.
+
+### Etapa 1 — Preparar (jueves 3 a lunes 7 de diciembre)
+El martes 8 y el miércoles 9 son feriado.
+- [ ] **(Maycol) Correo del sistema (SMTP).** WP Mail SMTP está en "SMTP", pero sin servidor configurado. Hay que configurarlo, mandar el correo de prueba y probar "Enviar respaldo" en Informes. Sin esto no llegan los avisos a gerencia ni el correo para elegir contraseña.
+- [ ] **(Maycol, o Claude con su OK) Presencia en el taller:**
+  - Quitar la red "Casa de Maycol (solo pruebas, quitar)" y la entrada repetida con la misma IP.
+  - Preguntar al proveedor de internet si la IP del taller es fija, porque ya tuvo 3 distintas.
+  - Elegir el modo. Hoy está en "Solo WiFi del taller" y lo acordado es "WiFi del taller y QR". Si la IP no es fija, conviene "WiFi del taller o QR", para que un cambio de IP no deje a todos sin poder marcar.
+  - Si el modo usa QR: la tablet en la entrada, con su soporte y su cargador, y la pantalla del QR conectada. Las 3 registradas están sin conexión desde el 30-11.
+- [ ] **(Maycol → abogado) Aviso de datos personales.** Mandar el texto de `/privacidad/`, que ya tiene la razón social, el RUC y la dirección de FUSION ART SAC. Aplicar sus cambios **antes** de activar a la gente: si el texto cambia después, todos tienen que volver a aceptarlo.
+- [ ] **(Gerencia) Cerrar lo que sigue "por confirmar":**
+  - los 60 minutos de comida cuando no se marca;
+  - si las faltas y las tardanzas descuentan;
+  - cómo se paga la madrugada que cae en sábado, domingo o feriado;
+  - el límite de 16 h y que gerencia apruebe cada registro;
+  - quién aprueba las solicitudes de quién.
+- [ ] **(RR.HH.) La lista del equipo completo.** Por persona: nombres, DNI, cargo, área, horario, honorario y tarifas, cumpleaños, celular y correo. Anotar también quién no tiene un smartphone con bloqueo de pantalla.
+- [ ] **(Claude, con el OK de Maycol) Feriados de 2027.** No se repiten solos de un año a otro, así que hay que cargar al menos el viernes 1 de enero antes del arranque. Los de diciembre ya están: 8, 9, 14 (cena de Navidad, del taller) y 25.
+
+### Etapa 2 — Cargar y activar (jueves 10 a sábado 12 de diciembre)
+- [ ] **(RR.HH., o Claude con la lista) Cargar a cada persona:** su perfil en Perfiles, su horario en Horarios y su honorario y tarifas en Sueldos y tarifas.
+- [ ] **(Maycol, en el taller) Activar los celulares.** Cada persona abre su enlace de activación, acepta el aviso, pone su PIN y hace una marca de prueba. Son unos 5 minutos por persona.
+- [ ] **(Maycol) Roles** para RR.HH. y los jefes, en Roles y permisos, cada uno con su área.
+- [ ] **(Maycol) Encender los avisos a gerencia** en Seguridad y reglas → Avisos, si el correo ya funciona. Para empezar, los de ausencias y salidas sin marcar.
+- [ ] **Probar con un celular lo que falta:**
+  - pedir un cambio de feriado y aprobarlo;
+  - ver el calendario de cumpleaños y ocultar el propio.
+
+### Etapa 3 — Piloto con todos (martes 15 a jueves 31 de diciembre)
+El lunes 14 es la cena de Navidad y no se trabaja; el viernes 25 es feriado.
+- Todos marcan con el sistema y **en paralelo se sigue con el método actual**, que es el oficial en diciembre.
+- **Cada día (unos 10 minutos, RR.HH. o Maycol):** revisar "Requiere tu atención" en el Dashboard y resolver lo del día anterior: salidas sin marcar, faltas y solicitudes de "olvidé marcar".
+- [ ] **Viernes 18, primer corte:**
+  - ¿Marcan todos?
+  - ¿Cuántos días quedaron incompletos?
+  - ¿Cuadran las horas de la semana con las del método actual?
+- [ ] **Miércoles 23, segundo corte:** lo mismo.
+- [ ] **Miércoles 30, decidir si se arranca el 1 de enero.** Se arranca si se cumple todo esto:
+  - todos marcan y menos de 1 de cada 10 días queda incompleto;
+  - las horas del sistema cuadran con las del método actual, o las diferencias tienen explicación;
+  - el correo funciona y el aviso de datos está revisado.
+
+  Si algo no se cumple, el piloto sigue en enero y el arranque pasa al 1 de febrero.
+
+### Etapa 4 — Arranque (jueves 31 de diciembre y enero)
+- [ ] **Jueves 31, al cerrar el día (Maycol, o Claude con su OK),** en Seguridad y reglas → Prueba piloto:
+  - Descargar el registro de noviembre y el de diciembre, y el Resumen mensual de diciembre en Excel. Sirven para la comparación final con la planilla de diciembre.
+  - Borrar la asistencia del piloto.
+  - Quitar solo a las personas de prueba (Julia, Ana, Beto y Carla) y sus usuarios. En esa lista también salen las personas reales: no marcarlas.
+  - No borrar los recibos por honorarios si son reales.
+  - Terminar la prueba piloto.
+- [ ] **Viernes 1 de enero:** desde este día todo cuenta, y el registro oficial de asistencia es el del sistema.
+- [ ] **Primera semana de enero:** pagar diciembre con el método actual y compararlo con el Excel de diciembre del sistema.
+- [ ] **Primera semana de febrero:** la planilla de enero sale de la Calculadora de pagos, y los recibos por honorarios se revisan en el sistema.
+
+**Puede esperar hasta después del arranque:** WhatsApp, los avisos push, las vistas para trabajadores en tablet o computadora, y las filas de la guía de despliegue que no están en este plan.
 
 ---
 
@@ -272,6 +339,16 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 ---
 
 ## Bitácora
+
+### 03-12-2026 — plan de arranque
+- Maycol preguntó si el sistema ya está listo para ponerlo en marcha. Se revisó producción:
+  - El software está listo.
+  - Faltan la gente, la configuración y la revisión legal: hay 4 trabajadores reales que casi no marcan bien, la red de pruebas sigue activa, no hay correo SMTP, el aviso de datos no tiene revisión del abogado y no hay feriados de 2027.
+- Se armó el **plan de arranque** (arriba), en 4 etapas, para empezar oficialmente el viernes 1 de enero de 2027:
+  1. preparar;
+  2. cargar y activar;
+  3. piloto con todos en paralelo;
+  4. arranque.
 
 ### 03-12-2026 — 0.32.2 en producción, verificada por Claude
 - sw.js dice pka-0.32.2 y el Dashboard carga sin errores.
