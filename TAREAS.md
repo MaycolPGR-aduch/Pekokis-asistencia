@@ -22,7 +22,7 @@ Leyenda: `[x]` hecho · `[ ]` pendiente · `[~]` en curso
 
 ### Etapa 1 — Preparar (jueves 3 a lunes 7 de diciembre)
 El martes 8 y el miércoles 9 son feriado.
-- [ ] **(Maycol) Correo del sistema (SMTP).** WP Mail SMTP está en "SMTP", pero sin servidor configurado. Hay que configurarlo, mandar el correo de prueba y probar "Enviar respaldo" en Informes. Sin esto no llegan los avisos a gerencia ni el correo para elegir contraseña.
+- [x] **(Maycol) Correo del sistema (SMTP).** Hecho el 04-12: envía desde asistencia@pekokis.com por mail.pekokis.com, y la prueba llegó a la bandeja de admin1@pekokis.com (ver bitácora). Opcional: probar "Enviar respaldo" en Informes.
 - [ ] **(Maycol, o Claude con su OK) Presencia en el taller:**
   - Quitar la red "Casa de Maycol (solo pruebas, quitar)" y la entrada repetida con la misma IP.
   - Preguntar al proveedor de internet si la IP del taller es fija, porque ya tuvo 3 distintas.
@@ -98,7 +98,7 @@ El lunes 14 es la cena de Navidad y no se trabaja; el viernes 25 es feriado.
     - `http` y `www` redirigen a `https://asistencia.pekokis.com`, y WordPress ya usa ese dominio.
   - [x] Pasos 3 a 6: PHP 8.3, caché apagada, plugins de Hostinger fuera, `wp-config.php` (secreto, `DISABLE_WP_CRON`), plugin 0.5.0 y tema vacío. "Estado del sistema" en verde en 11 de 13 puntos
   - [x] Paso 7: cron de hPanel `*/5 * * * *` con `/usr/bin/php /home/u412994707/domains/asistencia.pekokis.com/public_html/wp-cron.php`. Al principio la hora estaba en `0`, lo que hacía que solo corriera entre las 00:00 y las 00:55; se corrigió a `*`
-  - [ ] Paso 8: correo SMTP y correo de RR.HH. en Exportar; probar "Enviar respaldo". **APLAZADO (18-11):** Maycol lo coordina con los encargados de los correos. Esto es lo que hay que decidir y hacer:
+  - [x] Paso 8: correo SMTP y correo de RR.HH. en Exportar. **Hecho el 04-12** con un buzón del cPanel de Bluehost, la opción (a) de abajo (ver bitácora). Falta probar "Enviar respaldo". Antes estuvo **APLAZADO (18-11):** Maycol lo coordina con los encargados de los correos. Esto es lo que hay que decidir y hacer:
     - **Quién envía.** Hay tres opciones:
       - (a) una cuenta nueva en el cPanel de Bluehost, por ejemplo `asistencia@pekokis.com`, con `mail.pekokis.com`, 465 SSL. Funciona porque hay DKIM `default._domainkey` y el SPF incluye websitewelcome.com, pero el buzón no recibe nada porque el MX apunta a Google;
       - (b) Mailjet, que ya está en el SPF y tiene DKIM `mailjet._domainkey`; hay que averiguar quién tiene la cuenta;
@@ -339,6 +339,26 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 ---
 
 ## Bitácora
+
+### 04-12-2026 — correo del sistema (SMTP) configurado
+- **Buzón:** Maycol creó `asistencia@pekokis.com` en el cPanel de Bluehost. Solo sirve para enviar: el correo que llega a @pekokis.com entra por Google.
+- **Enrutamiento de pekokis.com en cPanel:** pasó de "Local" a **"Remote Mail Exchanger"**.
+  - Con "Local", lo que se enviaba desde Bluehost a @pekokis.com se quedaba en Bluehost y no llegaba a Google.
+  - Antes del cambio se revisaron los buzones de Bluehost (administracion@, info@, katia@ y pekokis1): solo había avisos viejos de WordPress, publicidad y rebotes. La tienda no les envía nada.
+- **DNS:**
+  - el MX va a Google;
+  - el SPF cubre la salida de Bluehost (`include:websitewelcome.com`);
+  - hay DKIM `default` y DMARC p=none;
+  - el certificado SSL de `mail.pekokis.com:465` es válido (AutoSSL, vence el 04-01-2027 y se renueva solo).
+- **WP Mail SMTP en asistencia** (Claude llenó los campos y Maycol escribió la contraseña):
+  - remitente `asistencia@pekokis.com`, "Asistencia Pekokis", los dos forzados, con Return Path;
+  - Otro SMTP: `mail.pekokis.com`, SSL, puerto 465, con identificación.
+  - Antes el remitente era el Gmail personal de Maycol y no había servidor.
+- **Prueba:** llegó a la bandeja de entrada de admin1@pekokis.com, no a spam.
+- **Ojo:** el registro `mail` de pekokis.com en Cloudflare tiene que seguir en nube gris. Si pasa a naranja, deja de enviar.
+- **Siguiente:**
+  - encender los avisos a gerencia (etapa 2 del plan);
+  - opcional: "Enviar respaldo" en Informes. Va a admin1@ y además sube el Excel a Drive con Make.
 
 ### 03-12-2026 — plan de arranque
 - Maycol preguntó si el sistema ya está listo para ponerlo en marcha. Se revisó producción:
