@@ -26,7 +26,7 @@ El martes 8 y el miércoles 9 son feriado.
 - [ ] **(Maycol, o Claude con su OK) Presencia en el taller:**
   - Quitar la red "Casa de Maycol (solo pruebas, quitar)" y la entrada repetida con la misma IP.
   - Preguntar al proveedor de internet si la IP del taller es fija, porque ya tuvo 3 distintas.
-  - Elegir el modo. Hoy está en "Solo WiFi del taller" y lo acordado es "WiFi del taller y QR". Si la IP no es fija, conviene "WiFi del taller o QR", para que un cambio de IP no deje a todos sin poder marcar.
+  - Confirmar el modo. Desde el 07-12 se ve en "WiFi del taller y QR", que es lo acordado. Si la IP no es fija, conviene "WiFi del taller o QR", para que un cambio de IP no deje a todos sin poder marcar.
   - Si el modo usa QR: la tablet en la entrada, con su soporte y su cargador, y la pantalla del QR conectada. Las 3 registradas están sin conexión desde el 30-11.
 - [ ] **(Maycol → abogado) Aviso de datos personales.** Mandar el texto de `/privacidad/`, que ya tiene la razón social, el RUC y la dirección de FUSION ART SAC. Aplicar sus cambios **antes** de activar a la gente: si el texto cambia después, todos tienen que volver a aceptarlo.
 - [ ] **(Gerencia) Cerrar lo que sigue "por confirmar":**
@@ -42,6 +42,8 @@ El martes 8 y el miércoles 9 son feriado.
 - [ ] **(RR.HH., o Claude con la lista) Cargar a cada persona:** su perfil en Perfiles, su horario en Horarios y su honorario y tarifas en Sueldos y tarifas.
 - [ ] **(Maycol, en el taller) Activar los celulares.** Cada persona abre su enlace de activación, acepta el aviso, pone su PIN y hace una marca de prueba. Son unos 5 minutos por persona.
 - [ ] **(Maycol) Roles** para RR.HH. y los jefes, en Roles y permisos, cada uno con su área.
+  - [x] 07-12: creados en producción **Control y personas** y **Control, personas y sistema**, los dos con todo el taller (ver bitácora).
+  - [ ] Crear las cuentas: una por cada rol y un administrador más. Los tres también marcan asistencia, así que cada cuenta va enlazada a su perfil.
 - [ ] **(Maycol) Encender los avisos a gerencia** en Seguridad y reglas → Avisos, si el correo ya funciona. Para empezar, los de ausencias y salidas sin marcar.
 - [ ] **Probar con un celular lo que falta:**
   - pedir un cambio de feriado y aprobarlo;
@@ -339,6 +341,14 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 ---
 
 ## Bitácora
+
+### 07-12-2026 — dos roles creados en producción
+- **Control y personas:** Asistencia de hoy; Registros, solicitudes e informe por persona (ver y corregir); Horarios y feriados; Ausencias, tardanzas y contabilidad de horas; Perfiles, áreas y celulares; Auditoría.
+- **Control, personas y sistema:** lo anterior, más Dashboard, resumen del mes y cumpleaños; Informes y exportación; Seguridad y reglas.
+- Los dos con **todo el taller**. Ninguno ve sueldos, calculadora, simulador ni recibos. Eventos, Roles y permisos y Prueba piloto siguen siendo solo del administrador.
+- Todavía no los tiene nadie. **Falta** crear las tres cuentas (una por rol y un administrador) y comprobar lo que ve cada una al entrar.
+- **Cómo se enlazan:** los dos primeros, con "Dar acceso" eligiendo a la persona en Trabajadores (crea el usuario y lo enlaza solo). El administrador se crea en Usuarios y se enlaza en su perfil, en "Usuario de wp-admin". Sin el enlace, el sistema no sabe que es la misma persona y le dejaría aprobar sus propias marcas.
+- **El QR no se pide en cada marca, y es a propósito:** al escanear, el celular queda habilitado 30 minutos. Maycol decidió dejarlo así.
 
 ### 04-12-2026 — correo del sistema (SMTP) configurado
 - **Buzón:** Maycol creó `asistencia@pekokis.com` en el cPanel de Bluehost. Solo sirve para enviar: el correo que llega a @pekokis.com entra por Google.
