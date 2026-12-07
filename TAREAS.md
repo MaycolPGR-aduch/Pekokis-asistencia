@@ -48,10 +48,10 @@ El martes 8 y el miércoles 9 son feriado.
   - [x] 07-12: creados en producción **Control y personas** y **Control, personas y sistema**, los dos con todo el taller (ver bitácora).
   - [x] 07-12: cuentas creadas. Reyna Gonzales (Control y personas), Marcos Gutierrez (Control, personas y sistema) y el administrador `admin1`.
   - [x] 07-12: `admin1` es la cuenta de gerencia (dicho por Maycol). No tiene perfil de trabajador; solo habría que enlazarla si esa persona llega a marcar asistencia.
-  - [~] Enlazar el usuario `admin` al perfil de Maycol (OK del 07-12). La 0.33.1 no lo deja guardar: se corrige en la 0.33.2.
-  - [ ] **(Maycol) Subir la 0.33.2**; después, Claude hace el enlace (fila 54 de la guía de despliegue).
+  - [x] Subir la 0.33.2 y enlazar el usuario `admin` al perfil de Maycol (07-12, fila 54 de la guía de despliegue).
   - [x] 07-12: Reyna ya entró al panel y activó su huella o rostro en un Mac o iPad (se ve en la Auditoría).
-  - [ ] Que entren Marcos y gerencia (`admin1`).
+  - [x] Que entre Marcos: el 07-12 a las 17:03 ya aprobó una solicitud de Reyna.
+  - [ ] Que entre gerencia (`admin1`).
   - [x] 07-12: 0.33.0 subida por Maycol y verificada en producción. Trae "Ver como" y corrige el error del enlace: los perfiles de Reyna y de Marcos ya se pueden editar.
   - [x] 07-12: 0.33.1 subida por Maycol y verificada en producción. En Solicitudes y en el día de cada persona ya no salen los botones en lo propio.
 - [ ] **(Maycol) Encender los avisos a gerencia** en Seguridad y reglas → Avisos, si el correo ya funciona. Para empezar, los de ausencias y salidas sin marcar.
@@ -351,6 +351,12 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 ---
 
 ## Bitácora
+
+### 07-12-2026 (noche) — 0.33.2 en producción y `admin` enlazado
+- Maycol subió la 0.33.2. El perfil de Maycol quedó enlazado con `admin` y sin jefe; guardó sin error y la auditoría lo registró ("Íntegra").
+- En Solicitudes, los días de Maycol dicen "Ver". Al abrir uno sale "Son tus marcas: las corrige otra persona con permiso", sin botones.
+- Quedan 8 solicitudes o marcas por decidir (4 de Reyna y 4 de Marcos).
+- **Ojo con 2 de Reyna, del 02-12:** pide "Fin de jornada" a las 08:00 y a las 20:00, pero ese día ya tiene sus 4 marcas (09:00, 14:16, 14:59 y 22:54). Preguntarle antes de aprobarlas.
 
 ### 07-12-2026 (noche) — etapa 1 del arranque y versión 0.33.2
 - **Preparado para otros:** el Excel del equipo (RR.HH.), las 6 decisiones (gerencia) y el aviso de datos corregido con sus preguntas (abogado). Los enlaces están en el plan de arranque.
