@@ -24,19 +24,22 @@ Leyenda: `[x]` hecho · `[ ]` pendiente · `[~]` en curso
 El martes 8 y el miércoles 9 son feriado.
 - [x] **(Maycol) Correo del sistema (SMTP).** Hecho el 04-12: envía desde asistencia@pekokis.com por mail.pekokis.com, y la prueba llegó a la bandeja de admin1@pekokis.com (ver bitácora). Opcional: probar "Enviar respaldo" en Informes.
 - [ ] **(Maycol, o Claude con su OK) Presencia en el taller:**
-  - Quitar la red "Casa de Maycol (solo pruebas, quitar)" y la entrada repetida con la misma IP.
+  - Quitar las 2 redes de la casa de Maycol (187.102.208.128 y .129) antes del martes 15. El 07-12 Maycol prefirió dejarlas por ahora.
   - Preguntar al proveedor de internet si la IP del taller es fija, porque ya tuvo 3 distintas.
   - Confirmar el modo. Desde el 07-12 se ve en "WiFi del taller y QR", que es lo acordado. Si la IP no es fija, conviene "WiFi del taller o QR", para que un cambio de IP no deje a todos sin poder marcar.
   - Si el modo usa QR: la tablet en la entrada, con su soporte y su cargador, y la pantalla del QR conectada. Las 3 registradas están sin conexión desde el 30-11.
 - [ ] **(Maycol → abogado) Aviso de datos personales.** Mandar el texto de `/privacidad/`, que ya tiene la razón social, el RUC y la dirección de FUSION ART SAC. Aplicar sus cambios **antes** de activar a la gente: si el texto cambia después, todos tienen que volver a aceptarlo.
-- [ ] **(Gerencia) Cerrar lo que sigue "por confirmar":**
+  - [x] 07-12: preparado para enviar, con 7 preguntas y un texto corregido: [Aviso para revisión legal](https://claude.ai/artifact/7zVMJrs9E348zykwaRsKAo). El texto publicado no menciona pagos, recibos, constancias, amonestaciones ni salud, y dice que gerencia entra "solo para consulta".
+  - [ ] Que Maycol lo envíe al abogado, y con su respuesta guardar el texto en Seguridad y reglas → Empresa y datos personales.
+- [ ] **(Gerencia) Cerrar lo que sigue "por confirmar"**. Preparado el 07-12 para que elijan en una tabla: [Decisiones de gerencia](https://claude.ai/artifact/8GNxf8Q5dca1tP7gdTwZvt).
   - los 60 minutos de comida cuando no se marca;
   - si las faltas y las tardanzas descuentan;
   - cómo se paga la madrugada que cae en sábado, domingo o feriado;
   - el límite de 16 h y que gerencia apruebe cada registro;
   - quién aprueba las solicitudes de quién.
 - [ ] **(RR.HH.) La lista del equipo completo.** Por persona: nombres, DNI, cargo, área, horario, honorario y tarifas, cumpleaños, celular y correo. Anotar también quién no tiene un smartphone con bloqueo de pantalla.
-- [ ] **(Claude, con el OK de Maycol) Feriados de 2027.** No se repiten solos de un año a otro, así que hay que cargar al menos el viernes 1 de enero antes del arranque. Los de diciembre ya están: 8, 9, 14 (cena de Navidad, del taller) y 25.
+  - [x] 07-12: Excel para llenar, en `Downloads/pekokis/documentos/asistencia/Lista-del-equipo-asistencia.xlsx`. No subir al repositorio el archivo lleno: lleva DNI y pagos.
+- [x] **Feriados de 2027.** Ya estaban cargados desde noviembre, los 16 nacionales (revisado el 07-12). Los de diciembre también: 8, 9, 14 (cena de Navidad, del taller) y 25.
 
 ### Etapa 2 — Cargar y activar (jueves 10 a sábado 12 de diciembre)
 - [ ] **(RR.HH., o Claude con la lista) Cargar a cada persona:** su perfil en Perfiles, su horario en Horarios y su honorario y tarifas en Sueldos y tarifas.
@@ -45,7 +48,8 @@ El martes 8 y el miércoles 9 son feriado.
   - [x] 07-12: creados en producción **Control y personas** y **Control, personas y sistema**, los dos con todo el taller (ver bitácora).
   - [x] 07-12: cuentas creadas. Reyna Gonzales (Control y personas), Marcos Gutierrez (Control, personas y sistema) y el administrador `admin1`.
   - [x] 07-12: `admin1` es la cuenta de gerencia (dicho por Maycol). No tiene perfil de trabajador; solo habría que enlazarla si esa persona llega a marcar asistencia.
-  - [ ] Enlazar el usuario `admin` al perfil de Maycol, con su OK.
+  - [~] Enlazar el usuario `admin` al perfil de Maycol (OK del 07-12). La 0.33.1 no lo deja guardar: se corrige en la 0.33.2.
+  - [ ] **(Maycol) Subir la 0.33.2**; después, Claude hace el enlace (fila 54 de la guía de despliegue).
   - [x] 07-12: Reyna ya entró al panel y activó su huella o rostro en un Mac o iPad (se ve en la Auditoría).
   - [ ] Que entren Marcos y gerencia (`admin1`).
   - [x] 07-12: 0.33.0 subida por Maycol y verificada en producción. Trae "Ver como" y corrige el error del enlace: los perfiles de Reyna y de Marcos ya se pueden editar.
@@ -75,7 +79,7 @@ El lunes 14 es la cena de Navidad y no se trabaja; el viernes 25 es feriado.
 - [ ] **Jueves 31, al cerrar el día (Maycol, o Claude con su OK),** en Seguridad y reglas → Prueba piloto:
   - Descargar el registro de noviembre y el de diciembre, y el Resumen mensual de diciembre en Excel. Sirven para la comparación final con la planilla de diciembre.
   - Borrar la asistencia del piloto.
-  - Quitar solo a las personas de prueba (Julia, Ana, Beto y Carla) y sus usuarios. En esa lista también salen las personas reales: no marcarlas.
+  - Quitar solo a las personas de prueba (Julia, Ana, Beto y Carla) y sus usuarios. En esa lista también salen las personas reales: no marcarlas. Ana, Beto y Carla ya están cesadas desde el 07-12 (con fecha 30-11), pero siguen sus datos y sus 4 usuarios.
   - No borrar los recibos por honorarios si son reales.
   - Terminar la prueba piloto.
 - [ ] **Viernes 1 de enero:** desde este día todo cuenta, y el registro oficial de asistencia es el del sistema.
@@ -347,6 +351,16 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 ---
 
 ## Bitácora
+
+### 07-12-2026 (noche) — etapa 1 del arranque y versión 0.33.2
+- **Preparado para otros:** el Excel del equipo (RR.HH.), las 6 decisiones (gerencia) y el aviso de datos corregido con sus preguntas (abogado). Los enlaces están en el plan de arranque.
+- **En producción, con el OK de Maycol:**
+  - Ana, Beto y Carla (de prueba) cesadas con fecha 30-11, para que no salgan como faltas en diciembre. Quedan las 4 personas reales.
+  - "Horario diciembre" desactivado: no lo usaba nadie y tenía horas de prueba.
+  - Feriados de 2027: no hizo falta, ya estaban.
+- **Error encontrado:** al enlazar `admin` con el perfil de Maycol salía "Revisa los datos del trabajador", sin decir qué. Su perfil guardaba a `admin` como jefe, de cuando las áreas tenían uno, y el formulario ya no muestra ese campo.
+- **0.33.2:** si el jefe guardado es la misma persona, se quita y el perfil se guarda. 188 pruebas unitarias y 435 de punta a punta.
+- **Para gerencia:** la madrugada de un domingo o un feriado se paga a valor hora × 1,5, que puede ser menos que la tarifa de ese día. Está explicado con un ejemplo en su documento.
 
 ### 07-12-2026 (tarde, 5) — 0.33.1 en producción, verificada por Claude
 - El pie y sw.js dicen 0.33.1, y 13 pantallas del panel cargan sin avisos de PHP.

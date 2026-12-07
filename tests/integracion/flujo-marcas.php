@@ -537,7 +537,7 @@ $comprobar( 'gerencia ve todo, el historial y descarga', user_can( $gerente, $C:
 $comprobar( 'gerencia no aprueba, no corrige ni gestiona personal', ! user_can( $gerente, $C::APROBAR ) && ! user_can( $gerente, $C::MARCA_MANUAL ) && ! user_can( $gerente, $C::GESTIONAR_PERSONAL ) && ! user_can( $gerente, $C::AJUSTES ) );
 $datosLuis = Trabajadores::buscar( $id2 );
 $mismo     = Trabajadores::guardar( array( 'user_id' => $jefe, 'jefe_user_id' => $jefe ) + $datosLuis, $id2, 'Prueba' );
-$comprobar( 'nadie puede ser su propio jefe', is_wp_error( $mismo ) && isset( $mismo->get_error_data()['errores']['jefe_user_id'] ) );
+$comprobar( 'nadie es su propio jefe: al enlazar su usuario, ese jefe se quita y el perfil se guarda', $id2 === $mismo && (int) Trabajadores::buscar( $id2 )['user_id'] === $jefe && 0 === (int) Trabajadores::buscar( $id2 )['jefe_user_id'] );
 $comprobar( 'se enlaza el perfil con su usuario de wp-admin', $id2 === Trabajadores::guardar( array( 'user_id' => $jefe, 'jefe_user_id' => 1 ) + $datosLuis, $id2, 'Luis también es jefe' ) );
 $otro = Trabajadores::guardar( array( 'dni' => '47474747', 'nombres' => 'Eva', 'apellidos' => 'Ruiz', 'horario_id' => $horario, 'user_id' => $jefe ) );
 $comprobar( 'un usuario solo se enlaza con un trabajador', is_wp_error( $otro ) && isset( $otro->get_error_data()['errores']['user_id'] ) );

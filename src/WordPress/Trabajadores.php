@@ -109,8 +109,10 @@ final class Trabajadores {
 			$errores['user_id'] = 'Ese usuario ya está enlazado con otro trabajador.';
 		}
 
+		// Nadie es su propio jefe. El formulario ya no muestra ese campo (lo aprueba gerencia),
+		// así que un jefe guardado de antes se quita en lugar de impedir el enlace.
 		if ( $datos['user_id'] > 0 && $datos['user_id'] === $datos['jefe_user_id'] ) {
-			$errores['jefe_user_id'] = 'Nadie puede ser su propio jefe: elige a otra persona para aprobar sus marcas.';
+			$datos['jefe_user_id'] = 0;
 		}
 
 		// Cumpleaños (día y mes): opcional; si se elige, tiene que existir.
