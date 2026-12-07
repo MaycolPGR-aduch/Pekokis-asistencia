@@ -3,7 +3,7 @@
 Este archivo lleva lo hecho, lo pendiente y la bitácora del proyecto. Se actualiza cada vez que avanzamos.
 El detalle técnico de cada punto está en [docs/plan-tecnico.md](docs/plan-tecnico.md).
 
-**Estado actual (07-12-2026):** en producción está la **0.33.0**, con todo lo de las maquetas, los cambios pedidos por gerencia, roles y permisos, "Ver como", filtros, eventos, cambio de feriado y cumpleaños. Hay 4 trabajadores reales en prueba. **Siguiente:** el [plan de arranque](#plan-de-arranque-armado-el-03-12-2026), para empezar oficialmente el viernes 1 de enero de 2027.
+**Estado actual (07-12-2026):** en producción está la **0.33.1**, con todo lo de las maquetas, los cambios pedidos por gerencia, roles y permisos, "Ver como", filtros, eventos, cambio de feriado y cumpleaños. Hay 4 trabajadores reales en prueba. **Siguiente:** el [plan de arranque](#plan-de-arranque-armado-el-03-12-2026), para empezar oficialmente el viernes 1 de enero de 2027.
 
 **Estrategia:** primero un MVP con las fases 0 y 1 del plan (registro de asistencia funcionando y conforme a la norma). Después, mejoras por etapas según lo que opine gerencia.
 
@@ -46,10 +46,10 @@ El martes 8 y el miércoles 9 son feriado.
   - [x] 07-12: cuentas creadas. Reyna Gonzales (Control y personas), Marcos Gutierrez (Control, personas y sistema) y el administrador `admin1`.
   - [x] 07-12: `admin1` es la cuenta de gerencia (dicho por Maycol). No tiene perfil de trabajador; solo habría que enlazarla si esa persona llega a marcar asistencia.
   - [ ] Enlazar el usuario `admin` al perfil de Maycol, con su OK.
-  - [ ] Que Reyna y Marcos entren y confirmen que ven solo lo suyo.
+  - [x] 07-12: Reyna ya entró al panel y activó su huella o rostro en un Mac o iPad (se ve en la Auditoría).
+  - [ ] Que entren Marcos y gerencia (`admin1`).
   - [x] 07-12: 0.33.0 subida por Maycol y verificada en producción. Trae "Ver como" y corrige el error del enlace: los perfiles de Reyna y de Marcos ya se pueden editar.
-  - [x] 07-12: 0.33.1 lista. En Solicitudes y en el día de cada persona ya no salen los botones en lo propio.
-  - [ ] **(Maycol) Subir la 0.33.1**; después, Claude la verifica (fila 53 de la guía de despliegue).
+  - [x] 07-12: 0.33.1 subida por Maycol y verificada en producción. En Solicitudes y en el día de cada persona ya no salen los botones en lo propio.
 - [ ] **(Maycol) Encender los avisos a gerencia** en Seguridad y reglas → Avisos, si el correo ya funciona. Para empezar, los de ausencias y salidas sin marcar.
 - [ ] **Probar con un celular lo que falta:**
   - pedir un cambio de feriado y aprobarlo;
@@ -347,6 +347,12 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 ---
 
 ## Bitácora
+
+### 07-12-2026 (tarde, 5) — 0.33.1 en producción, verificada por Claude
+- El pie y sw.js dicen 0.33.1, y 13 pantallas del panel cargan sin avisos de PHP.
+- Con "Ver como" Reyna y como Marcos: en lo suyo no hay botones y dice que lo decide otra persona. En lo del otro siguen "Aprobar" y "Rechazar".
+- Abrir un día propio dice "Son tus marcas" y no deja corregir; el día del otro sí se corrige.
+- Reyna ya entró al panel (16:38) y su perfil sigue enlazado a su cuenta. La cadena de la Auditoría está íntegra.
 
 ### 07-12-2026 (tarde, 4) — versión 0.33.1: lo propio, sin botones
 - **Solicitudes (computadora):** en las solicitudes y marcas propias ya no salen "Aprobar" ni "Rechazar". Dice "Es tuya: la decide otra persona".
