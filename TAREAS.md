@@ -43,7 +43,10 @@ El martes 8 y el miércoles 9 son feriado.
 - [ ] **(Maycol, en el taller) Activar los celulares.** Cada persona abre su enlace de activación, acepta el aviso, pone su PIN y hace una marca de prueba. Son unos 5 minutos por persona.
 - [ ] **(Maycol) Roles** para RR.HH. y los jefes, en Roles y permisos, cada uno con su área.
   - [x] 07-12: creados en producción **Control y personas** y **Control, personas y sistema**, los dos con todo el taller (ver bitácora).
-  - [ ] Crear las cuentas: una por cada rol y un administrador más. Los tres también marcan asistencia, así que cada cuenta va enlazada a su perfil.
+  - [x] 07-12: cuentas creadas. Reyna Gonzales (Control y personas), Marcos Gutierrez (Control, personas y sistema) y el administrador `admin1`.
+  - [ ] Saber de quién es `admin1` y enlazarlo a su perfil. Enlazar también el usuario `admin` al perfil de Maycol.
+  - [ ] Que Reyna y Marcos entren y confirmen que ven solo lo suyo.
+  - [ ] **Error por corregir:** guardar el perfil de alguien con rol le borra el enlace con su cuenta (ver bitácora del 07-12). Hasta la próxima versión, no editar los perfiles de Reyna ni de Marcos.
 - [ ] **(Maycol) Encender los avisos a gerencia** en Seguridad y reglas → Avisos, si el correo ya funciona. Para empezar, los de ausencias y salidas sin marcar.
 - [ ] **Probar con un celular lo que falta:**
   - pedir un cambio de feriado y aprobarlo;
@@ -341,6 +344,14 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 ---
 
 ## Bitácora
+
+### 07-12-2026 (tarde) — cuentas de Reyna, Marcos y admin1
+- **Reyna Gonzales:** rol Control y personas. **Marcos Gutierrez:** rol Control, personas y sistema. Se crearon con "Dar acceso", así que quedaron enlazados a su perfil de trabajador.
+- **admin1:** administrador de WordPress, creado en Usuarios. Sin enlazar: falta saber de quién es.
+- A los tres se les envió el correo para elegir su contraseña, y WP Mail SMTP no registró errores. Falta que confirmen que les llegó.
+- **Permisos comprobados en la API de WordPress:** los de Reyna y Marcos son los de su rol, sin sueldos ni recibos; Reyna tampoco tiene ajustes ni exportar.
+- **Error encontrado, sin corregir:** en el perfil del trabajador, la lista "Usuario de wp-admin" no incluye a quienes tienen un rol de asistencia (`pka_delegado`). Por eso Reyna y Marcos salen como "No entra al panel", y al guardar el perfil se borra el enlace. Sin enlace, podrían aprobar sus propias marcas. Está en `PantallaTrabajadores.php`, en la consulta de `$jefes`. Al corregirlo, impedir también que alguien con rol cambie el enlace de su propio perfil.
+- **Idea en consulta:** "Ver como", para que el administrador vea el panel como lo ve otra persona, en solo lectura.
 
 ### 07-12-2026 — dos roles creados en producción
 - **Control y personas:** Asistencia de hoy; Registros, solicitudes e informe por persona (ver y corregir); Horarios y feriados; Ausencias, tardanzas y contabilidad de horas; Perfiles, áreas y celulares; Auditoría.
