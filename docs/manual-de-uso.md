@@ -157,7 +157,7 @@ Todo está en el menú **Asistencia**, agrupado en Control, Pagos, Personas y Si
 
 - **Correcciones** que piden los trabajadores (olvidé marcar, hora equivocada). Cada una se resuelve de tres formas: **aprobar tal como se pidió**, **aprobar con otra hora** o **rechazar**, con una respuesta opcional que el trabajador ve en su app.
 - **Marcas por revisar:** emergencias, salidas personales o de salud, marcas sin comprobar que estaba en el taller y jornadas de más de 16 horas.
-- No se puede aprobar una marca propia.
+- No se puede aprobar una marca propia: en las tuyas, en lugar de los botones, dice que la decide otra persona.
 
 **Registros y revisión**
 

@@ -44,10 +44,12 @@ El martes 8 y el miércoles 9 son feriado.
 - [ ] **(Maycol) Roles** para RR.HH. y los jefes, en Roles y permisos, cada uno con su área.
   - [x] 07-12: creados en producción **Control y personas** y **Control, personas y sistema**, los dos con todo el taller (ver bitácora).
   - [x] 07-12: cuentas creadas. Reyna Gonzales (Control y personas), Marcos Gutierrez (Control, personas y sistema) y el administrador `admin1`.
-  - [ ] Saber de quién es `admin1` y enlazarlo a su perfil. Enlazar también el usuario `admin` al perfil de Maycol.
+  - [x] 07-12: `admin1` es la cuenta de gerencia (dicho por Maycol). No tiene perfil de trabajador; solo habría que enlazarla si esa persona llega a marcar asistencia.
+  - [ ] Enlazar el usuario `admin` al perfil de Maycol, con su OK.
   - [ ] Que Reyna y Marcos entren y confirmen que ven solo lo suyo.
   - [x] 07-12: 0.33.0 subida por Maycol y verificada en producción. Trae "Ver como" y corrige el error del enlace: los perfiles de Reyna y de Marcos ya se pueden editar.
-  - [ ] **(Claude, próxima versión)** En Solicitudes, no mostrar "Aprobar" ni "Rechazar" en las solicitudes y marcas propias. Hoy los botones se ven, pero el servidor los rechaza. En `/gerencia/` ya está bien: dice que lo decide otra persona.
+  - [x] 07-12: 0.33.1 lista. En Solicitudes y en el día de cada persona ya no salen los botones en lo propio.
+  - [ ] **(Maycol) Subir la 0.33.1**; después, Claude la verifica (fila 53 de la guía de despliegue).
 - [ ] **(Maycol) Encender los avisos a gerencia** en Seguridad y reglas → Avisos, si el correo ya funciona. Para empezar, los de ausencias y salidas sin marcar.
 - [ ] **Probar con un celular lo que falta:**
   - pedir un cambio de feriado y aprobarlo;
@@ -345,6 +347,13 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 ---
 
 ## Bitácora
+
+### 07-12-2026 (tarde, 4) — versión 0.33.1: lo propio, sin botones
+- **Solicitudes (computadora):** en las solicitudes y marcas propias ya no salen "Aprobar" ni "Rechazar". Dice "Es tuya: la decide otra persona".
+- **El día de cada persona** tenía el mismo detalle: en el propio ya no salen "Anular" ni "Registrar marca manual".
+- No cambia ningún permiso: el servidor ya rechazaba todo esto, y ahora hay una prueba que lo confirma enviando la petición directa en Solicitudes.
+- **Pruebas:** 188 unitarias y 435 de punta a punta (3 nuevas). Las dos pantallas, vistas en el sitio local con el rol Control y personas.
+- `admin1` es la cuenta de gerencia.
 
 ### 07-12-2026 (tarde, 3) — 0.33.0 en producción, verificada por Claude
 - El pie y sw.js dicen 0.33.0, y 13 pantallas del panel cargan sin avisos de PHP.

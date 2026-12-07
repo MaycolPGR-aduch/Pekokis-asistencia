@@ -96,7 +96,8 @@ final class PantallaDia {
 		$filas  = Marcas::filasConAnuladas( $id, $dia );
 		$antes  = ( new DateTimeImmutable( $dia ) )->modify( '-1 day' )->format( 'Y-m-d' );
 		$despues = ( new DateTimeImmutable( $dia ) )->modify( '+1 day' )->format( 'Y-m-d' );
-		$puedeCorregir = current_user_can( Capacidades::MARCA_MANUAL );
+		$propio        = Trabajadores::esPropio( $id );
+		$puedeCorregir = current_user_can( Capacidades::MARCA_MANUAL ) && ! $propio;
 		?>
 		<div class="wrap">
 			<?php Avisos::mostrar(); ?>
@@ -156,6 +157,9 @@ final class PantallaDia {
 				</tbody>
 			</table>
 			<p class="description">Las marcas nunca se borran: una marca anulada queda tachada y deja de contar.</p>
+			<?php if ( $propio && current_user_can( Capacidades::MARCA_MANUAL ) ) : ?>
+				<p class="description">Son tus marcas: las corrige otra persona con permiso.</p>
+			<?php endif; ?>
 
 			<?php if ( $puedeCorregir && Trabajadores::ACTIVO === $t['estado'] ) : ?>
 				<h2>Registrar una marca que faltó</h2>
@@ -217,6 +221,9 @@ final class PantallaDia {
 						<td><?php echo esc_html( $momento->format( 'd/m H:i' ) . ' · ' . ( 'entrada' === $c['tipo'] ? 'Entrada' : 'Salida · ' . ( $motivo ? $motivo->nombre : '' ) ) ); ?></td>
 						<td><?php echo esc_html( $c['justificacion'] ); ?></td>
 						<td>
+							<?php if ( Trabajadores::esPropio( (int) $c['trabajador_id'] ) ) : ?>
+								<span class="description">Es tuya: la decide otra persona.</span>
+							<?php else : ?>
 							<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="pk-fila junta">
 								<input type="hidden" name="action" value="pka_resolver_correccion">
 								<input type="hidden" name="correccion" value="<?php echo esc_attr( $c['id'] ); ?>">
@@ -228,6 +235,7 @@ final class PantallaDia {
 								<button class="button button-primary" name="decision" value="aprobar">Aprobar</button>
 								<button class="button" name="decision" value="rechazar">Rechazar</button>
 							</form>
+							<?php endif; ?>
 						</td>
 					</tr>
 				<?php endforeach; ?>
@@ -248,7 +256,7 @@ final class PantallaDia {
 						<td><?php echo esc_html( wp_date( 'D d/m', ( new DateTimeImmutable( $p['dia'] . ' 12:00', $zona ) )->getTimestamp(), $zona ) ); ?></td>
 						<td><?php echo esc_html( $p['trabajador']['apellidos'] . ', ' . $p['trabajador']['nombres'] ); ?></td>
 						<td><?php echo Seguimiento::INCOMPLETO === $p['tipo'] ? 'Sin marca de salida' : '<span class="pk-txt-error">Sin marcas (¿falta?)</span>'; ?></td>
-						<td><a href="<?php echo esc_url( self::url( (int) $p['trabajador']['id'], $p['dia'] ) ); ?>">Ver y corregir</a></td>
+						<td><a href="<?php echo esc_url( self::url( (int) $p['trabajador']['id'], $p['dia'] ) ); ?>"><?php echo Trabajadores::esPropio( (int) $p['trabajador']['id'] ) ? 'Ver' : 'Ver y corregir'; ?></a></td>
 					</tr>
 				<?php endforeach; ?>
 				</tbody>

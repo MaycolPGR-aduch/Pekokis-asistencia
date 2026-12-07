@@ -2092,6 +2092,67 @@ $comprobar( 'Guardar el perfil no borra el enlace, y la propia persona no puede 
 	$uid35 === $sin35 && $uid35 === $con35 && $uid35 === $enlace() && 'Control' === Trabajadores::buscar( (int) $p35 )['cargo'] && Trabajadores::esPropio( (int) $p35 ) && ! str_contains( $htmlB35, 'name="user_id"' ) && str_contains( $htmlB35, 'Solo lo cambia el administrador' )
 );
 
+// Lo propio se ve, pero sin botones; y aunque llegue la petición, el servidor la rechaza (0.33.1).
+wp_set_current_user( 1 );
+$ay35    = ( new DateTimeImmutable( $hoy ) )->modify( '-1 day' )->format( 'Y-m-d' );
+$ant35   = ( new DateTimeImmutable( $hoy ) )->modify( '-2 days' )->format( 'Y-m-d' );
+$otro35  = Trabajadores::guardar( array( 'dni' => '77000052', 'nombres' => 'Otra', 'apellidos' => 'Persona', 'horario_id' => $hb26 ) );
+$sol35   = array();
+$rev35   = array();
+foreach ( array( (int) $p35, (int) $otro35 ) as $tid35 ) {
+	$entrar( $tid35, $ay35, '09:00' );
+	$sol35[ $tid35 ] = \Pekokis\Asistencia\WordPress\Correcciones::solicitar( $tid35, $ay35, '19:00', \Pekokis\Asistencia\Nucleo\Accion::FIN_JORNADA, 'fin_jornada', 'Olvidé marcar' );
+	$rev35[ $tid35 ] = \Pekokis\Asistencia\WordPress\Marcas::registrar( array( 'trabajador_id' => $tid35, 'tipo' => \Pekokis\Asistencia\Nucleo\TipoMarca::ENTRADA, 'motivo_clave' => null, 'nota' => '', 'marcado' => new DateTimeImmutable( $ant35 . ' 09:00', new DateTimeZone( 'America/Lima' ) ), 'prueba' => \Pekokis\Asistencia\Nucleo\PruebaPresencia::WIFI, 'requiere_revision' => true, 'dispositivo_id' => null, 'credencial_id' => null, 'pantalla_id' => null, 'origen' => 'trabajador' ) );
+}
+wp_set_current_user( $uid35 );
+$PDia    = \Pekokis\Asistencia\WordPress\Admin\PantallaDia::class;
+$PHoy    = \Pekokis\Asistencia\WordPress\Admin\PantallaHoy::class;
+$htmlS35 = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaSolicitudes::class, 'pintar' ) );
+$dia35   = static function ( int $tid ) use ( $dibujar, $PDia, $ay35 ): string {
+	$_GET = array( 'trabajador' => $tid, 'dia' => $ay35 );
+	$html = $dibujar( array( $PDia, 'pintar' ) );
+	$_GET = array();
+	return $html;
+};
+$mio35   = $dia35( (int) $p35 );
+$ajeno35 = $dia35( (int) $otro35 );
+$comprobar( 'Solicitudes: en lo propio no salen Aprobar ni Rechazar; en lo de los demás sí',
+	str_contains( $htmlS35, 'Es tuya: la decide otra persona.' ) && str_contains( $htmlS35, 'Es tuya: la revisa otra persona.' )
+	&& ! str_contains( $htmlS35, 'name="correccion" value="' . $sol35[ $p35 ] . '"' ) && str_contains( $htmlS35, 'name="correccion" value="' . $sol35[ $otro35 ] . '"' )
+	&& ! str_contains( $htmlS35, 'name="marca" value="' . $rev35[ $p35 ] . '"' ) && str_contains( $htmlS35, 'name="marca" value="' . $rev35[ $otro35 ] . '"' )
+);
+$comprobar( 'El día propio se mira, sin Anular ni marca manual; el de los demás se corrige',
+	str_contains( $mio35, 'Son tus marcas' ) && ! str_contains( $mio35, 'pka_anular_marca' ) && ! str_contains( $mio35, 'pka_marca_manual' )
+	&& ! str_contains( $ajeno35, 'Son tus marcas' ) && str_contains( $ajeno35, 'pka_anular_marca' ) && str_contains( $ajeno35, 'pka_marca_manual' )
+);
+$alto35   = static function (): void {
+	throw new RuntimeException( 'redirige' );
+};
+$enviar35 = static function ( callable $f, string $accion, array $datos ) use ( $alto35 ): void {
+	$_POST    = $datos + array( '_wpnonce' => wp_create_nonce( $accion ) );
+	$_REQUEST = $_POST;
+	add_filter( 'wp_redirect', $alto35, 1 ); // Antes que el aviso de WP-CLI.
+	try {
+		$f();
+	} catch ( RuntimeException $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
+	}
+	remove_filter( 'wp_redirect', $alto35, 1 );
+	$_POST    = array();
+	$_REQUEST = array();
+};
+foreach ( array( (int) $p35, (int) $otro35 ) as $tid35 ) {
+	$enviar35( array( $PDia, 'resolver' ), 'pka_resolver_correccion', array( 'correccion' => $sol35[ $tid35 ], 'decision' => 'aprobar', 'nota' => '' ) );
+	$enviar35( array( $PHoy, 'revisar' ), 'pka_revisar_marca', array( 'marca' => $rev35[ $tid35 ], 'decision' => 'aprobada', 'nota' => '' ) );
+}
+$quedanS35 = array_map( 'intval', array_column( \Pekokis\Asistencia\WordPress\Correcciones::pendientes( null ), 'id' ) );
+$quedanR35 = array_map( 'intval', array_column( \Pekokis\Asistencia\WordPress\Revisiones::pendientes( null ), 'id' ) );
+$comprobar( 'Si la petición llega igual, el servidor rechaza lo propio y acepta lo de los demás',
+	in_array( (int) $sol35[ $p35 ], $quedanS35, true ) && ! in_array( (int) $sol35[ $otro35 ], $quedanS35, true )
+	&& in_array( (int) $rev35[ $p35 ], $quedanR35, true ) && ! in_array( (int) $rev35[ $otro35 ], $quedanR35, true ),
+	wp_json_encode( array( $sol35, $quedanS35, $rev35, $quedanR35 ) )
+);
+Trabajadores::cesar( (int) $otro35, $hoy, 'Prueba' );
+
 $comprobar( 'Ver como: se miran las pantallas de Asistencia y /gerencia/; guardar, descargar, el perfil y WordPress se detienen',
 	'mostrar' === $VC::decidir( 'GET', true, 'admin.php', 'pka-registros', '', false )
 	&& 'mostrar' === $VC::decidir( 'GET', false, 'index.php', '', '', true )

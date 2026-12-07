@@ -238,6 +238,9 @@ final class PantallaHoy {
 					<td><?php echo esc_html( $m['nota'] ); ?></td>
 					<td><?php echo esc_html( Marcas::etiquetaPrueba( PruebaPresencia::from( $m['prueba'] ) ) ); ?></td>
 					<td>
+						<?php if ( Trabajadores::esPropio( (int) $m['trabajador_id'] ) ) : ?>
+							<span class="description">Es tuya: la revisa otra persona.</span>
+						<?php else : ?>
 						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="pk-fila junta">
 							<input type="hidden" name="action" value="pka_revisar_marca">
 							<input type="hidden" name="marca" value="<?php echo esc_attr( $m['id'] ); ?>">
@@ -247,6 +250,7 @@ final class PantallaHoy {
 							<button class="button button-primary" name="decision" value="<?php echo esc_attr( Revisiones::APROBADA ); ?>">Aprobar</button>
 							<button class="button" name="decision" value="<?php echo esc_attr( Revisiones::RECHAZADA ); ?>">Rechazar</button>
 						</form>
+						<?php endif; ?>
 					</td>
 				</tr>
 			<?php endforeach; ?>
