@@ -3,7 +3,7 @@
 Este archivo lleva lo hecho, lo pendiente y la bitácora del proyecto. Se actualiza cada vez que avanzamos.
 El detalle técnico de cada punto está en [docs/plan-tecnico.md](docs/plan-tecnico.md).
 
-**Estado actual (03-12-2026):** en producción está la **0.32.2**, con todo lo de las maquetas, los cambios pedidos por gerencia, roles y permisos, filtros, eventos, cambio de feriado y cumpleaños. Hay 4 trabajadores reales en prueba. **Siguiente:** el [plan de arranque](#plan-de-arranque-armado-el-03-12-2026), para empezar oficialmente el viernes 1 de enero de 2027.
+**Estado actual (07-12-2026):** en producción está la **0.33.0**, con todo lo de las maquetas, los cambios pedidos por gerencia, roles y permisos, "Ver como", filtros, eventos, cambio de feriado y cumpleaños. Hay 4 trabajadores reales en prueba. **Siguiente:** el [plan de arranque](#plan-de-arranque-armado-el-03-12-2026), para empezar oficialmente el viernes 1 de enero de 2027.
 
 **Estrategia:** primero un MVP con las fases 0 y 1 del plan (registro de asistencia funcionando y conforme a la norma). Después, mejoras por etapas según lo que opine gerencia.
 
@@ -46,7 +46,8 @@ El martes 8 y el miércoles 9 son feriado.
   - [x] 07-12: cuentas creadas. Reyna Gonzales (Control y personas), Marcos Gutierrez (Control, personas y sistema) y el administrador `admin1`.
   - [ ] Saber de quién es `admin1` y enlazarlo a su perfil. Enlazar también el usuario `admin` al perfil de Maycol.
   - [ ] Que Reyna y Marcos entren y confirmen que ven solo lo suyo.
-  - [ ] **(Maycol) Subir la 0.33.0**, que corrige el error del enlace y trae "Ver como". Hasta entonces, no editar los perfiles de Reyna ni de Marcos: al guardarlos se borra el enlace con su cuenta.
+  - [x] 07-12: 0.33.0 subida por Maycol y verificada en producción. Trae "Ver como" y corrige el error del enlace: los perfiles de Reyna y de Marcos ya se pueden editar.
+  - [ ] **(Claude, próxima versión)** En Solicitudes, no mostrar "Aprobar" ni "Rechazar" en las solicitudes y marcas propias. Hoy los botones se ven, pero el servidor los rechaza. También en `/gerencia/`.
 - [ ] **(Maycol) Encender los avisos a gerencia** en Seguridad y reglas → Avisos, si el correo ya funciona. Para empezar, los de ausencias y salidas sin marcar.
 - [ ] **Probar con un celular lo que falta:**
   - pedir un cambio de feriado y aprobarlo;
@@ -345,6 +346,16 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
+### 07-12-2026 (tarde, 3) — 0.33.0 en producción, verificada por Claude
+- El pie y sw.js dicen 0.33.0, y 13 pantallas del panel cargan sin avisos de PHP.
+- Los perfiles de Reyna y de Marcos siguen enlazados a su cuenta.
+- **"Ver como" Reyna (Control y personas):** entra a Asistencia de hoy. Dashboard, Resumen, Informes, Pagos, Recibos, Sueldos, Ajustes, Roles y Eventos no le abren.
+- **"Ver como" Marcos (Control, personas y sistema):** suma Dashboard, Cumpleaños, Resumen, Informes y Seguridad y reglas. Sueldos, Pagos, Simulador, Recibos, Roles y Eventos no le abren.
+- En las dos vistas sale la franja, también en `/gerencia/`, y "Salir de la vista" devuelve a `admin`. El intento de guardar se probó con la vista de Reyna y se detuvo.
+- En Auditoría quedaron las dos vistas a nombre de `admin`, y la cadena está íntegra.
+- **Detalle visual encontrado:** en Solicitudes, cada uno ve "Aprobar" y "Rechazar" en lo suyo. No es un hueco, porque el servidor lo rechaza (revisado en el código), pero confunde. Queda para la próxima versión.
+- **Para saber:** con Seguridad y reglas, Marcos también puede cambiar el correo y la dirección de la copia en la nube del respaldo (en Informes). Ese respaldo lleva asistencia, no sueldos.
+
 ### 07-12-2026 (tarde, 2) — versión 0.33.0: "Ver como" y arreglo del enlace
 - **"Ver como"**, en Personas → Roles y permisos, solo para administradores: muestra el panel (y `/gerencia/`) como lo ve otra persona, sin su contraseña.
   - Una franja dice de quién es la vista. Dura hasta 30 minutos y solo en ese navegador.
@@ -355,7 +366,6 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
   - Con peticiones reales en local, 19 pantallas con el rol de Reyna: "Ver como" dio lo mismo que entrar con la cuenta. Solo cambió la cuenta de la Auditoría, que suma la línea de la vista.
   - Franja revisada en computadora, tablet y celular.
 - **Dos pruebas de pagos dependían de la fecha** y fallaban hoy también en la 0.32.2. El cálculo estaba bien: se corrigieron las pruebas, no el sistema.
-- **Falta:** que Maycol suba el zip y Claude lo verifique (fila 52 de la guía de despliegue).
 - **Visto al pasar, sin hacer:** cesar a un trabajador no le quita el acceso al panel. Si tenía un rol, hay que usar "Quitar acceso".
 
 ### 07-12-2026 (tarde) — cuentas de Reyna, Marcos y admin1
