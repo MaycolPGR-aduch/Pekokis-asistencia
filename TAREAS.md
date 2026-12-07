@@ -47,7 +47,7 @@ El martes 8 y el miércoles 9 son feriado.
   - [ ] Saber de quién es `admin1` y enlazarlo a su perfil. Enlazar también el usuario `admin` al perfil de Maycol.
   - [ ] Que Reyna y Marcos entren y confirmen que ven solo lo suyo.
   - [x] 07-12: 0.33.0 subida por Maycol y verificada en producción. Trae "Ver como" y corrige el error del enlace: los perfiles de Reyna y de Marcos ya se pueden editar.
-  - [ ] **(Claude, próxima versión)** En Solicitudes, no mostrar "Aprobar" ni "Rechazar" en las solicitudes y marcas propias. Hoy los botones se ven, pero el servidor los rechaza. También en `/gerencia/`.
+  - [ ] **(Claude, próxima versión)** En Solicitudes, no mostrar "Aprobar" ni "Rechazar" en las solicitudes y marcas propias. Hoy los botones se ven, pero el servidor los rechaza. En `/gerencia/` ya está bien: dice que lo decide otra persona.
 - [ ] **(Maycol) Encender los avisos a gerencia** en Seguridad y reglas → Avisos, si el correo ya funciona. Para empezar, los de ausencias y salidas sin marcar.
 - [ ] **Probar con un celular lo que falta:**
   - pedir un cambio de feriado y aprobarlo;
@@ -349,11 +349,11 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 ### 07-12-2026 (tarde, 3) — 0.33.0 en producción, verificada por Claude
 - El pie y sw.js dicen 0.33.0, y 13 pantallas del panel cargan sin avisos de PHP.
 - Los perfiles de Reyna y de Marcos siguen enlazados a su cuenta.
-- **"Ver como" Reyna (Control y personas):** entra a Asistencia de hoy. Dashboard, Resumen, Informes, Pagos, Recibos, Sueldos, Ajustes, Roles y Eventos no le abren.
+- **"Ver como" Reyna (Control y personas):** entra a Asistencia de hoy. Resumen, Informes, Pagos, Recibos, Sueldos, Ajustes, Roles y Eventos no le abren.
 - **"Ver como" Marcos (Control, personas y sistema):** suma Dashboard, Cumpleaños, Resumen, Informes y Seguridad y reglas. Sueldos, Pagos, Simulador, Recibos, Roles y Eventos no le abren.
 - En las dos vistas sale la franja, también en `/gerencia/`, y "Salir de la vista" devuelve a `admin`. El intento de guardar se probó con la vista de Reyna y se detuvo.
 - En Auditoría quedaron las dos vistas a nombre de `admin`, y la cadena está íntegra.
-- **Detalle visual encontrado:** en Solicitudes, cada uno ve "Aprobar" y "Rechazar" en lo suyo. No es un hueco, porque el servidor lo rechaza (revisado en el código), pero confunde. Queda para la próxima versión.
+- **Detalle visual encontrado:** en Solicitudes (computadora), cada uno ve "Aprobar" y "Rechazar" en lo suyo. No es un hueco, porque el servidor lo rechaza (revisado en el código), pero confunde. Queda para la próxima versión.
 - **Para saber:** con Seguridad y reglas, Marcos también puede cambiar el correo y la dirección de la copia en la nube del respaldo (en Informes). Ese respaldo lleva asistencia, no sueldos.
 
 ### 07-12-2026 (tarde, 2) — versión 0.33.0: "Ver como" y arreglo del enlace
