@@ -410,6 +410,15 @@ Un **rol** dice qué partes del panel ve una persona y de quiénes. El administr
 - **Editar** un rol cambia los permisos de todas las personas que lo tienen.
 - Un rol solo se puede **Borrar** si nadie lo tiene.
 
+*Ver el panel como lo ve otra persona:*
+1. En **Personas con acceso**, toca **Ver como** junto a la persona. No necesitas su contraseña.
+2. Ves su mismo menú y sus mismas pantallas. Una franja arriba dice de quién es la vista.
+3. Toca **Salir de la vista** para volver a tu panel. Si no, se acaba sola a los 30 minutos.
+
+Es solo para mirar: no se puede guardar, aprobar ni descargar nada. Solo lo usa el administrador, y en la Auditoría queda quién miró y a quién.
+
+*La cuenta y el perfil van enlazados:* si la persona también marca asistencia, su perfil muestra su cuenta en **Usuario de wp-admin**. Por ese enlace no puede aprobar sus propias marcas, y solo lo cambia el administrador.
+
 *Qué ve y qué no:*
 - Solo aparecen en su menú las pantallas de su rol. Si abre otra, se le niega.
 - Con un rol **por áreas**, solo ve a las personas de esas áreas en las listas, los informes, los Excel y los pagos, y solo puede corregirlas o editarlas a ellas.

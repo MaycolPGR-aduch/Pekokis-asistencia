@@ -74,7 +74,7 @@ final class GerenciaMovil {
 		}
 	}
 
-	private static function rutaActual(): string {
+	public static function rutaActual(): string {
 		$ruta = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH );
 		$base = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
 
@@ -192,6 +192,7 @@ final class GerenciaMovil {
 </head>
 <body class="gm gm-v-<?php echo esc_attr( $vista ); ?>">
 	<a class="gm-saltar" href="#gm-main">Ir al contenido</a>
+	<?php VerComo::franja(); ?>
 	<header class="gm-cab">
 		<span class="gm-av-yo" aria-hidden="true"><?php echo esc_html( self::iniciales( (string) $usuario->first_name ? (string) $usuario->first_name : $usuario->display_name, (string) $usuario->last_name ) ); ?></span>
 		<h1><?php echo esc_html( $titulo ); ?></h1>

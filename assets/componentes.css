@@ -215,3 +215,27 @@ a.pk-cal-dia:hover, button.pk-cal-dia:hover { border-color: var(--pk-rosa); }
 .pk-sin-flotar { float: none !important; margin-bottom: 8px; }
 /* Estado de un día como etiqueta (detalle del informe), con los colores de .pk-est-*. */
 .pk-estado { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: var(--pk-pildora); background: var(--pk-cal-fondo, var(--pk-gris-suave)); color: var(--pk-cal-tinta, var(--pk-muted)); }
+
+/* ---------- "Ver como": franja fija mientras el administrador mira el panel de otra persona ---------- */
+
+.pk-vercomo {
+	position: sticky;
+	top: 0;
+	z-index: 900;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	padding: 10px 16px;
+	border-bottom: 2px solid var(--pk-aviso-borde);
+	background: var(--pk-aviso-suave);
+	color: var(--pk-verde);
+	font: 500 14px/1.4 var(--pk-letra);
+}
+.pk-vercomo p { flex: 1 1 240px; margin: 0; font-size: inherit; line-height: inherit; }
+.pk-vercomo form { flex: none; margin: 0; }
+.pk-vercomo button { min-height: 36px; padding: 0 16px; border: 0; border-radius: var(--pk-pildora); background: var(--pk-verde); color: #fff; font: 600 14px/1 var(--pk-letra); cursor: pointer; }
+.pk-vercomo button:focus-visible { outline: 3px solid var(--pk-foco); outline-offset: 2px; }
+.pk-vercomo.frenado { background: var(--pk-error-suave); border-color: var(--pk-error); }
+.pk-vercomo.frenado #pk-vercomo-nota { color: var(--pk-error); font-weight: 700; }

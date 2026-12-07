@@ -6,6 +6,7 @@ use Pekokis\Asistencia\WordPress\Areas;
 use Pekokis\Asistencia\WordPress\Roles;
 use Pekokis\Asistencia\WordPress\Tablas;
 use Pekokis\Asistencia\WordPress\Trabajadores;
+use Pekokis\Asistencia\WordPress\VerComo;
 use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
@@ -73,6 +74,9 @@ final class PantallaRoles {
 
 				<div class="pk-caja">
 					<h2>Personas con acceso</h2>
+					<?php if ( Roles::usuarios() ) : ?>
+						<p class="description">Con "Ver como" miras el panel tal como lo ve esa persona, sin cambiar nada. Dura hasta <?php echo (int) VerComo::MINUTOS; ?> minutos y queda en la Auditoría.</p>
+					<?php endif; ?>
 					<?php self::personasConAcceso( $roles ); ?>
 					<?php if ( $roles ) : ?>
 						<?php self::darAcceso( $roles ); ?>
@@ -178,6 +182,7 @@ final class PantallaRoles {
 					<button class="button" name="que" value="cambiar">Cambiar</button>
 					<button class="button" name="que" value="quitar" onclick="return confirm('¿Quitarle el acceso al panel?')">Quitar acceso</button>
 				</form>
+				<?php VerComo::boton( $u ); ?>
 			</div>
 			<?php
 		}

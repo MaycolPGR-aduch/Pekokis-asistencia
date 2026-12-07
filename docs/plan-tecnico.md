@@ -374,6 +374,18 @@ Decidido el 14-11-2026, siguiendo las maquetas entregadas por Pekokis (`CONTEXTO
   - Los recibos siguen por mes. Las personas salen de `PrePlanillas::trabajadoresDelPeriodo()`.
   - Las descargas llevan los filtros en la dirección; el Excel y el PDF los anotan.
 
+### 6.22 "Ver como" y enlace del perfil (versión 0.33.0)
+
+- `WordPress\VerComo`: el administrador (`manage_options`) mira el panel como otra persona que no es administrador.
+  - La vista se guarda en la sesión de WordPress de ese navegador (`WP_Session_Tokens`, clave `pka_ver_como`): usuario y vencimiento, 30 minutos. Termina al salir, al vencer, al cerrar la sesión o si la persona pierde el acceso.
+  - `aplicar()` (init, −1000) usa `decidir()`:
+    - GET de `admin.php?page=pka-*` o de `/gerencia/`: la petición sigue con `wp_set_current_user()` de la persona. Así el menú, los permisos y el alcance salen del mismo código.
+    - El resto de wp-admin, todo `admin-post.php` (menos `pka_ver_como`) y cualquier POST: se detiene con un 403 y el botón de salir.
+    - `admin-ajax.php`, la API y la app del trabajador no cambian: siguen con el administrador.
+  - `actor()` devuelve al administrador durante la vista. Lo usan `Auditoria::registrar()`, `Avisos` y los formularios temporales. Las metas de usuario no se escriben durante la vista.
+  - Auditoría: `rol.ver_como`, a nombre del administrador.
+- `Trabajadores::guardar()`: `user_id` solo lo cambia `manage_options`, y si el formulario no lo trae, se conserva. La lista "Usuario de wp-admin" incluye a los usuarios con rol `pka_delegado`; antes no, y guardar el perfil borraba el enlace.
+
 ### 6.21 Roles y permisos (versión 0.27.0)
 
 - `WordPress\Roles`: los roles van en la opción `pka_roles` (clave => nombre, modulos, alcance todo/areas y áreas) y el rol de cada usuario en su meta `pka_rol`.

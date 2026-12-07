@@ -46,7 +46,7 @@ El martes 8 y el miércoles 9 son feriado.
   - [x] 07-12: cuentas creadas. Reyna Gonzales (Control y personas), Marcos Gutierrez (Control, personas y sistema) y el administrador `admin1`.
   - [ ] Saber de quién es `admin1` y enlazarlo a su perfil. Enlazar también el usuario `admin` al perfil de Maycol.
   - [ ] Que Reyna y Marcos entren y confirmen que ven solo lo suyo.
-  - [ ] **Error por corregir:** guardar el perfil de alguien con rol le borra el enlace con su cuenta (ver bitácora del 07-12). Hasta la próxima versión, no editar los perfiles de Reyna ni de Marcos.
+  - [ ] **(Maycol) Subir la 0.33.0**, que corrige el error del enlace y trae "Ver como". Hasta entonces, no editar los perfiles de Reyna ni de Marcos: al guardarlos se borra el enlace con su cuenta.
 - [ ] **(Maycol) Encender los avisos a gerencia** en Seguridad y reglas → Avisos, si el correo ya funciona. Para empezar, los de ausencias y salidas sin marcar.
 - [ ] **Probar con un celular lo que falta:**
   - pedir un cambio de feriado y aprobarlo;
@@ -344,6 +344,19 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 ---
 
 ## Bitácora
+
+### 07-12-2026 (tarde, 2) — versión 0.33.0: "Ver como" y arreglo del enlace
+- **"Ver como"**, en Personas → Roles y permisos, solo para administradores: muestra el panel (y `/gerencia/`) como lo ve otra persona, sin su contraseña.
+  - Una franja dice de quién es la vista. Dura hasta 30 minutos y solo en ese navegador.
+  - Es solo para mirar: guardar, aprobar, descargar, su perfil y las pantallas de WordPress se detienen en el servidor.
+  - En la auditoría queda a nombre del administrador; nada queda a nombre de la persona.
+- **Arreglo:** guardar el perfil de alguien con rol ya no borra el enlace con su cuenta. Ese enlace solo lo cambia el administrador; los demás lo ven sin poder editarlo.
+- **Pruebas:** 188 unitarias y 432 de punta a punta (10 nuevas).
+  - Con peticiones reales en local, 19 pantallas con el rol de Reyna: "Ver como" dio lo mismo que entrar con la cuenta. Solo cambió la cuenta de la Auditoría, que suma la línea de la vista.
+  - Franja revisada en computadora, tablet y celular.
+- **Dos pruebas de pagos dependían de la fecha** y fallaban hoy también en la 0.32.2. El cálculo estaba bien: se corrigieron las pruebas, no el sistema.
+- **Falta:** que Maycol suba el zip y Claude lo verifique (fila 52 de la guía de despliegue).
+- **Visto al pasar, sin hacer:** cesar a un trabajador no le quita el acceso al panel. Si tenía un rol, hay que usar "Quitar acceso".
 
 ### 07-12-2026 (tarde) — cuentas de Reyna, Marcos y admin1
 - **Reyna Gonzales:** rol Control y personas. **Marcos Gutierrez:** rol Control, personas y sistema. Se crearon con "Dar acceso", así que quedaron enlazados a su perfil de trabajador.

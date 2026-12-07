@@ -81,7 +81,7 @@ final class PantallaHorarios {
 
 	/** @param array<string, mixed>|null $h */
 	private static function formulario( ?array $h ): void {
-		$previo  = get_transient( 'pka_form_horario_' . get_current_user_id() );
+		$previo  = get_transient( 'pka_form_horario_' . \Pekokis\Asistencia\WordPress\VerComo::actor() );
 		$errores = is_array( $previo ) ? $previo['errores'] : array();
 		$valores = is_array( $previo ) ? $previo['valores'] : ( $h ?? array(
 			'nombre'         => '',
@@ -90,7 +90,7 @@ final class PantallaHorarios {
 			'dias'           => array(),
 		) );
 
-		delete_transient( 'pka_form_horario_' . get_current_user_id() );
+		delete_transient( 'pka_form_horario_' . \Pekokis\Asistencia\WordPress\VerComo::actor() );
 		?>
 		<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::SLUG . '&vista=base' ) ); ?>">← Volver a Horarios base</a></p>
 		<h1><?php echo $h ? 'Editar horario base' : 'Agregar horario base'; ?></h1>
@@ -292,12 +292,12 @@ final class PantallaHorarios {
 
 	/** Formulario "+ Cambio por un día o un periodo" (maqueta G7). */
 	private static function formularioCambio(): void {
-		$previo  = get_transient( 'pka_form_cambio_horario_' . get_current_user_id() );
+		$previo  = get_transient( 'pka_form_cambio_horario_' . \Pekokis\Asistencia\WordPress\VerComo::actor() );
 		$errores = is_array( $previo ) ? $previo['errores'] : array();
 		$v       = is_array( $previo ) ? $previo['valores'] : array();
 		$v      += array( 'trabajador_id' => isset( $_GET['trabajador'] ) ? absint( $_GET['trabajador'] ) : 0, 'desde' => '', 'hasta' => '', 'libre' => '', 'entrada' => '09:00', 'salida' => '14:00', 'motivo' => '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-		delete_transient( 'pka_form_cambio_horario_' . get_current_user_id() );
+		delete_transient( 'pka_form_cambio_horario_' . \Pekokis\Asistencia\WordPress\VerComo::actor() );
 		?>
 		<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::SLUG ) ); ?>">← Volver a Horarios</a></p>
 		<h1>Cambio de horario por un día o un periodo</h1>
@@ -383,7 +383,7 @@ final class PantallaHorarios {
 		$result  = Horarios::crearCambio( $entrada );
 
 		if ( $result instanceof WP_Error ) {
-			set_transient( 'pka_form_cambio_horario_' . get_current_user_id(), array( 'errores' => $result->get_error_data()['errores'] ?? array(), 'valores' => $entrada ), 5 * MINUTE_IN_SECONDS );
+			set_transient( 'pka_form_cambio_horario_' . \Pekokis\Asistencia\WordPress\VerComo::actor(), array( 'errores' => $result->get_error_data()['errores'] ?? array(), 'valores' => $entrada ), 5 * MINUTE_IN_SECONDS );
 			Avisos::agregar( 'error', esc_html( $result->get_error_message() ) );
 			Menu::volver( self::SLUG, array( 'vista' => 'cambio' ) );
 		}
@@ -418,7 +418,7 @@ final class PantallaHorarios {
 
 		if ( $result instanceof WP_Error ) {
 			set_transient(
-				'pka_form_horario_' . get_current_user_id(),
+				'pka_form_horario_' . \Pekokis\Asistencia\WordPress\VerComo::actor(),
 				array( 'errores' => $result->get_error_data()['errores'] ?? array(), 'valores' => ValidacionHorario::normalizar( $entrada ) ),
 				5 * MINUTE_IN_SECONDS
 			);

@@ -24,7 +24,7 @@ final class Auditoria {
 	): void {
 		// Lo que hace el trabajador desde su celular es suyo, aunque en ese navegador
 		// haya una sesión de wp-admin abierta (por ejemplo, un jefe probando).
-		$usuario = null === $actorTrabajador ? get_current_user_id() : 0;
+		$usuario = null === $actorTrabajador ? VerComo::actor() : 0;
 
 		InsercionEncadenada::insertar(
 			'auditoria',

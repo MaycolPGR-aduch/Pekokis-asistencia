@@ -34,11 +34,11 @@ final class PantallaAusencias {
 		$estado     = isset( $_GET['estado'] ) && 'anulada' === $_GET['estado'] ? 'anulada' : 'vigente'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$filas      = Ausencias::listar( array( 'trabajador' => $trabajador, 'estado' => $estado ) );
 		$personas   = Trabajadores::listar();
-		$previo     = get_transient( 'pka_form_ausencia_' . get_current_user_id() );
+		$previo     = get_transient( 'pka_form_ausencia_' . \Pekokis\Asistencia\WordPress\VerComo::actor() );
 		$errores    = is_array( $previo ) ? $previo['errores'] : array();
 		$valores    = is_array( $previo ) ? $previo['valores'] : array( 'trabajador_id' => $trabajador, 'tipo' => isset( $_GET['tipo'] ) ? sanitize_key( wp_unslash( $_GET['tipo'] ) ) : '', 'desde' => isset( $_GET['desde'] ) ? sanitize_text_field( wp_unslash( $_GET['desde'] ) ) : '', 'hasta' => isset( $_GET['desde'] ) ? sanitize_text_field( wp_unslash( $_GET['desde'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-		delete_transient( 'pka_form_ausencia_' . get_current_user_id() );
+		delete_transient( 'pka_form_ausencia_' . \Pekokis\Asistencia\WordPress\VerComo::actor() );
 
 		$nombreFiltro = '';
 		foreach ( $personas as $p ) {
@@ -148,7 +148,7 @@ final class PantallaAusencias {
 		$result  = Ausencias::crear( $entrada );
 
 		if ( $result instanceof WP_Error ) {
-			set_transient( 'pka_form_ausencia_' . get_current_user_id(), array( 'errores' => $result->get_error_data()['errores'] ?? array(), 'valores' => $entrada ), 5 * MINUTE_IN_SECONDS );
+			set_transient( 'pka_form_ausencia_' . \Pekokis\Asistencia\WordPress\VerComo::actor(), array( 'errores' => $result->get_error_data()['errores'] ?? array(), 'valores' => $entrada ), 5 * MINUTE_IN_SECONDS );
 			Avisos::agregar( 'error', esc_html( $result->get_error_message() ) );
 		} else {
 			Avisos::agregar( 'success', 'Ausencia registrada.' );

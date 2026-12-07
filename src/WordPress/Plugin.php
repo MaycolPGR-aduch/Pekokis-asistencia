@@ -30,6 +30,7 @@ final class Plugin {
 		Rutas::registrar();
 		Api::registrar();
 		AccesoGerencia::registrar();
+		VerComo::registrar();
 		GerenciaMovil::registrar();
 		Respaldo::registrar();
 		Notificaciones::registrar();

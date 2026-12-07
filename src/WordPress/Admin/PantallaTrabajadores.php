@@ -133,13 +133,13 @@ final class PantallaTrabajadores {
 
 	/** @param array<string, mixed>|null $t */
 	private static function formulario( ?array $t ): void {
-		$previo   = get_transient( 'pka_form_' . get_current_user_id() );
+		$previo   = get_transient( 'pka_form_' . \Pekokis\Asistencia\WordPress\VerComo::actor() );
 		$errores  = is_array( $previo ) ? $previo['errores'] : array();
 		$valores  = is_array( $previo ) ? $previo['valores'] : ( $t ?? array() );
 		$horarios = Trabajadores::horarios();
-		$jefes    = get_users( array( 'role__in' => array( Capacidades::ROL_JEFE, Capacidades::ROL_RRHH, Capacidades::ROL_GERENCIA, 'administrator' ), 'orderby' => 'display_name' ) );
+		$usuarios = self::usuariosDelPanel( (int) ( $t['user_id'] ?? 0 ) );
 
-		delete_transient( 'pka_form_' . get_current_user_id() );
+		delete_transient( 'pka_form_' . \Pekokis\Asistencia\WordPress\VerComo::actor() );
 		?>
 		<h1><?php echo $t ? 'Editar trabajador' : 'Agregar trabajador'; ?></h1>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -215,16 +215,22 @@ final class PantallaTrabajadores {
 				<?php /* Sin "jefe que aprueba": en Pekokis todo lo aprueba gerencia. Se conserva el valor guardado. */ ?>
 				<input type="hidden" name="jefe_user_id" value="<?php echo (int) ( $valores['jefe_user_id'] ?? 0 ); ?>">
 				<tr>
-					<th scope="row"><label for="pka-usuario">Usuario de wp-admin</label></th>
+					<th scope="row"><?php echo current_user_can( 'manage_options' ) ? '<label for="pka-usuario">Usuario de wp-admin</label>' : 'Usuario de wp-admin'; ?></th>
 					<td>
-						<select id="pka-usuario" name="user_id">
-							<option value="0">— No entra al panel —</option>
-							<?php foreach ( $jefes as $u ) : ?>
-								<option value="<?php echo esc_attr( (string) $u->ID ); ?>" <?php selected( (int) ( $valores['user_id'] ?? 0 ), $u->ID ); ?>><?php echo esc_html( $u->display_name ); ?></option>
-							<?php endforeach; ?>
-						</select>
-						<p class="description">Solo si este trabajador también es jefe, RR.HH. o gerencia. Así no puede aprobar ni corregir sus propias marcas.</p>
-						<?php self::error( $errores, 'user_id' ); ?>
+						<?php if ( current_user_can( 'manage_options' ) ) : ?>
+							<select id="pka-usuario" name="user_id">
+								<option value="0">— No entra al panel —</option>
+								<?php foreach ( $usuarios as $u ) : ?>
+									<option value="<?php echo esc_attr( (string) $u->ID ); ?>" <?php selected( (int) ( $valores['user_id'] ?? 0 ), $u->ID ); ?>><?php echo esc_html( $u->display_name . ' · ' . $u->user_email ); ?></option>
+								<?php endforeach; ?>
+							</select>
+							<p class="description">Solo si este trabajador también entra al panel. Así no puede aprobar ni corregir sus propias marcas.</p>
+							<?php self::error( $errores, 'user_id' ); ?>
+						<?php else : ?>
+							<?php $enlazado = $t && (int) $t['user_id'] ? get_userdata( (int) $t['user_id'] ) : null; ?>
+							<?php echo esc_html( $enlazado ? $enlazado->display_name : 'No entra al panel' ); ?>
+							<p class="description">Solo lo cambia el administrador.</p>
+						<?php endif; ?>
 					</td>
 				</tr>
 				<?php if ( $t ) : ?>
@@ -245,7 +251,7 @@ final class PantallaTrabajadores {
 	/** Honorario y tarifas por hora, con su historial. Solo para quien tiene pka_ver_sueldos. */
 	private static function remuneracion( array $t ): void {
 		$historial = Sueldos::historial( (int) $t['id'] );
-		$previo    = get_transient( 'pka_form_sueldo_' . get_current_user_id() );
+		$previo    = get_transient( 'pka_form_sueldo_' . \Pekokis\Asistencia\WordPress\VerComo::actor() );
 		$errores   = is_array( $previo ) ? $previo['errores'] : array();
 		$actual    = Sueldos::vigente( (int) $t['id'] );
 		$propio    = Trabajadores::esPropio( (int) $t['id'] );
@@ -263,7 +269,7 @@ final class PantallaTrabajadores {
 				: array()
 		);
 
-		delete_transient( 'pka_form_sueldo_' . get_current_user_id() );
+		delete_transient( 'pka_form_sueldo_' . \Pekokis\Asistencia\WordPress\VerComo::actor() );
 		?>
 		<h2 class="pk-mt" id="remuneracion">Honorario y tarifas</h2>
 		<p class="description">Se paga por recibos por honorarios: el honorario mensual incluye las horas normales y cada hora adicional va con su tarifa. El valor hora es el honorario ÷ <?php echo (int) \Pekokis\Asistencia\Nucleo\Sueldo::HORAS_MES; ?>. Solo lo ve gerencia; el trabajador nunca ve estos montos.</p>
@@ -367,7 +373,7 @@ final class PantallaTrabajadores {
 		$result  = Sueldos::agregar( $id, $entrada );
 
 		if ( $result instanceof WP_Error ) {
-			set_transient( 'pka_form_sueldo_' . get_current_user_id(), array( 'errores' => $result->get_error_data()['errores'] ?? array(), 'valores' => $entrada ), 5 * MINUTE_IN_SECONDS );
+			set_transient( 'pka_form_sueldo_' . \Pekokis\Asistencia\WordPress\VerComo::actor(), array( 'errores' => $result->get_error_data()['errores'] ?? array(), 'valores' => $entrada ), 5 * MINUTE_IN_SECONDS );
 			Avisos::agregar( 'error', esc_html( $result->get_error_message() ) );
 		} else {
 			Avisos::agregar( 'success', 'Honorario y tarifas guardados.' );
@@ -473,7 +479,7 @@ final class PantallaTrabajadores {
 
 		if ( $result instanceof WP_Error ) {
 			set_transient(
-				'pka_form_' . get_current_user_id(),
+				'pka_form_' . \Pekokis\Asistencia\WordPress\VerComo::actor(),
 				array( 'errores' => $result->get_error_data()['errores'] ?? array(), 'valores' => map_deep( $entrada, 'sanitize_text_field' ) ),
 				5 * MINUTE_IN_SECONDS
 			);
@@ -528,6 +534,23 @@ final class PantallaTrabajadores {
 
 		Avisos::agregar( 'success', 'Trabajador cesado. Su celular y su llave quedaron desactivados.' );
 		Menu::volver( self::SLUG );
+	}
+
+	/**
+	 * Cuentas que se pueden enlazar con un perfil: todas las que entran al panel,
+	 * también las que tienen un rol, y siempre la que ya está enlazada.
+	 *
+	 * @return \WP_User[]
+	 */
+	private static function usuariosDelPanel( int $enlazado ): array {
+		$usuarios = get_users( array( 'role__in' => array( Capacidades::ROL_JEFE, Capacidades::ROL_RRHH, Capacidades::ROL_GERENCIA, Capacidades::ROL_DELEGADO, 'administrator' ), 'orderby' => 'display_name' ) );
+		$suyo     = $enlazado ? get_userdata( $enlazado ) : false;
+
+		if ( $suyo && ! in_array( $suyo->ID, array_map( static fn( \WP_User $u ): int => (int) $u->ID, $usuarios ), true ) ) {
+			$usuarios[] = $suyo;
+		}
+
+		return $usuarios;
 	}
 
 	/** @param array<string, string> $errores */

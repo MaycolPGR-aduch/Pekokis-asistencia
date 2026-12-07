@@ -534,7 +534,7 @@ final class PantallaSimulador {
 
 	/** Queda en la auditoría quién usó el simulador (una vez al día por persona). */
 	private static function registrarUso(): void {
-		$clave = 'pka_sim_' . get_current_user_id() . '_' . wp_date( 'Ymd' );
+		$clave = 'pka_sim_' . \Pekokis\Asistencia\WordPress\VerComo::actor() . '_' . wp_date( 'Ymd' );
 
 		if ( false === get_transient( $clave ) ) {
 			set_transient( $clave, 1, DAY_IN_SECONDS );

@@ -3,10 +3,38 @@
  * mouse o con el teclado muestra el dato de la barra (data-tip); el botón
  * "Imprimir o guardar como PDF" del informe; y los cambios sin guardar de
  * Sueldos y tarifas (G8), del panel "Editar registro" (G4B) y de Seguridad y
- * reglas (G14).
+ * reglas (G14). En "Ver como", avisa en la franja en vez de enviar.
  */
 ( function () {
 	'use strict';
+
+	/**
+	 * "Ver como": guardar, aprobar o descargar no hace nada; la franja lo dice.
+	 * El servidor también lo detiene: esto solo evita salir de la pantalla.
+	 */
+	function soloMirar( franja ) {
+		var nota = document.getElementById( 'pk-vercomo-nota' );
+
+		function frenar( e ) {
+			e.preventDefault();
+			e.stopImmediatePropagation();
+			nota.textContent = 'Eso no se puede en esta vista: solo puedes mirar.';
+			franja.classList.add( 'frenado' );
+		}
+
+		// En captura, antes de los "¿Seguro?" de cada formulario.
+		document.addEventListener( 'submit', function ( e ) {
+			if ( ! franja.contains( e.target ) && 'post' === ( e.target.getAttribute( 'method' ) || 'get' ).toLowerCase() ) {
+				frenar( e );
+			}
+		}, true );
+		document.addEventListener( 'click', function ( e ) {
+			var a = e.target.closest ? e.target.closest( 'a[href*="admin-post.php"]' ) : null;
+			if ( a ) {
+				frenar( e );
+			}
+		}, true );
+	}
 
 	/**
 	 * Formularios con valores anteriores (data-antes): resalta lo cambiado
@@ -220,6 +248,11 @@
 				clearTimeout( espera );
 				pedir();
 			} );
+		}
+
+		var vista = document.getElementById( 'pk-vercomo' );
+		if ( vista ) {
+			soloMirar( vista );
 		}
 
 		var imprimir = document.getElementById( 'pk-imprimir' );

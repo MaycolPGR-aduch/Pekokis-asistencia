@@ -72,6 +72,10 @@ final class Tema {
 			$clases .= ' pk-pagina';
 		}
 
+		if ( \Pekokis\Asistencia\WordPress\VerComo::activo() ) {
+			$clases .= ' pk-vista';
+		}
+
 		return $clases;
 	}
 

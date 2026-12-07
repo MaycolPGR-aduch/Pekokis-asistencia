@@ -1229,7 +1229,12 @@ if ( $conSueldo ) {
 }
 $e21 = $SIM::calcular( $SIM::entrada( array( 'pestana' => 'equipo', 'mes' => $mes21, 'honorario' => '100' ) ) );
 $conBase = array_filter( $e21['filas'], static fn( $f ) => null !== $f['real'] );
-$comprobar( 'Todo el equipo: +S/ 100 de honorario suma S/ 100 por cada persona con honorario', $e21['totalSimulado'] - $e21['totalReal'] === 10000 * count( $conBase ) );
+// Se compara el honorario: el total puede subir algo más, porque el sábado normal y la madrugada se pagan
+// a valor hora, que sale del honorario. A quien cesó este mes le suma solo su parte de los días.
+$cesados21 = array_map( static fn( $t ) => $t['apellidos'] . ', ' . $t['nombres'], array_filter( Trabajadores::listar( Trabajadores::CESADO ), static fn( $t ) => str_starts_with( (string) $t['fecha_cese'], $mes21 ) ) );
+$sube21    = static fn( array $f, string $que ): int => $f['simulado']['montos'][ $que ] - $f['real']['montos'][ $que ];
+$raros21   = array_filter( $conBase, static fn( $f ) => in_array( $f['nombre'], $cesados21, true ) ? $sube21( $f, 'honorario' ) > 10000 : 10000 !== $sube21( $f, 'honorario' ) );
+$comprobar( 'Todo el equipo: +S/ 100 de honorario suma S/ 100 al honorario de cada persona (su parte, a quien cesó en el mes)', $conBase && ! $raros21 && $e21['totalSimulado'] - $e21['totalReal'] === array_sum( array_map( static fn( $f ) => $sube21( $f, 'total' ), $conBase ) ), wp_json_encode( $raros21 ) );
 $l21 = $SIM::calcular( $SIM::entrada( array( 'pestana' => 'libre', 'honorario' => '1,800.00', 'extra' => '12', 'h_extra' => '6,5', 'h_sabado_extra' => '4:00' ) ) );
 $comprobar( 'Desde cero: el ejemplo de las maquetas da S/ 1,926 (sábado con la semana completa a tarifa extra)', 192600 === $l21['simulado']['montos']['total'], wp_json_encode( $l21['simulado'] ) );
 $comprobar( 'El simulador no guarda sueldos ni pagos', $sueldosAntes === $wpdb->get_var( 'SELECT COUNT(*) FROM ' . Tablas::nombre( 'sueldos' ) ) && $auditAntes === (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . Tablas::nombre( 'auditoria' ) . " WHERE accion LIKE 'sueldo.%' OR accion LIKE 'pago.%'" ) );
@@ -1312,7 +1317,7 @@ $t23  = Trabajadores::guardar( array( 'dni' => '77000023', 'nombres' => 'Semana'
 $wpdb->update( Tablas::nombre( 'trabajadores' ), array( 'creado_en' => '2026-01-05 12:00:00' ), array( 'id' => (int) $t23 ) ); // Ya trabajaba antes.
 $SUE::agregar( (int) $t23, array( 'honorario' => '1800', 'tarifa_extra' => '12', 'tarifa_domingo' => '20', 'tarifa_feriado' => '24', 'vigente_desde' => '2020-01-01', 'nota' => 'Prueba 23' ) );
 
-// La última semana terminada sin feriados de lunes a viernes.
+// La última semana terminada sin feriados de lunes a viernes y dentro de un solo mes (la planilla es por mes).
 $semana23 = null;
 for ( $sab = ( new DateTimeImmutable( $ayer ) )->modify( 'last saturday +7 days' ); null === $semana23 && $sab > ( new DateTimeImmutable( $hoy ) )->modify( '-60 days' ); $sab = $sab->modify( '-7 days' ) ) {
 	if ( $sab->format( 'Y-m-d' ) > $ayer ) {
@@ -1323,7 +1328,7 @@ for ( $sab = ( new DateTimeImmutable( $ayer ) )->modify( 'last saturday +7 days'
 		$dias[] = $sab->modify( '-' . $k . ' days' )->format( 'Y-m-d' );
 	}
 	$libres = array_filter( $dias, static fn( string $d ): bool => '' !== $CAL::descripcion( $d ) || ! \Pekokis\Asistencia\WordPress\Horarios::deTrabajador( Trabajadores::buscar( (int) $t23 ), $d )->laborable );
-	if ( ! $libres && '' === $CAL::descripcion( $sab->format( 'Y-m-d' ) ) ) {
+	if ( ! $libres && '' === $CAL::descripcion( $sab->format( 'Y-m-d' ) ) && substr( $dias[0], 0, 7 ) === $sab->format( 'Y-m' ) ) {
 		$semana23 = array( 'lv' => $dias, 'sab' => $sab->format( 'Y-m-d' ) );
 	}
 }
@@ -2055,6 +2060,125 @@ $comprobar( 'El aviso de datos personales menciona el cumpleaños y cómo oculta
 foreach ( array( $a34, $b34, $c34, $d34 ) as $x34 ) {
 	Trabajadores::cesar( (int) $x34, $hoy, 'Prueba' );
 }
+
+// ---- 35. "Ver como" y el enlace del perfil con su cuenta (0.33.0).
+WP_CLI::line( '35. Ver como y enlace del perfil' );
+wp_set_current_user( 1 );
+$VC = \Pekokis\Asistencia\WordPress\VerComo::class;
+$PT = \Pekokis\Asistencia\WordPress\Admin\PantallaTrabajadores::class;
+delete_option( $RO::OPCION );
+$rol35   = $RO::guardar( array( 'nombre' => 'Control y personas', 'modulos' => array( 'hoy' => 'si', 'registros' => 'cambiar', 'horarios' => 'si', 'ausencias' => 'si', 'personas' => 'si', 'auditoria' => 'si' ), 'alcance' => 'todo' ) );
+$datos35 = array( 'dni' => '77000051', 'nombres' => 'Mira', 'apellidos' => 'Control', 'horario_id' => $hb26, 'areas' => array( 'Producción' ) );
+$p35     = Trabajadores::guardar( $datos35 );
+$asig35  = \Pekokis\Asistencia\WordPress\Admin\PantallaRoles::asignarPersona( 't:' . $p35, (string) $rol35, 'mira35@example.test' );
+$uid35   = (int) Trabajadores::buscar( (int) $p35 )['user_id'];
+$enlace  = static fn(): int => (int) Trabajadores::buscar( (int) $p35 )['user_id'];
+$_GET    = array( 'vista' => 'editar', 'id' => $p35 );
+$htmlA35 = $dibujar( array( $PT, 'pintar' ) );
+$_GET    = array();
+$comprobar( 'El perfil de alguien con rol muestra su cuenta elegida en "Usuario de wp-admin"',
+	true === $asig35 && $uid35 && 1 === preg_match( '/<option value="' . $uid35 . '"\s+selected/', $htmlA35 )
+);
+Trabajadores::guardar( array( 'cargo' => 'Costura' ) + $datos35, (int) $p35, 'Sin el campo' );
+$sin35 = $enlace();
+Trabajadores::guardar( array( 'cargo' => 'Corte', 'user_id' => $uid35 ) + $datos35, (int) $p35, 'Con el campo' );
+$con35 = $enlace();
+wp_set_current_user( $uid35 );
+Trabajadores::guardar( array( 'cargo' => 'Control', 'user_id' => 0 ) + $datos35, (int) $p35, 'Intenta soltarse' );
+$_GET    = array( 'vista' => 'editar', 'id' => $p35 );
+$htmlB35 = $dibujar( array( $PT, 'pintar' ) );
+$_GET    = array();
+$comprobar( 'Guardar el perfil no borra el enlace, y la propia persona no puede quitárselo (solo el administrador)',
+	$uid35 === $sin35 && $uid35 === $con35 && $uid35 === $enlace() && 'Control' === Trabajadores::buscar( (int) $p35 )['cargo'] && Trabajadores::esPropio( (int) $p35 ) && ! str_contains( $htmlB35, 'name="user_id"' ) && str_contains( $htmlB35, 'Solo lo cambia el administrador' )
+);
+
+$comprobar( 'Ver como: se miran las pantallas de Asistencia y /gerencia/; guardar, descargar, el perfil y WordPress se detienen',
+	'mostrar' === $VC::decidir( 'GET', true, 'admin.php', 'pka-registros', '', false )
+	&& 'mostrar' === $VC::decidir( 'GET', false, 'index.php', '', '', true )
+	&& 'inicio' === $VC::decidir( 'GET', true, 'index.php', '', '', false )
+	&& 'nada' === $VC::decidir( 'POST', true, 'admin-post.php', '', $VC::ACCION, false )
+	&& 'nada' === $VC::decidir( 'GET', false, 'index.php', '', '', false )
+	&& array( 'detener' ) === array_values( array_unique( array(
+		$VC::decidir( 'POST', true, 'admin-post.php', '', 'pka_editar_dia', false ),
+		$VC::decidir( 'GET', true, 'admin-post.php', '', 'pka_enlace_activacion', false ),
+		$VC::decidir( 'POST', true, 'admin.php', 'pka-registros', '', false ),
+		$VC::decidir( 'GET', true, 'admin.php', 'wp-mail-smtp', '', false ),
+		$VC::decidir( 'GET', true, 'profile.php', '', '', false ),
+		$VC::decidir( 'GET', true, 'users.php', '', '', false ),
+		$VC::decidir( 'POST', false, 'index.php', '', '', true ),
+	) ) )
+);
+
+$comprobar( 'Ver como: quien no es administrador no puede usarlo', $VC::iniciar( 1 ) instanceof WP_Error && $VC::iniciar( $uid35 ) instanceof WP_Error );
+wp_set_current_user( 1 );
+$sinSesion35 = $VC::iniciar( $uid35 );
+$ses35       = WP_Session_Tokens::get_instance( 1 );
+$tok35       = $ses35->create( time() + HOUR_IN_SECONDS );
+$cookie35    = $_COOKIE[ LOGGED_IN_COOKIE ] ?? null;
+
+$_COOKIE[ LOGGED_IN_COOKIE ] = wp_generate_auth_cookie( 1, time() + HOUR_IN_SECONDS, 'logged_in', $tok35 );
+$comprobar( 'Ver como: pide una sesión de navegador y no vale para otro administrador', $sinSesion35 instanceof WP_Error && $VC::iniciar( 1 ) instanceof WP_Error && null === $VC::vigente() );
+
+$ini35 = $VC::iniciar( $uid35 );
+$vig35 = $VC::vigente();
+$otra  = WP_Session_Tokens::get_instance( 1 );
+$tokB  = $otra->create( time() + HOUR_IN_SECONDS );
+$_COOKIE[ LOGGED_IN_COOKIE ] = wp_generate_auth_cookie( 1, time() + HOUR_IN_SECONDS, 'logged_in', $tokB );
+$enOtro35 = $VC::vigente();
+$_COOKIE[ LOGGED_IN_COOKIE ] = wp_generate_auth_cookie( 1, time() + HOUR_IN_SECONDS, 'logged_in', $tok35 );
+$comprobar( 'Ver como: la vista queda en ese navegador, no en los otros, y se anota en la auditoría a nombre del administrador',
+	true === $ini35 && $vig35 && $uid35 === $vig35->ID && null === $enOtro35
+	&& 1 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . Tablas::nombre( 'auditoria' ) . " WHERE accion = 'rol.ver_como' AND actor_user_id = 1 AND entidad_id = %d", $p35 ) ) // phpcs:ignore
+);
+
+update_user_meta( $uid35, \Pekokis\Asistencia\WordPress\Admin\Filtros::META, array( 'cargo' => 'Suyo' ) );
+$VC::mostrarComo( $vig35 );
+$GLOBALS['menu']    = array();
+$GLOBALS['submenu'] = array();
+\Pekokis\Asistencia\WordPress\Admin\Menu::menu();
+$slugs35 = array_column( $GLOBALS['submenu']['pka-dashboard'] ?? array(), 2 );
+$franja  = $dibujar( array( $VC, 'franja' ) );
+$comprobar( 'Ver como: sale el menú de esa persona, sin sueldos ni ajustes, y la franja dice de quién es la vista',
+	$VC::activo() && 1 === $VC::actor() && $uid35 === get_current_user_id() && ! current_user_can( 'manage_options' ) && ! current_user_can( $C::VER_SUELDOS )
+	&& in_array( 'pka-registros', $slugs35, true ) && in_array( 'pka-trabajadores', $slugs35, true ) && ! in_array( 'pka-dashboard', $slugs35, true ) && ! in_array( 'pka-ajustes', $slugs35, true ) && ! in_array( 'pka-sueldos', $slugs35, true )
+	&& str_contains( $franja, 'Mira Control' ) && str_contains( $franja, 'Control y personas' ) && str_contains( $franja, 'Salir de la vista' ),
+	wp_json_encode( $slugs35 )
+);
+$_GET = array( 'f' => '1', 'f_cargo' => 'Costura' );
+\Pekokis\Asistencia\WordPress\Admin\Filtros::actuales();
+$_GET = array();
+\Pekokis\Asistencia\WordPress\Auditoria::registrar( 'simulador.usar', 'registro', null, null, array( 'fecha' => $hoy ) );
+$ult35     = $wpdb->get_row( 'SELECT accion, actor_user_id FROM ' . Tablas::nombre( 'auditoria' ) . ' ORDER BY id DESC LIMIT 1', ARRAY_A ); // phpcs:ignore
+$dentro35  = $VC::iniciar( $uid35 );
+$nonce35   = preg_match( '/name="_wpnonce" value="([^"]+)"/', $franja, $mm35 ) ? $mm35[1] : '';
+$VC::restaurar();
+$comprobar( 'Ver como: no cambia los filtros de la persona, y nada queda en la auditoría a su nombre',
+	array( 'cargo' => 'Suyo' ) === get_user_meta( $uid35, \Pekokis\Asistencia\WordPress\Admin\Filtros::META, true ) && 'simulador.usar' === $ult35['accion'] && 1 === (int) $ult35['actor_user_id'] && $dentro35 instanceof WP_Error
+);
+$comprobar( 'Ver como: el botón de salir vale para el administrador, y al salir termina la vista',
+	1 === get_current_user_id() && ! $VC::activo() && false !== wp_verify_nonce( $nonce35, $VC::ACCION ) && ( $VC::terminar() ?? true ) && null === $VC::vigente()
+);
+$VC::iniciar( $uid35 );
+$s35 = $ses35->get( $tok35 );
+$s35['pka_ver_como']['hasta'] = time() - 1;
+$ses35->update( $tok35, $s35 );
+$vencida35 = $VC::vigente();
+$VC::iniciar( $uid35 );
+$htmlR35 = $dibujar( array( \Pekokis\Asistencia\WordPress\Admin\PantallaRoles::class, 'pintar' ) );
+$RO::quitar( $uid35 );
+$comprobar( 'Ver como: se acaba sola al vencer o si a la persona le quitan el acceso; el botón está en Roles y permisos',
+	null === $vencida35 && null === $VC::vigente() && ! isset( $ses35->get( $tok35 )['pka_ver_como'] ) && str_contains( $htmlR35, 'Ver el panel como Mira Control' )
+);
+$ses35->destroy( $tok35 );
+$ses35->destroy( $tokB );
+if ( null === $cookie35 ) {
+	unset( $_COOKIE[ LOGGED_IN_COOKIE ] );
+} else {
+	$_COOKIE[ LOGGED_IN_COOKIE ] = $cookie35;
+}
+delete_option( $RO::OPCION );
+wp_delete_user( $uid35 );
+Trabajadores::cesar( (int) $p35, $hoy, 'Prueba' );
 
 $comprobar( 'presencia por IP del taller', ( $_SERVER['REMOTE_ADDR'] = '203.0.113.10' ) && Presencia::enRedDelTaller() );
 

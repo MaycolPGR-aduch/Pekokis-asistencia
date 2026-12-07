@@ -37,6 +37,6 @@ final class Avisos {
 	}
 
 	private static function clave(): string {
-		return 'pka_avisos_' . get_current_user_id();
+		return 'pka_avisos_' . \Pekokis\Asistencia\WordPress\VerComo::actor();
 	}
 }

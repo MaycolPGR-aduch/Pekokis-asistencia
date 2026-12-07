@@ -84,6 +84,12 @@ final class Trabajadores {
 		$errores = ValidacionTrabajador::errores( $datos );
 		$tabla   = Tablas::nombre( 'trabajadores' );
 
+		// El enlace con su cuenta del panel es lo que impide que alguien apruebe sus propias marcas:
+		// solo lo cambia el administrador, y un formulario sin ese campo no lo borra.
+		if ( ! array_key_exists( 'user_id', $entrada ) || ! current_user_can( 'manage_options' ) ) {
+			$datos['user_id'] = null !== $id ? (int) ( self::buscar( $id )['user_id'] ?? 0 ) : 0;
+		}
+
 		// Con un rol por áreas: solo personas de sus áreas, y deben seguir en alguna de ellas.
 		if ( ( null !== $id && Alcance::fuera( $id ) ) || ( Alcance::limitado() && ! array_intersect( array_map( array( ValidacionTrabajador::class, 'claveArea' ), Alcance::areas() ), array_map( array( ValidacionTrabajador::class, 'claveArea' ), ValidacionTrabajador::areas( (string) $datos['area'] ) ) ) ) ) {
 			return new WP_Error( 'pka_alcance', 'Solo puedes registrar o editar personas de tus áreas: ' . implode( ', ', Alcance::areas() ) . '.' );

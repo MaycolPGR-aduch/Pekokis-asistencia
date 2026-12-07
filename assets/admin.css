@@ -74,6 +74,17 @@ body.pk-tema #collapse-button { color: var(--pk-muted); }
 /* Barra superior más sobria. */
 body.pk-tema #wpadminbar { background: var(--pk-verde); }
 
+/* "Ver como": la franja queda pegada debajo de la barra de WordPress. */
+body.pk-tema .pk-vercomo { top: 32px; margin: 0 0 12px -20px; }
+@media (max-width: 1024px) { body.pk-tema .pk-vercomo { margin-left: -12px; } }
+@media (max-width: 782px) { body.pk-tema .pk-vercomo { top: 46px; } }
+@media (max-width: 600px) {
+	/* Aquí la barra de WordPress no es fija y su hueco lo deja #wpbody: con la franja, va antes de ella. */
+	body.pk-tema .pk-vercomo { top: 0; margin-left: -10px; }
+	body.pk-vista #wpcontent { padding-top: 46px; }
+	body.pk-vista #wpbody { padding-top: 0; }
+}
+
 /* ---------- Página ---------- */
 
 body.pk-pagina,

@@ -42,6 +42,7 @@ final class Historial {
 		'rol.borrar'             => 'Rol borrado',
 		'rol.asignar'            => 'Rol asignado',
 		'rol.quitar'             => 'Acceso al panel quitado',
+		'rol.ver_como'           => 'Vio el panel como otra persona',
 		'area.crear'             => 'Área creada',
 		'area.renombrar'         => 'Área renombrada',
 		'area.unir'              => 'Áreas unidas',

@@ -39,12 +39,12 @@ final class PantallaSueldos {
 
 		$personas = Trabajadores::listar();
 		$hoy      = wp_date( 'Y-m-d', null, Ajustes::zona() );
-		$previo   = get_transient( 'pka_form_sueldos_' . get_current_user_id() );
+		$previo   = get_transient( 'pka_form_sueldos_' . \Pekokis\Asistencia\WordPress\VerComo::actor() );
 		$errores  = is_array( $previo ) ? $previo['errores'] : array();
 		$valores  = is_array( $previo ) ? $previo['valores'] : array();
 		$monto    = static fn( ?int $c ): string => null === $c ? '' : number_format( $c / 100, 2, '.', '' );
 
-		delete_transient( 'pka_form_sueldos_' . get_current_user_id() );
+		delete_transient( 'pka_form_sueldos_' . \Pekokis\Asistencia\WordPress\VerComo::actor() );
 		?>
 		<div class="wrap">
 			<?php Avisos::mostrar(); ?>
@@ -136,7 +136,7 @@ final class PantallaSueldos {
 		$r       = self::aplicar( $nuevos, $antes, $desde, $nota );
 
 		if ( $r['errores'] ) {
-			set_transient( 'pka_form_sueldos_' . get_current_user_id(), array( 'errores' => $r['errores'], 'valores' => array_map( static fn( $v ) => is_array( $v ) ? array_map( 'sanitize_text_field', $v ) : sanitize_text_field( (string) $v ), $nuevos ) + array( 'vigente_desde' => $desde, 'nota' => $nota ) ), 5 * MINUTE_IN_SECONDS );
+			set_transient( 'pka_form_sueldos_' . \Pekokis\Asistencia\WordPress\VerComo::actor(), array( 'errores' => $r['errores'], 'valores' => array_map( static fn( $v ) => is_array( $v ) ? array_map( 'sanitize_text_field', $v ) : sanitize_text_field( (string) $v ), $nuevos ) + array( 'vigente_desde' => $desde, 'nota' => $nota ) ), 5 * MINUTE_IN_SECONDS );
 			Avisos::agregar( 'error', esc_html( count( $r['errores'] ) . ( 1 === count( $r['errores'] ) ? ' persona tiene' : ' personas tienen' ) . ' datos por corregir.' . ( $r['guardados'] ? ' Las demás (' . $r['guardados'] . ') se guardaron.' : '' ) ) );
 		} elseif ( $r['guardados'] ) {
 			Avisos::agregar( 'success', esc_html( 'Listo: ' . $r['guardados'] . ( 1 === $r['guardados'] ? ' persona actualizada.' : ' personas actualizadas.' ) ) );
