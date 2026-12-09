@@ -3,7 +3,7 @@
 Este archivo lleva lo hecho, lo pendiente y la bitácora del proyecto. Se actualiza cada vez que avanzamos.
 El detalle técnico de cada punto está en [docs/plan-tecnico.md](docs/plan-tecnico.md).
 
-**Estado actual (09-12-2026):** en producción está la **0.33.4**; la **0.34.0** (página de ayuda y manual en Word) está lista para subir, con todo lo de las maquetas, los cambios pedidos por gerencia, roles y permisos, "Ver como", filtros, eventos, cambio de feriado y cumpleaños. Hay 4 trabajadores reales en prueba. **Siguiente:** el [plan de arranque](#plan-de-arranque-armado-el-03-12-2026), para empezar oficialmente el viernes 1 de enero de 2027.
+**Estado actual (09-12-2026):** en producción está la **0.34.0**, con la página de ayuda y el manual en Word, con todo lo de las maquetas, los cambios pedidos por gerencia, roles y permisos, "Ver como", filtros, eventos, cambio de feriado y cumpleaños. Hay 4 trabajadores reales en prueba. **Siguiente:** el [plan de arranque](#plan-de-arranque-armado-el-03-12-2026), para empezar oficialmente el viernes 1 de enero de 2027.
 
 **Estrategia:** primero un MVP con las fases 0 y 1 del plan (registro de asistencia funcionando y conforme a la norma). Después, mejoras por etapas según lo que opine gerencia.
 
@@ -58,8 +58,8 @@ El martes 8 y el miércoles 9 son feriado.
   - [x] 07-12: 0.33.0 subida por Maycol y verificada en producción. Trae "Ver como" y corrige el error del enlace: los perfiles de Reyna y de Marcos ya se pueden editar.
   - [x] 07-12: 0.33.1 subida por Maycol y verificada en producción. En Solicitudes y en el día de cada persona ya no salen los botones en lo propio.
 - [x] **Encender los avisos a gerencia.** Hecho el 09-12 con el OK de Maycol: **No llegó**, **Solicitud nueva de "olvidé marcar"** y **Jornada muy larga**. Llegan a admin1@pekokis.com; el resto sigue apagado.
-- [~] **Ayuda para el equipo (0.34.0, 09-12).** Página `asistencia.pekokis.com/ayuda/` con cómo usar todo y 29 preguntas frecuentes, y el mismo texto en Word (`documentos/asistencia/Manual-de-uso-Asistencia-Pekokis.docx`).
-  - [ ] (Maycol) Subir la 0.34.0 y que Claude la revise en producción (fila 57).
+- [x] **Ayuda para el equipo (0.34.0, 09-12).** Página `asistencia.pekokis.com/ayuda/` con cómo usar todo y 29 preguntas frecuentes, y el mismo texto en Word (`documentos/asistencia/Manual-de-uso-Asistencia-Pekokis.docx`).
+  - [x] 09-12: Maycol subió la 0.34.0 y Claude la revisó en producción (fila 57 ✔): la página, el buscador y los enlaces del panel, de la app y del celular.
   - [ ] Enviar el Word a RR.HH. y a gerencia, y el enlace de la ayuda a los trabajadores cuando activen su celular.
 - [ ] **Probar con un celular lo que falta:**
   - pedir un cambio de feriado y aprobarlo;
@@ -385,6 +385,7 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
   - de punta a punta, el flujo completo, con la sección 37 (ayuda) incluida;
   - en pantalla, en local, en celular y en computadora.
 - **Manual:** nueva sección "Ayuda para el equipo".
+- **En producción el 09-12:** Maycol la subió y Claude la revisó (fila 57 ✔).
 
 ### 09-12-2026 (noche, 2) — avisos encendidos y repaso del plan
 - **Modo de marcar:** en la Auditoría consta que Marcos lo cambió a "Solo WiFi del taller" el 09-12 a las 09:39. Sin la tablet, "WiFi y QR" no dejaba marcar a nadie. Maycol decidió dejarlo así para el piloto.
