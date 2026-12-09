@@ -49,7 +49,8 @@ El martes 8 y el miércoles 9 son feriado.
   - [x] 07-12: cuentas creadas. Reyna Gonzales (Control y personas), Marcos Gutierrez (Control, personas y sistema) y el administrador `admin1`.
   - [x] 07-12: `admin1` es la cuenta de gerencia (dicho por Maycol). No tiene perfil de trabajador; solo habría que enlazarla si esa persona llega a marcar asistencia.
   - [x] Subir la 0.33.2 y enlazar el usuario `admin` al perfil de Maycol (07-12, fila 54 de la guía de despliegue).
-  - [ ] **(Maycol) Subir la 0.33.3**, con el arreglo de "Hoy/Ayer" en "¿Olvidaste marcar algo?", antes del piloto del 15 (fila 55).
+  - [x] Subir la 0.33.3, con el arreglo de "Hoy/Ayer" en "¿Olvidaste marcar algo?" (09-12). En producción ya se ven la versión y el `app.js` nuevo.
+  - [ ] Verlo en un celular real: Maycol, desde su propia app (fila 55).
   - [x] 07-12: Reyna ya entró al panel y activó su huella o rostro en un Mac o iPad (se ve en la Auditoría).
   - [x] Que entre Marcos: el 07-12 a las 17:03 ya aprobó una solicitud de Reyna.
   - [ ] Que entre gerencia (`admin1`).
@@ -358,7 +359,7 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 - **Fallo encontrado (corregido en la 0.33.3, ver abajo):** en "¿Olvidaste marcar algo?", si la jornada de ayer sigue abierta, la app toma ese día como "Hoy" y el anterior como "Ayer", así que la solicitud cae un día antes. Es la fecha `fecha` de `Api.php`, que es el día de la jornada, y no la del reloj (`vistaOlvido` en `app.js`). Le pasó dos veces a Reyna: pidió 29/11 por 30/11, y 02/12 (08:00 y 20:00) por 03/12.
 - **Jornada de 17 h aprobada:** el 30/11 de Reyna va de 15:47 a 09:05 del 01/12, porque marcó el fin de jornada a la mañana siguiente. Marcos la aprobó hoy a las 09:47 y ahora cuenta 17 h, con madrugada. Seguramente salió a las 20:30, como pidió.
 - **Pendiente:** confirmar las horas con Marcos y Reyna; corregir sus días 27/11, 30/11 y 03/12 desde "Ver y corregir" y rechazar las 5 solicitudes con una respuesta; corregir el fallo de la app.
-- **0.33.3:** el servidor manda `olvido_dias`, con el hoy y el ayer del calendario (no del día de la jornada), y la app los muestra con su fecha: "Hoy, miércoles 9" y "Ayer, martes 8". Si la jornada de ayer quedó abierta, viene elegido ese día. Se probó en pantalla de celular con una persona de prueba local. 188 pruebas unitarias y 2 nuevas de punta a punta (todo el flujo funciona). Manual actualizado.
+- **0.33.3:** el servidor manda `olvido_dias`, con el hoy y el ayer del calendario (no del día de la jornada), y la app los muestra con su fecha: "Hoy, miércoles 9" y "Ayer, martes 8". Si la jornada de ayer quedó abierta, viene elegido ese día. Se probó en pantalla de celular con una persona de prueba local. 188 pruebas unitarias y 2 nuevas de punta a punta (todo el flujo funciona). Manual actualizado. En producción el 09-12: versión 0.33.3 y `app.js` con el arreglo; falta verlo en un celular real.
 
 ### 07-12-2026 (noche) — 0.33.2 en producción y `admin` enlazado
 - Maycol subió la 0.33.2. El perfil de Maycol quedó enlazado con `admin` y sin jefe; guardó sin error y la auditoría lo registró ("Íntegra").
