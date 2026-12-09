@@ -215,10 +215,17 @@ final class PantallaDia {
 					<?php
 					$momento = ( new DateTimeImmutable( $c['marcado_utc'], new DateTimeZone( 'UTC' ) ) )->setTimezone( $zona );
 					$motivo  = Motivos::porClave( $c['motivo_clave'] );
+					$choca   = Correcciones::problemaDe( $c );
 					?>
 					<tr>
 						<td><a href="<?php echo esc_url( self::url( (int) $c['trabajador_id'], Ajustes::diaLaboral()->de( $momento ) ) ); ?>"><?php echo esc_html( $c['apellidos'] . ', ' . $c['nombres'] ); ?></a></td>
-						<td><?php echo esc_html( $momento->format( 'd/m H:i' ) . ' · ' . ( 'entrada' === $c['tipo'] ? 'Entrada' : 'Salida · ' . ( $motivo ? $motivo->nombre : '' ) ) ); ?></td>
+						<td>
+							<?php echo esc_html( $momento->format( 'd/m H:i' ) . ' · ' . ( 'entrada' === $c['tipo'] ? 'Entrada' : 'Salida · ' . ( $motivo ? $motivo->nombre : '' ) ) ); ?>
+							<?php if ( null !== $choca ) : ?>
+								<br><span class="pk-txt-error">No cuadra con su día: <?php echo esc_html( $choca ); ?></span>
+								<a href="<?php echo esc_url( self::url( (int) $c['trabajador_id'], Ajustes::diaLaboral()->de( $momento ) ) ); ?>">Abrir su día</a>
+							<?php endif; ?>
+						</td>
 						<td><?php echo esc_html( $c['justificacion'] ); ?></td>
 						<td>
 							<?php if ( Trabajadores::esPropio( (int) $c['trabajador_id'] ) ) : ?>

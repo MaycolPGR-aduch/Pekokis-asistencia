@@ -1460,7 +1460,8 @@
 		mostrarPestanas( 'marcar' );
 		// Hoy y ayer del calendario, con la fecha a la vista (no los del día de la jornada:
 		// con la de ayer abierta, "Ayer" caía un día antes). Viene elegido el día de la jornada.
-		var fecha = el( 'select', { id: 'olvido-fecha' }, ( yo.olvido_dias || [ { fecha: yo.fecha, texto: 'Hoy', elegido: true } ] ).map( function ( d ) {
+		var dias = yo.olvido_dias || [ { fecha: yo.fecha, texto: 'Hoy', elegido: true, marcas: [], sugerida: '' } ];
+		var fecha = el( 'select', { id: 'olvido-fecha' }, dias.map( function ( d ) {
 			return el( 'option', { value: d.fecha, texto: d.texto, selected: d.elegido ? 'selected' : null } );
 		} ) );
 		var tipo = el( 'select', { id: 'olvido-tipo' }, yo.olvido.map( function ( o ) {
@@ -1470,8 +1471,30 @@
 		var filaMotivo = el( 'div', {}, [ el( 'label', { for: 'olvido-motivo', texto: 'Tipo de salida' } ), motivo ] );
 		var hora = el( 'input', { type: 'time', id: 'olvido-hora', required: 'required' } );
 		var detalle = el( 'textarea', { id: 'olvido-detalle', rows: '2', maxlength: '300', placeholder: 'Opcional' } );
+		// Las marcas que ya tiene ese día, para que vea qué falta antes de pedir.
+		var marcasDia = el( 'p', { class: 'ayuda nota-campo', id: 'olvido-marcas', 'aria-live': 'polite' } );
+		var tocoTipo = false;
 		var quePaso = '';
 		var estado = el( 'div', {} );
+
+		function diaElegido() {
+			return dias.filter( function ( d ) {
+				return d.fecha === fecha.value;
+			} )[ 0 ] || dias[ 0 ];
+		}
+
+		function mostrarDia() {
+			var d = diaElegido();
+			var marcas = d.marcas || [];
+			marcasDia.textContent = marcas.length ? 'Ese día tienes: ' + marcas.map( function ( m ) {
+				return m.hora + ' ' + m.texto + ( m.pedida ? ' (pedida)' : '' );
+			} ).join( ' · ' ) : 'Ese día no tienes marcas.';
+			// Mientras no elija otra, viene la marca que más probablemente falta.
+			if ( ! tocoTipo && d.sugerida && tipo.querySelector( 'option[value="' + d.sugerida + '"]' ) ) {
+				tipo.value = d.sugerida;
+				actualizarMotivos();
+			}
+		}
 
 		function actualizarMotivos() {
 			var opcion = yo.olvido.filter( function ( o ) {
@@ -1483,10 +1506,21 @@
 			filaMotivo.hidden = opcion.motivos.length < 2;
 		}
 
-		tipo.addEventListener( 'change', actualizarMotivos );
-		actualizarMotivos();
-
 		var enviar = boton( 'principal', 'Enviar a gerencia' );
+
+		tipo.addEventListener( 'change', function () {
+			tocoTipo = true;
+			actualizarMotivos();
+		} );
+		actualizarMotivos();
+		mostrarDia();
+		fecha.addEventListener( 'change', mostrarDia );
+		[ fecha, tipo, motivo, hora ].forEach( function ( campo ) {
+			campo.addEventListener( 'change', function () {
+				volverANormal( enviar, estado );
+			} );
+		} );
+
 		enviar.addEventListener( 'click', function () {
 			enviar.disabled = true;
 			enviarCorreccion( {
@@ -1495,6 +1529,7 @@
 				accion: tipo.value,
 				motivo: motivo.value || '',
 				justificacion: justificacion( quePaso, detalle.value ),
+				igual: '1' === enviar.dataset.igual,
 			}, estado, enviar, function () {
 				cargarYo();
 			} );
@@ -1504,7 +1539,7 @@
 			el( 'h1', {}, [ '¿Qué ', el( 'em', { texto: 'olvidaste' } ), '?' ] ),
 			el( 'p', { class: 'ayuda', texto: 'Para días anteriores, entra a Mis horas y toca el día.' } ),
 			el( 'div', { class: 'formulario' }, [
-				el( 'div', {}, [ el( 'label', { for: 'olvido-fecha', texto: 'Día' } ), fecha ] ),
+				el( 'div', {}, [ el( 'label', { for: 'olvido-fecha', texto: 'Día' } ), fecha, marcasDia ] ),
 				el( 'div', {}, [ el( 'label', { for: 'olvido-tipo', texto: 'Marca' } ), tipo ] ),
 				filaMotivo,
 				el( 'div', {}, [ el( 'label', { for: 'olvido-hora', texto: '¿A qué hora fue?' } ), hora ] ),
@@ -1537,6 +1572,12 @@
 			estado.replaceChildren( aviso( 'error', 'Elige qué pasó.' ) );
 			return;
 		}
+		// "Enviar igual" solo con un comentario: gerencia necesita saber qué marca quedó mal.
+		if ( datos.igual && -1 === datos.justificacion.indexOf( ': ' ) ) {
+			enviar.disabled = false;
+			estado.replaceChildren( aviso( 'error', 'Cuenta en el comentario qué pasó, por ejemplo qué marca tuya quedó mal.' ) );
+			return;
+		}
 		api( 'correcciones', datos ).then( function ( r ) {
 			pintar(
 				el( 'div', { class: 'centro' }, [
@@ -1552,8 +1593,28 @@
 				return;
 			}
 			enviar.disabled = false;
+			if ( 'pka_no_cuadra' === error.codigo ) {
+				// No cabe en su día: se le explica y, si una marca suya quedó mal, puede enviarla igual.
+				enviar.dataset.igual = '1';
+				enviar.textContent = 'Enviar igual a gerencia';
+				estado.replaceChildren(
+					aviso( 'espera', error.message ),
+					el( 'p', { class: 'ayuda', texto: 'Corrige el día, la marca o la hora. Si una marca tuya quedó mal, cuéntalo en el comentario y toca «Enviar igual a gerencia».' } )
+				);
+				return;
+			}
 			estado.replaceChildren( aviso( 'error', error.message ) );
 		} );
+	}
+
+	/** Si cambia algo del pedido después del aviso "no cuadra", se vuelve a revisar al enviar. */
+	function volverANormal( enviar, estado ) {
+		if ( '1' !== enviar.dataset.igual ) {
+			return;
+		}
+		delete enviar.dataset.igual;
+		enviar.textContent = 'Enviar a gerencia';
+		estado.replaceChildren();
 	}
 
 	// ---------- mis horas (T5 y T6) ----------
@@ -1730,6 +1791,9 @@
 		var estado = el( 'div', {} );
 		var enviar = boton( 'principal', 'Enviar a gerencia' );
 
+		hora.addEventListener( 'change', function () {
+			volverANormal( enviar, estado );
+		} );
 		enviar.addEventListener( 'click', function () {
 			if ( p.despues_de && hora.value && hora.value <= p.despues_de ) {
 				estado.replaceChildren( aviso( 'error', 'La salida tiene que ser después de las ' + p.despues_de + '.' ) );
@@ -1742,6 +1806,7 @@
 				accion: p.accion,
 				motivo: '',
 				justificacion: justificacion( quePaso, comentario.value ),
+				igual: '1' === enviar.dataset.igual,
 			}, estado, enviar, function () {
 				vistaHoras( r.mes );
 			} );

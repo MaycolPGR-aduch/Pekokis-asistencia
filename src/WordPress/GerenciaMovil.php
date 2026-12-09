@@ -447,6 +447,10 @@ final class GerenciaMovil {
 					<div><dt>Salida</dt><dd><?php echo esc_html( $h( $pasos[ PasosDelDia::SALIDA ] ) ); ?></dd></div>
 				</dl>
 				<div class="gm-pide"><span>Pide</span><b><?php echo esc_html( $pide ); ?></b><small><?php echo esc_html( (string) $c['justificacion'] ); ?></small></div>
+				<?php $choca = Correcciones::problemaDe( $c ); ?>
+				<?php if ( null !== $choca ) : ?>
+					<p class="gm-aviso">No cuadra con su día: <?php echo esc_html( $choca ); ?> Corrige el día desde la computadora («Ver y corregir») y luego rechaza esta solicitud con una respuesta.</p>
+				<?php endif; ?>
 				<?php if ( $propia ) : ?>
 					<p class="gm-aviso">Es tu propia solicitud: la decide otra persona con permiso.</p>
 					<?php return; ?>

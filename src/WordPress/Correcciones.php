@@ -9,6 +9,7 @@ use Pekokis\Asistencia\Nucleo\Marca;
 use Pekokis\Asistencia\Nucleo\MaquinaEstados;
 use Pekokis\Asistencia\Nucleo\PasosDelDia;
 use Pekokis\Asistencia\Nucleo\PruebaPresencia;
+use Pekokis\Asistencia\Nucleo\RevisionPedido;
 use Pekokis\Asistencia\Nucleo\TipoMarca;
 use Pekokis\Asistencia\Nucleo\ValidacionTrabajador;
 use WP_Error;
@@ -392,6 +393,58 @@ final class Correcciones {
 			'marcado_utc'   => $momento->format( 'Y-m-d H:i:s' ),
 			'justificacion' => mb_substr( sanitize_text_field( $justificacion ), 0, 500 ),
 		);
+	}
+
+	/**
+	 * Lo que no cuadra si el trabajador pide esta marca, en sus palabras (RevisionPedido).
+	 * Cuenta también lo que ya pidió para ese día. null si cabe o si los datos no son
+	 * válidos (de eso avisa solicitar()).
+	 */
+	public static function problemaAlPedir( int $trabajadorId, string $fecha, string $hora, Accion $accion, ?string $motivo ): ?string {
+		$momento   = self::momento( $fecha, $hora );
+		$motivoObj = Motivos::paraAccion( $accion, $motivo );
+
+		if ( $momento instanceof WP_Error || ( TipoMarca::SALIDA === $accion->tipo() && null === $motivoObj ) ) {
+			return null;
+		}
+
+		$dia = Ajustes::diaLaboral()->de( $momento );
+
+		return RevisionPedido::problema( Marcas::delDia( $trabajadorId, $dia ), self::pedidasDelDia( $trabajadorId, $dia ), new Marca( $accion->tipo(), $momento, $motivoObj ), Ajustes::zona() );
+	}
+
+	/**
+	 * Marcas que el trabajador pidió para ese día laboral y esperan respuesta.
+	 *
+	 * @return Marca[]
+	 */
+	public static function pedidasDelDia( int $trabajadorId, string $dia ): array {
+		global $wpdb;
+
+		$desde = ( new DateTimeImmutable( $dia . ' 00:00', Ajustes::zona() ) )->modify( '-1 day' )->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
+		$hasta = ( new DateTimeImmutable( $dia . ' 00:00', Ajustes::zona() ) )->modify( '+2 days' )->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
+		$filas = $wpdb->get_results( $wpdb->prepare( 'SELECT tipo, motivo_clave, marcado_utc FROM ' . Tablas::nombre( 'correcciones' ) . ' WHERE trabajador_id = %d AND estado = %s AND accion = %s AND marcado_utc >= %s AND marcado_utc < %s', $trabajadorId, self::PENDIENTE, self::AGREGAR, $desde, $hasta ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$salida = array();
+
+		foreach ( $filas as $f ) {
+			$momento = new DateTimeImmutable( $f['marcado_utc'], new DateTimeZone( 'UTC' ) );
+
+			if ( Ajustes::diaLaboral()->de( $momento ) === $dia && null !== TipoMarca::tryFrom( (string) $f['tipo'] ) ) {
+				$salida[] = new Marca( TipoMarca::from( $f['tipo'] ), $momento, Motivos::porClave( $f['motivo_clave'] ) );
+			}
+		}
+
+		return $salida;
+	}
+
+	/**
+	 * Para gerencia: por qué esta solicitud no se podría aprobar tal como está (la misma
+	 * revisión que hace aprobar()). null si se puede.
+	 *
+	 * @param array<string, mixed> $c Fila de pendientes().
+	 */
+	public static function problemaDe( array $c ): ?string {
+		return self::AGREGAR === ( $c['accion'] ?? '' ) && null !== TipoMarca::tryFrom( (string) ( $c['tipo'] ?? '' ) ) ? self::problemaAlAgregar( $c ) : null;
 	}
 
 	/** @param array<string, mixed> $c Corrección de tipo "agregar". */

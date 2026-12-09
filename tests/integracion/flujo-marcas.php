@@ -268,8 +268,16 @@ $comprobar( 'ayer aparece "sin marca de salida"', array( 'incompleto' ) === $tip
 [ , $id8 ] = $identificar();
 $comprobar( 'la app avisa que ayer no marcó salida', isset( $id8['ayer']['fecha'] ) && $ayer === $id8['ayer']['fecha'] );
 
-[ $st ] = $api( 'POST', 'correcciones', array( 'ticket' => $id8['ticket'], 'fecha' => $ayer, 'hora' => '10:00', 'accion' => 'entrada', 'justificacion' => 'Otra entrada' ) );
+[ $st, $r ] = $api( 'POST', 'correcciones', array( 'ticket' => $id8['ticket'], 'fecha' => $ayer, 'hora' => '10:00', 'accion' => 'entrada', 'justificacion' => 'Otra entrada' ) );
+$comprobar(
+	'al pedir una segunda entrada, el celular avisa que ya estaba dentro y no llega a gerencia',
+	422 === $st && 'pka_no_cuadra' === ( $r['code'] ?? '' ) && str_contains( (string) ( $r['message'] ?? '' ), 'ya estabas dentro' ) && ! empty( $r['data']['enviar_igual'] ) && array() === \Pekokis\Asistencia\WordPress\Correcciones::pendientes( null ),
+	wp_json_encode( $r )
+);
+[ $st ] = $api( 'POST', 'correcciones', array( 'ticket' => $id8['ticket'], 'fecha' => $ayer, 'hora' => '10:00', 'accion' => 'entrada', 'justificacion' => 'Otra entrada: la de las 9 no fue mía', 'igual' => true ) );
+$comprobar( 'si insiste con un comentario ("enviar igual"), llega a gerencia', 200 === $st );
 $mal = \Pekokis\Asistencia\WordPress\Correcciones::pendientes( null );
+$comprobar( 'y gerencia ve que no cuadra antes de tocar Aprobar', str_contains( (string) \Pekokis\Asistencia\WordPress\Correcciones::problemaDe( $mal[0] ), 'dos entradas seguidas' ) );
 $res = \Pekokis\Asistencia\WordPress\Correcciones::aprobar( (int) $mal[0]['id'], '' );
 $comprobar( 'no se aprueba una segunda entrada seguida', is_wp_error( $res ) && str_contains( $res->get_error_message(), 'dos entradas seguidas' ), is_wp_error( $res ) ? $res->get_error_message() : 'se aprobó' );
 $comprobar( 'se rechaza con nota', true === \Pekokis\Asistencia\WordPress\Correcciones::rechazar( (int) $mal[0]['id'], 'Ya tenía entrada' ) );
@@ -2246,6 +2254,45 @@ if ( null === $cookie35 ) {
 delete_option( $RO::OPCION );
 wp_delete_user( $uid35 );
 Trabajadores::cesar( (int) $p35, $hoy, 'Prueba' );
+
+// ---- 36. Revisar el día al pedir "olvidé marcar" (0.33.4): el caso de Marcos del 27/11.
+WP_CLI::line( '36. Revisar el día al pedir' );
+$p36    = (int) Trabajadores::guardar( array( 'dni' => '70000036', 'nombres' => 'Marco', 'apellidos' => 'Regreso', 'horario_id' => $horario ) );
+$ayer36 = $J0::ayer();
+$marcar36 = static function ( string $hora, \Pekokis\Asistencia\Nucleo\TipoMarca $tipo, ?string $motivo ) use ( $p36, $ayer36 ): void {
+	\Pekokis\Asistencia\WordPress\Marcas::registrar( array( 'trabajador_id' => $p36, 'tipo' => $tipo, 'motivo_clave' => $motivo, 'nota' => '', 'marcado' => new DateTimeImmutable( $ayer36 . ' ' . $hora, new DateTimeZone( 'America/Lima' ) ), 'prueba' => \Pekokis\Asistencia\Nucleo\PruebaPresencia::WIFI, 'requiere_revision' => false, 'dispositivo_id' => null, 'credencial_id' => null, 'pantalla_id' => null, 'origen' => 'trabajador' ) );
+};
+$marcar36( '11:51', \Pekokis\Asistencia\Nucleo\TipoMarca::ENTRADA, null );
+$marcar36( '14:03', \Pekokis\Asistencia\Nucleo\TipoMarca::SALIDA, 'refrigerio' );
+$marcar36( '22:20', \Pekokis\Asistencia\Nucleo\TipoMarca::ENTRADA, null );
+$marcar36( '22:20', \Pekokis\Asistencia\Nucleo\TipoMarca::SALIDA, 'fin_jornada' );
+$tk36   = \Pekokis\Asistencia\WordPress\Temporales::guardar( 'ticket', array( 'trabajador_id' => $p36, 'credencial_id' => 0, 'dispositivo_id' => null ), 300 );
+$pedir36 = static fn( array $datos ): array => $api( 'POST', 'correcciones', $datos + array( 'ticket' => $tk36, 'fecha' => $ayer36, 'justificacion' => 'Olvidé marcar' ) );
+
+[ $st, $r ] = $pedir36( array( 'hora' => '15:00', 'accion' => 'salida_refrigerio', 'motivo' => 'refrigerio' ) );
+$comprobar( 'regreso pedido como "Salida · Refrigerio": avisa que ya había salido a las 14:03 y sugiere el regreso', 422 === $st && str_contains( (string) $r['message'], 'ya habías salido' ) && str_contains( (string) $r['message'], '¿Querías marcar tu regreso?' ), wp_json_encode( $r ) );
+[ $st, $r ] = $pedir36( array( 'hora' => '14:00', 'accion' => 'salida_refrigerio', 'motivo' => 'refrigerio' ) );
+$comprobar( 'una salida que ya está a las 14:03: "no hace falta pedirla"', 422 === $st && str_contains( (string) $r['message'], 'no hace falta pedirla' ), wp_json_encode( $r ) );
+[ $st, $r ] = $pedir36( array( 'hora' => '15:00', 'accion' => 'entrada' ) );
+$comprobar( 'el regreso choca con la entrada de las 22:20 (la marcó al irse)', 422 === $st && str_contains( (string) $r['message'], 'de las 22:20' ), wp_json_encode( $r ) );
+[ $st ] = $pedir36( array( 'hora' => '15:00', 'accion' => 'entrada', 'igual' => true, 'justificacion' => 'Olvidé marcar: volví a las 15:00; lo de las 22:20 fue al irme' ) );
+$comprobar( 'con un comentario se envía igual', 200 === $st );
+[ $st, $r ] = $pedir36( array( 'hora' => '15:00', 'accion' => 'entrada' ) );
+$comprobar( 'pedirla otra vez: "Ya pediste esa marca"', 422 === $st && str_contains( (string) $r['message'], 'Ya pediste esa marca' ), wp_json_encode( $r ) );
+
+$dias36 = array_column( ( new ReflectionMethod( \Pekokis\Asistencia\WordPress\Api::class, 'estadoDe' ) )->invoke( null, $p36 )['olvido_dias'], null, 'fecha' );
+$m36    = $dias36[ $ayer36 ]['marcas'] ?? array();
+$comprobar(
+	'el formulario muestra las marcas de ese día, con lo pedido marcado como "pedida"',
+	5 === count( $m36 ) && '11:51' === $m36[0]['hora'] && 'Salida · Refrigerio' === $m36[1]['texto'] && $m36[2]['pedida'] && '15:00' === $m36[2]['hora'] && 'entrada' === $dias36[ $ayer36 ]['sugerida'],
+	wp_json_encode( $dias36 )
+);
+
+$sol36  = array_values( array_filter( \Pekokis\Asistencia\WordPress\Correcciones::pendientes( null ), static fn( array $c ): bool => (int) $c['trabajador_id'] === $p36 ) );
+$html36 = $dibujar( static fn() => \Pekokis\Asistencia\WordPress\Admin\PantallaDia::bandejas( null, $hoy ) );
+$comprobar( 'en Solicitudes, gerencia ve "No cuadra con su día" y el enlace para abrirlo', 1 === count( $sol36 ) && str_contains( $html36, 'No cuadra con su día' ) && str_contains( $html36, 'Abrir su día' ) );
+\Pekokis\Asistencia\WordPress\Correcciones::rechazar( (int) $sol36[0]['id'], 'Prueba' );
+Trabajadores::cesar( $p36, $hoy, 'Prueba' );
 
 $comprobar( 'presencia por IP del taller', ( $_SERVER['REMOTE_ADDR'] = '203.0.113.10' ) && Presencia::enRedDelTaller() );
 

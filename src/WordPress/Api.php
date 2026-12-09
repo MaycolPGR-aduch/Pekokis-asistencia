@@ -7,6 +7,7 @@ use DateTimeZone;
 use Pekokis\Asistencia\Nucleo\Accion;
 use Pekokis\Asistencia\Nucleo\Estado;
 use Pekokis\Asistencia\Nucleo\JornadaAbierta;
+use Pekokis\Asistencia\Nucleo\Marca;
 use Pekokis\Asistencia\Nucleo\RecordatorioCampana;
 use Pekokis\Asistencia\Nucleo\MaquinaEstados;
 use Pekokis\Asistencia\Nucleo\Motivo;
@@ -468,7 +469,7 @@ final class Api {
 			'fecha'    => $dia,
 			'ayer'     => self::pendienteAnterior( $trabajadorId, $dia ),
 			'olvido'   => self::opcionesCorreccion(),
-			'olvido_dias' => self::diasOlvido( $dia, $ahoraUtc ),
+			'olvido_dias' => self::diasOlvido( $trabajadorId, $dia, $ahoraUtc ),
 			'hoy'      => array_map(
 				static fn( $m ): array => array(
 					'hora'  => Marcas::horaLocal( $m->marcadoUtc ),
@@ -1059,9 +1060,12 @@ final class Api {
 	 * No salen del día de la jornada: si la de ayer sigue abierta, ese día es "Ayer" y no "Hoy".
 	 * Viene elegido el día de la jornada, el más probable cuando falta la salida.
 	 *
-	 * @return array<int, array{fecha: string, texto: string, elegido: bool}>
+	 * Cada día lleva sus marcas y lo ya pedido (para verlas en el formulario) y la marca que
+	 * más probablemente falta: la salida si quedó dentro, si no la entrada o el regreso.
+	 *
+	 * @return array<int, array{fecha: string, texto: string, elegido: bool, marcas: array<int, array{hora: string, texto: string, pedida: bool}>, sugerida: string}>
 	 */
-	private static function diasOlvido( string $jornada, DateTimeImmutable $ahora ): array {
+	private static function diasOlvido( int $trabajadorId, string $jornada, DateTimeImmutable $ahora ): array {
 		$zona  = Ajustes::zona();
 		$hoy   = $ahora->setTimezone( $zona )->format( 'Y-m-d' );
 		$dias  = array(
@@ -1077,10 +1081,31 @@ final class Api {
 				'fecha'   => (string) $fecha,
 				'texto'   => '' === $prefijo ? ucfirst( (string) $texto ) : $prefijo . $texto,
 				'elegido' => $fecha === $jornada,
-			);
+			) + self::marcasParaOlvido( $trabajadorId, (string) $fecha );
 		}
 
 		return $salida;
+	}
+
+	/**
+	 * @return array{marcas: array<int, array{hora: string, texto: string, pedida: bool}>, sugerida: string}
+	 */
+	private static function marcasParaOlvido( int $trabajadorId, string $dia ): array {
+		$marcas  = Marcas::delDia( $trabajadorId, $dia );
+		$pedidas = Correcciones::pedidasDelDia( $trabajadorId, $dia );
+		$todas   = MaquinaEstados::ordenar( array_merge( $marcas, $pedidas ) );
+
+		return array(
+			'marcas'   => array_map(
+				static fn( Marca $m ): array => array(
+					'hora'   => Marcas::horaLocal( $m->marcadoUtc ),
+					'texto'  => \Pekokis\Asistencia\Nucleo\RevisionPedido::etiqueta( $m ),
+					'pedida' => in_array( $m, $pedidas, true ),
+				),
+				$todas
+			),
+			'sugerida' => Estado::TRABAJANDO === MaquinaEstados::estadoActual( $todas ) ? Accion::FIN_JORNADA->value : Accion::ENTRADA->value,
+		);
 	}
 
 	/** "09:00:00" → "9:00". */
@@ -1232,6 +1257,16 @@ final class Api {
 
 		if ( null === $accion ) {
 			return new WP_Error( 'pka_accion', 'Elige qué marca olvidaste.', array( 'status' => 400 ) );
+		}
+
+		// Antes de enviar, ¿cabe en su día? Si no, se le explica y puede corregirlo. Si una marca
+		// suya quedó mal, lo cuenta en el comentario y la envía igual ("igual"): gerencia corrige el día.
+		if ( ! $peticion->get_param( 'igual' ) ) {
+			$problema = Correcciones::problemaAlPedir( (int) $t['id'], (string) $peticion->get_param( 'fecha' ), (string) $peticion->get_param( 'hora' ), $accion, (string) $peticion->get_param( 'motivo' ) );
+
+			if ( null !== $problema ) {
+				return new WP_Error( 'pka_no_cuadra', $problema, array( 'status' => 422, 'enviar_igual' => true ) );
+			}
 		}
 
 		$resultado = Correcciones::solicitar(
