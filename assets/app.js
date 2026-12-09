@@ -2201,6 +2201,7 @@
 					mostrarPestanas( 'perfil' );
 					vistaLiberar( vistaPerfil );
 				} ) : null,
+				el( 'p', {}, [ el( 'a', { href: config.ayuda, texto: 'Ayuda y preguntas frecuentes' } ) ] ),
 				el( 'p', {}, [ el( 'a', { href: config.privacidad, texto: 'Aviso de datos personales' } ) ] ),
 				boton( 'secundario', 'Cerrar sesión', function () {
 					api( 'yo/salir', {} ).then( function () {

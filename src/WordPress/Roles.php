@@ -105,7 +105,8 @@ final class Roles {
 	public static function pantallaPermitida( string $slug ): bool {
 		$rol = self::delUsuario( get_current_user_id() );
 
-		return null === $rol || in_array( $slug, self::pantallas( $rol ), true );
+		// La ayuda la ve cualquiera que entre al panel, tenga el rol que tenga.
+		return null === $rol || Ayuda::PANTALLA === $slug || in_array( $slug, self::pantallas( $rol ), true );
 	}
 
 	/** Dirección de la primera pantalla que puede ver el usuario actual. */

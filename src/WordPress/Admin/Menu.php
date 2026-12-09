@@ -86,6 +86,12 @@ final class Menu {
 		add_submenu_page( $p, 'Resumen del mes', 'Resumen del mes', Capacidades::VER_EQUIPO, PantallaResumen::SLUG, array( PantallaResumen::class, 'pintar' ) );
 		add_submenu_page( $p, 'Informes y exportación', 'Informes', Capacidades::EXPORTAR, PantallaExportar::SLUG, array( PantallaExportar::class, 'pintar' ) );
 		add_submenu_page( $p, 'Seguridad y reglas', 'Seguridad y reglas', Capacidades::AJUSTES, PantallaAjustes::SLUG, array( PantallaAjustes::class, 'pintar' ) );
+		$ayuda = add_submenu_page( $p, 'Ayuda', 'Ayuda', Capacidades::VER_EQUIPO, \Pekokis\Asistencia\WordPress\Ayuda::PANTALLA, '__return_null' );
+
+		if ( $ayuda ) {
+			// La ayuda es una página aparte (/ayuda/): la entrada del menú solo lleva allí.
+			add_action( 'load-' . $ayuda, array( \Pekokis\Asistencia\WordPress\Ayuda::class, 'irDesdeElPanel' ) );
+		}
 
 		if ( \Pekokis\Asistencia\WordPress\Roles::delUsuario( get_current_user_id() ) ) {
 			self::recortar();

@@ -889,6 +889,7 @@ final class GerenciaMovil {
 				array( 'Roles y permisos', $a( 'pka-roles' ), 'manage_options' ),
 			),
 			'Sistema'  => array(
+				array( 'Ayuda y preguntas frecuentes', Ayuda::url( 'gerencia' ), Capacidades::VER_EQUIPO ),
 				array( 'Avisos de campaña', PantallaAjustes::url( 'campana' ), Capacidades::AJUSTES ),
 				array( 'Seguridad y reglas', PantallaAjustes::url(), Capacidades::AJUSTES ),
 				array( 'Informes', $a( 'pka-exportar' ), Capacidades::EXPORTAR ),

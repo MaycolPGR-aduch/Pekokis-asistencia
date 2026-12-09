@@ -39,6 +39,7 @@ final class Riel {
 		'pka-resumen'      => 'dashicons-chart-bar',
 		'pka-exportar'     => 'dashicons-download',
 		'pka-ajustes'      => 'dashicons-admin-generic',
+		'pka-ayuda'        => 'dashicons-editor-help',
 	);
 
 	public static function registrar(): void {

@@ -2294,6 +2294,32 @@ $comprobar( 'en Solicitudes, gerencia ve "No cuadra con su día" y el enlace par
 \Pekokis\Asistencia\WordPress\Correcciones::rechazar( (int) $sol36[0]['id'], 'Prueba' );
 Trabajadores::cesar( $p36, $hoy, 'Prueba' );
 
+// ---- 37. Página de ayuda /ayuda/ (0.34.0).
+WP_CLI::line( '37. Ayuda' );
+$AY     = \Pekokis\Asistencia\WordPress\Ayuda::class;
+$c37    = $AY::contenido();
+$html37 = $AY::html();
+$doc37  = $AY::documento();
+$comprobar( 'el contenido de la ayuda se carga y no tiene problemas', isset( $c37['partes'] ) && array() === \Pekokis\Asistencia\Nucleo\ContenidoAyuda::problemas( $c37 ) );
+$comprobar(
+	'la página trae las tres partes, las preguntas frecuentes y el buscador',
+	str_contains( $html37, 'id="trabajador"' ) && str_contains( $html37, 'id="gerencia"' ) && str_contains( $html37, 'id="preguntas"' )
+	&& substr_count( $html37, 'class="ay-faq"' ) >= 20 && str_contains( $html37, 'id="ay-q"' )
+);
+$comprobar( 'las negritas se ven como negritas y nada queda con asteriscos', str_contains( $html37, '<strong>Marcar entrada</strong>' ) && ! str_contains( $html37, '**' ) );
+$comprobar( 'cada sección se abre por su enlace (#marcar) y se puede buscar', str_contains( $html37, '<details class="ay-sec" id="marcar" data-buscar="' ) && str_contains( $html37, 'href="#marcar"' ) );
+$comprobar( 'la página completa carga su estilo y su buscador, sin scripts en línea', str_contains( $doc37, 'ayuda.css' ) && str_contains( $doc37, 'ayuda.js' ) && ! preg_match( '/<script>(?!<\/script>)/', $doc37 ) );
+$comprobar( 'la entrada "Ayuda" del panel lleva a la parte de gerencia', str_ends_with( $AY::url( 'gerencia' ), '/ayuda/#gerencia' ) );
+$rol37 = $RO::guardar( array( 'nombre' => 'Solo hoy (ayuda)', 'modulos' => array( 'hoy' => 'si' ) ) );
+$u37   = wp_insert_user( array( 'user_login' => 'ayuda37_' . wp_rand( 1000, 9999 ), 'user_pass' => wp_generate_password(), 'user_email' => 'ayuda37@example.test' ) );
+$RO::asignar( (int) $u37, (string) $rol37 );
+wp_set_current_user( (int) $u37 );
+$comprobar( 'con un rol cualquiera, la ayuda se puede abrir (y lo que no es de su rol, no)', $RO::pantallaPermitida( $AY::PANTALLA ) && ! $RO::pantallaPermitida( 'pka-sueldos' ) );
+wp_set_current_user( 1 );
+$RO::quitar( (int) $u37 );
+require_once ABSPATH . 'wp-admin/includes/user.php';
+wp_delete_user( (int) $u37 );
+
 $comprobar( 'presencia por IP del taller', ( $_SERVER['REMOTE_ADDR'] = '203.0.113.10' ) && Presencia::enRedDelTaller() );
 
 // Deja los ajustes como estaban (la prueba cambia el aviso y el webhook).

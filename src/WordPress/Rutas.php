@@ -12,6 +12,7 @@ defined( 'ABSPATH' ) || exit;
  *   /activar/  Crear la passkey con el enlace de un solo uso.
  *   /pantalla/ La tablet de la entrada con el QR que cambia cada 30 segundos.
  *   /privacidad/ El aviso de datos personales, para leerlo cuando se quiera.
+ *   /ayuda/    Cómo usar el sistema y preguntas frecuentes (ver Ayuda).
  */
 final class Rutas {
 	private const VISTAS = array(
@@ -37,6 +38,10 @@ final class Rutas {
 			self::serviceWorker();
 		}
 
+		if ( Ayuda::RUTA === $ruta ) {
+			Ayuda::pintar();
+		}
+
 		$vista = self::VISTAS[ $ruta ] ?? null;
 
 		if ( null === $vista ) {
@@ -56,6 +61,7 @@ final class Rutas {
 			'inicio' => esc_url_raw( home_url( '/' ) ),
 			'sw'     => esc_url_raw( home_url( '/sw.js' ) ),
 			'privacidad' => esc_url_raw( home_url( '/privacidad/' ) ),
+			'ayuda'      => esc_url_raw( Ayuda::url() ),
 			'pase_segundos' => Presencia::segundosPase(),
 		);
 

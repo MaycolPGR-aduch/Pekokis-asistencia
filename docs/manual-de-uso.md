@@ -19,6 +19,12 @@ Hay dos lugares: la **app del trabajador**, en el celular, y el **panel de geren
 
 Nada se borra ni se edita a escondidas: cada marca queda guardada tal como se hizo, y cada corrección o aprobación queda en la **Auditoría** con el nombre de quien la hizo.
 
+## Ayuda para el equipo
+
+Desde la versión 0.34 hay una ayuda pensada para cualquier persona, sin palabras técnicas: **asistencia.pekokis.com/ayuda**. Tiene tres partes (*Lo básico*, *Para trabajadores* y *Para gerencia, RR.HH. y jefes*), 29 preguntas frecuentes y un buscador. Se abre desde el pie de la app, desde **Perfil → Ayuda y preguntas frecuentes**, desde **Sistema → Ayuda** en el panel y desde **Más** en el panel del celular. No hace falta entrar para leerla.
+
+La misma ayuda está en Word, para imprimirla o enviarla: **Manual-de-uso-Asistencia-Pekokis.docx**. La web y el Word salen del mismo texto, así que siempre dicen lo mismo. Este manual sigue siendo la guía completa para quien administra el sistema.
+
 ## Trabajador · la primera vez
 
 Cada persona registra **su propio celular, una sola vez**. Necesita Chrome (Android) o Safari (iPhone) y el celular con bloqueo de pantalla (huella, rostro o PIN). Un celular sirve para una sola persona.

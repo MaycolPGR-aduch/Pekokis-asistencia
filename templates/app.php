@@ -40,7 +40,7 @@ defined( 'ABSPATH' ) || exit;
 			<p class="cargando">Cargando…</p>
 		</main>
 		<?php if ( 'pantalla' !== $config['vista'] ) : ?>
-			<p class="pie-legal"><a href="<?php echo esc_url( home_url( '/privacidad/' ) ); ?>">Aviso de datos personales</a></p>
+			<p class="pie-legal"><a href="<?php echo esc_url( home_url( '/ayuda/' ) ); ?>">Ayuda</a> · <a href="<?php echo esc_url( home_url( '/privacidad/' ) ); ?>">Aviso de datos personales</a></p>
 		<?php endif; ?>
 		<nav class="tabs" id="pestanas" aria-label="Secciones" hidden></nav>
 	</div>

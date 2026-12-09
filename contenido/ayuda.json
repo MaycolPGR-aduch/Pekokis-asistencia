@@ -1,0 +1,750 @@
+{
+	"titulo": "Cómo usar la asistencia de Pekokis",
+	"intro": "Aquí está todo lo que necesitas para usar el sistema de asistencia del taller: cómo marcar desde tu celular y, si trabajas en gerencia, RR.HH. o como jefe, cómo revisar y corregir la asistencia y calcular los pagos.",
+	"actualizado": "Diciembre de 2026",
+	"partes": [
+		{
+			"id": "basico",
+			"titulo": "Lo básico",
+			"resumen": "Qué es el sistema, quién lo usa y las palabras que vas a ver.",
+			"secciones": [
+				{
+					"id": "que-es",
+					"titulo": "Qué es y quién lo usa",
+					"bloques": [
+						{ "tipo": "p", "texto": "El sistema registra a qué hora entras, sales y vuelves al taller. Con esas marcas calcula tus horas del mes. Gerencia las usa para revisar la asistencia y calcular los pagos." },
+						{ "tipo": "tabla", "columnas": [ "Quién", "Dónde entra", "Qué hace" ], "filas": [
+							[ "Trabajador", "La app en su celular: **asistencia.pekokis.com**", "Marca su entrada, sus salidas y su vuelta; ve sus horas; pide correcciones; envía su recibo por honorarios." ],
+							[ "Gerencia, RR.HH. y jefes", "El panel, en la computadora o en el celular", "Revisan la asistencia del día, aprueban solicitudes, corrigen días, ven informes y, si su rol lo permite, calculan los pagos." ]
+						] },
+						{ "tipo": "lista", "items": [
+							"Los trabajadores no usan usuario ni contraseña: entran con la huella, el rostro o el bloqueo de su propio celular.",
+							"En el panel, cada persona ve solo lo que su rol le permite.",
+							"Nada se borra a escondidas: cada marca se guarda tal como se hizo, y cada corrección o aprobación queda registrada con el nombre de quien la hizo."
+						] }
+					]
+				},
+				{
+					"id": "palabras",
+					"titulo": "Palabras que vas a ver",
+					"bloques": [
+						{ "tipo": "tabla", "columnas": [ "Palabra", "Qué significa" ], "filas": [
+							[ "Marca", "Cada vez que registras algo: tu entrada, tu salida a comer, tu vuelta, otra salida o tu salida final." ],
+							[ "Jornada", "Tu día de trabajo, desde la primera entrada hasta la salida final. Si pasa la medianoche, sigue contando como el día en que entraste." ],
+							[ "Tardanza", "Llegar más de 5 minutos después de tu hora de entrada." ],
+							[ "Falta", "Un día de trabajo sin ninguna marca y sin ausencia justificada." ],
+							[ "Día incompleto", "Un día al que le falta una marca, por ejemplo la salida." ],
+							[ "Ausencia justificada", "Un día que gerencia registró como permiso, vacaciones, descanso médico u otro motivo. No cuenta como falta." ],
+							[ "Solicitud", "Un pedido a gerencia: una marca que olvidaste o el cambio de un feriado." ],
+							[ "Honorario", "El pago fijo del mes, por recibo por honorarios." ],
+							[ "Hora extra", "El tiempo que trabajas después de completar las horas de tu horario." ]
+						] }
+					]
+				}
+			]
+		},
+		{
+			"id": "trabajador",
+			"titulo": "Para trabajadores",
+			"resumen": "La app en tu celular: registrarte, marcar, ver tus horas y enviar tu recibo.",
+			"secciones": [
+				{
+					"id": "primera-vez",
+					"titulo": "Registrar tu celular (la primera vez)",
+					"bloques": [
+						{ "tipo": "p", "texto": "Cada persona registra **su propio celular, una sola vez**. Un celular sirve para una sola persona." },
+						{ "tipo": "p", "texto": "**Necesitas:**" },
+						{ "tipo": "lista", "items": [
+							"Un celular Android con **Chrome** o un iPhone con **Safari**.",
+							"Que tu celular tenga bloqueo de pantalla: huella, rostro o PIN."
+						] },
+						{ "tipo": "p", "texto": "**Si gerencia te envió un enlace de activación** (por WhatsApp):" },
+						{ "tipo": "pasos", "items": [
+							"Ábrelo **en tu propio celular**. El enlace sirve una sola vez y vence en 24 horas.",
+							"Lee el aviso de datos personales y marca la casilla para aceptarlo.",
+							"Toca **Crear mi llave**. El celular te pide la huella, el rostro o tu PIN.",
+							"Listo: ya estás dentro y puedes marcar."
+						] },
+						{ "tipo": "p", "texto": "**Si no tienes enlace** (tienes que estar dentro del taller):" },
+						{ "tipo": "pasos", "items": [
+							"Abre **asistencia.pekokis.com** en tu celular y toca **Es mi primera vez**.",
+							"Llena tu nombre, tu celular o WhatsApp, tu DNI y tu cumpleaños, y acepta el aviso de datos.",
+							"Toca **Crear mi llave**. Verás **Registro enviado**.",
+							"Gerencia revisa y aprueba tu registro. Desde ese momento ya puedes entrar y marcar."
+						] },
+						{ "tipo": "nota", "texto": "Tu huella y tu rostro no se guardan en el sistema: se quedan en tu celular. El sistema solo comprueba que eres tú." }
+					]
+				},
+				{
+					"id": "instalar",
+					"titulo": "Tener la app en tu pantalla de inicio",
+					"bloques": [
+						{ "tipo": "p", "texto": "No hace falta descargar nada de la tienda de aplicaciones. Para tener el ícono a mano:" },
+						{ "tipo": "lista", "items": [
+							"**Android:** en Chrome, toca el menú ⋮ y luego **Instalar app** (o **Agregar a la pantalla principal**).",
+							"**iPhone:** en Safari, toca **Compartir** y luego **Agregar a inicio**."
+						] }
+					]
+				},
+				{
+					"id": "entrar",
+					"titulo": "Entrar a la app",
+					"bloques": [
+						{ "tipo": "pasos", "items": [
+							"Abre la app o entra a **asistencia.pekokis.com**.",
+							"Toca **Entrar con mi huella** y pon tu huella o tu rostro. Si creaste un PIN, también puedes tocar **Entrar con PIN**."
+						] },
+						{ "tipo": "lista", "items": [
+							"Desde cualquier lugar puedes entrar a ver tus horas, tu recibo y tu perfil.",
+							"Para **marcar** sí tienes que estar en el taller, y el celular te vuelve a pedir tu huella en cada marca.",
+							"Abajo hay cuatro pestañas: **Marcar**, **Mis horas**, **Mi recibo** y **Perfil**."
+						] }
+					]
+				},
+				{
+					"id": "marcar",
+					"titulo": "Marcar tu día",
+					"bloques": [
+						{ "tipo": "p", "texto": "En la pestaña **Marcar**, el botón grande siempre muestra lo que toca hacer ahora." },
+						{ "tipo": "pasos", "items": [
+							"Al llegar: **Marcar entrada**.",
+							"Al salir a almorzar: **Salir a comer**. Al regresar: **Volver de comer**.",
+							"Si sales por otra cosa (un encargo, una cita médica…): **Otra salida (encargo, salud…)**. Elige el motivo y, si quieres, escribe una nota. Al regresar: **Volver al taller**.",
+							"Al terminar el día: **Marcar salida**."
+						] },
+						{ "tipo": "lista", "items": [
+							"Si después de marcar tu salida vuelves a trabajar, aparece **Volví a trabajar: marcar entrada**.",
+							"Debajo, **Tu día** muestra tus marcas con su hora, cuánto llevas trabajado y cuánto te falta."
+						] },
+						{ "tipo": "p", "texto": "**Para marcar tienes que estar en el taller.** Arriba, la app te dice si puedes, por ejemplo: «Estás en el WiFi del taller · Puedes marcar»." },
+						{ "tipo": "lista", "items": [
+							"Conéctate al **WiFi del taller**. Con datos móviles no deja marcar.",
+							"Si la app te pide el QR, toca **Escanear el QR** y apunta a la pantalla de la entrada. En iPhone también puedes escribir el código de 6 números que sale debajo del QR."
+						] },
+						{ "tipo": "nota", "texto": "Si la app dice «Para marcar tienes que estar en el taller», conéctate al WiFi del taller y toca **Ya me conecté: revisar otra vez**." }
+					]
+				},
+				{
+					"id": "salidas",
+					"titulo": "Salidas durante el día",
+					"bloques": [
+						{ "tipo": "p", "texto": "Cuando sales del taller en medio del día, elige el motivo que corresponde. De eso depende si ese tiempo cuenta como trabajado." },
+						{ "tipo": "tabla", "columnas": [ "Motivo", "¿Cuenta como trabajado?", "¿Lo revisa gerencia?" ], "filas": [
+							[ "Refrigerio (comida)", "No", "No" ],
+							[ "Encargo de Pekokis", "Sí", "No" ],
+							[ "Personal o trámite", "No", "Sí" ],
+							[ "Salud o cita médica", "No", "Sí" ],
+							[ "Lactancia", "Sí", "No" ],
+							[ "Emergencia", "No", "Sí. Es la única salida que se puede marcar fuera del taller." ]
+						] },
+						{ "tipo": "lista", "items": [
+							"La comida cuenta como mínimo lo que dice tu horario (normalmente 60 minutos), aunque comas en menos tiempo.",
+							"Si no marcas la comida, se descuentan 60 minutos de tu día."
+						] }
+					]
+				},
+				{
+					"id": "tardanzas",
+					"titulo": "Si llegas tarde",
+					"bloques": [
+						{ "tipo": "lista", "items": [
+							"Es tardanza si marcas tu entrada **más de 5 minutos** después de tu hora de entrada.",
+							"Al marcar, la app te muestra un aviso con los minutos de tardanza.",
+							"Las tardanzas se van sumando: en la **2.ª** y en la **3.ª** se registra una amonestación, y desde la **4.ª** tienes que conversar con gerencia.",
+							"Solo gerencia puede justificar una tardanza o volver el conteo a cero."
+						] }
+					]
+				},
+				{
+					"id": "olvido",
+					"titulo": "Si te olvidaste de marcar",
+					"bloques": [
+						{ "tipo": "p", "texto": "En la pestaña **Marcar**, toca **¿Olvidaste marcar algo?**" },
+						{ "tipo": "pasos", "items": [
+							"Elige el **día**. Cada día dice su fecha, por ejemplo «Ayer, martes 8».",
+							"Debajo verás las marcas que ya tienes ese día. La app te sugiere la que probablemente falta.",
+							"Elige la **marca que falta**, pon la **hora** y escribe un comentario.",
+							"Toca **Enviar a gerencia**."
+						] },
+						{ "tipo": "lista", "items": [
+							"La marca cuenta **recién cuando gerencia la aprueba**. La respuesta la ves en **Mis horas**, al tocar ese día.",
+							"Antes de enviar, la app revisa que la marca cuadre con tu día. Si no cuadra (por ejemplo, pides una salida cuando a esa hora ya habías salido), te explica qué pasa y qué quisiste pedir.",
+							"Si una marca tuya quedó mal y por eso no cuadra, cuéntalo en el comentario y toca **Enviar igual a gerencia**.",
+							"Si ayer no marcaste tu salida, al abrir la app te lo recuerda con **Salí ayer y olvidé marcar**.",
+							"Para días más antiguos, entra a **Mis horas**, toca el día y luego **Pedir corrección**."
+						] },
+						{ "tipo": "nota", "texto": "Fíjate en la hora: las 8 de la noche son las **20:00**, no las 08:00." }
+					]
+				},
+				{
+					"id": "mis-horas",
+					"titulo": "Mis horas",
+					"bloques": [
+						{ "tipo": "lista", "items": [
+							"El calendario del mes con colores: días completos, incompletos, faltas, feriados y descansos.",
+							"Arriba, tus horas trabajadas, tus días completos y tus horas extra del mes. Con ‹ › cambias de mes.",
+							"Toca un día para ver sus marcas. Si falta una o hay un error, toca **Pedir corrección**.",
+							"En ese mismo día ves la respuesta de gerencia: aprobada, aprobada con otra hora o rechazada."
+						] }
+					]
+				},
+				{
+					"id": "recibo",
+					"titulo": "Mi recibo",
+					"bloques": [
+						{ "tipo": "p", "texto": "Si cobras por recibo por honorarios, cada mes lo envías desde aquí." },
+						{ "tipo": "pasos", "items": [
+							"Cuando cierra el mes, aparece el mes para enviar.",
+							"Escribe el **número del recibo** (serie y número, por ejemplo E001-482) y el **monto** en soles.",
+							"Adjunta el **PDF** del recibo.",
+							"Toca **Enviar recibo**."
+						] },
+						{ "tipo": "lista", "items": [
+							"Mientras gerencia no lo revise, puedes tocar **Anular envío** si te equivocaste.",
+							"Gerencia lo marca como **Recibido** o lo **Observa** con un comentario. Si lo observa, corrígelo y vuelve a enviarlo."
+						] },
+						{ "tipo": "p", "texto": "**Constancia de retención** (debajo de los meses): si tienes la constancia de suspensión de retenciones de 4.ª categoría o el documento de 5.ª categoría, súbela en PDF, con su número (opcional) y hasta cuándo vale. Gerencia la revisa igual que el recibo. Desde 30 días antes de que venza, la app te avisa que subas la nueva." }
+					]
+				},
+				{
+					"id": "perfil",
+					"titulo": "Perfil",
+					"bloques": [
+						{ "tipo": "lista", "items": [
+							"**Tus datos.** El DNI se ve al tocar **Ver**. Si algún dato está mal, pídele a RR.HH. que lo corrija.",
+							"**PIN de ingreso:** crea o cambia un PIN de 6 números para abrir la app si tu huella no funciona. Para marcar se sigue usando la huella. Con 5 intentos equivocados se bloquea 15 minutos.",
+							"**Cumpleaños:** el calendario del mes con los cumpleaños de tus compañeros (solo el día, sin el año). La casilla **Mostrar mi cumpleaños a mis compañeros** viene marcada; si la desmarcas, solo lo ve gerencia. El día de tu cumpleaños, la app te saluda.",
+							"**Usar un feriado otro día:** para trabajar un feriado y descansar otro día (ver la sección siguiente).",
+							"**Liberar este celular:** si vas a vender, regalar o dejar de usar este celular, pídelo aquí y gerencia lo aprueba.",
+							"**Aviso de datos personales:** cómo se usan tus datos.",
+							"**Cerrar sesión.**"
+						] }
+					]
+				},
+				{
+					"id": "feriado",
+					"titulo": "Trabajar un feriado y descansar otro día",
+					"bloques": [
+						{ "tipo": "pasos", "items": [
+							"En **Perfil**, toca **Usar un feriado otro día**.",
+							"Elige el feriado que vas a trabajar y el día que vas a descansar (completo). Puedes dejar una nota.",
+							"Envíalo **antes** del feriado. Gerencia lo aprueba o lo rechaza."
+						] },
+						{ "tipo": "lista", "items": [
+							"Ahí mismo ves el estado de cada pedido, y puedes tocar **Cancelar pedido** mientras no lo revisen.",
+							"Si se aprueba, ese feriado trabajas como un día normal y el día que elegiste es tu feriado."
+						] }
+					]
+				},
+				{
+					"id": "cambio-celular",
+					"titulo": "Si cambias o pierdes tu celular",
+					"bloques": [
+						{ "tipo": "pasos", "items": [
+							"En el celular nuevo, **dentro del taller**, abre asistencia.pekokis.com y toca **Cambié de celular**.",
+							"Busca tu nombre, confirma tu DNI y tu cumpleaños, y crea tu llave nueva.",
+							"Mientras gerencia aprueba el cambio, sigue marcando con tu celular anterior. Después, el anterior ya no entra."
+						] },
+						{ "tipo": "nota", "texto": "Si perdiste tu celular o no tienes tu cumpleaños registrado, avisa a gerencia: te enviará un enlace de activación nuevo. Tus horas y tus datos no se pierden." }
+					]
+				}
+			]
+		},
+		{
+			"id": "gerencia",
+			"titulo": "Para gerencia, RR.HH. y jefes",
+			"resumen": "El panel: revisar el día, aprobar solicitudes, corregir, ver informes y calcular los pagos.",
+			"secciones": [
+				{
+					"id": "entrar-panel",
+					"titulo": "Entrar al panel",
+					"bloques": [
+						{ "tipo": "lista", "items": [
+							"**En la computadora:** entra a **asistencia.pekokis.com/wp-admin** con tu usuario y tu contraseña. El menú **Asistencia** está a la izquierda.",
+							"**En el celular:** entra a **asistencia.pekokis.com/gerencia/**. Es una versión hecha para el celular, con los mismos datos.",
+							"**En una tablet:** el menú es una barra de íconos a la izquierda. Toca el logo de arriba para ver los nombres.",
+							"Después de 5 intentos fallidos, el acceso se bloquea 15 minutos. Si olvidaste tu contraseña, pídele al administrador que la cambie."
+						] },
+						{ "tipo": "p", "texto": "**Entrar con huella o rostro, sin escribir la contraseña:**" },
+						{ "tipo": "pasos", "items": [
+							"Entra una vez con tu contraseña desde el equipo que vas a usar.",
+							"Ve a tu **Perfil** (arriba a la derecha; en el celular, **Más → Entrar con huella o rostro**) y toca **Activar huella o rostro en este equipo**.",
+							"La próxima vez, en la página de acceso, toca **Entrar con huella o rostro**."
+						] },
+						{ "tipo": "nota", "texto": "Cada persona ve solo las pantallas y las personas de su rol. Si no encuentras una pantalla, es porque tu rol no la incluye: pídesela al administrador." }
+					]
+				},
+				{
+					"id": "menu",
+					"titulo": "Cómo está ordenado el menú",
+					"bloques": [
+						{ "tipo": "tabla", "columnas": [ "Grupo", "Pantallas", "Para qué" ], "filas": [
+							[ "Arriba", "Dashboard, Asistencia de hoy, Cumpleaños", "Cómo va el día y qué hay pendiente." ],
+							[ "Control", "Solicitudes, Registros y revisión, Informe por persona, Horarios, Feriados, Ausencias, Eventos, Auditoría", "Revisar y corregir la asistencia." ],
+							[ "Pagos", "Sueldos y tarifas, Contabilidad de horas, Calculadora de pagos, Simulador de pagos, Recibos por honorarios", "Calcular y registrar los pagos." ],
+							[ "Personas", "Perfiles, Áreas, Celulares, Roles y permisos", "Las personas, sus celulares y quién entra al panel." ],
+							[ "Sistema", "Resumen del mes, Informes, Seguridad y reglas, Ayuda", "Informes, descargas, reglas del sistema y esta ayuda." ]
+						] }
+					]
+				},
+				{
+					"id": "rutina",
+					"titulo": "La revisión de cada día (unos 10 minutos)",
+					"bloques": [
+						{ "tipo": "pasos", "items": [
+							"Abre el **Dashboard** y mira **Requiere tu atención**.",
+							"Resuelve lo del día anterior: salidas sin marcar, faltas y solicitudes de «olvidé marcar».",
+							"Revisa en **Asistencia de hoy** quién llegó y quién no."
+						] },
+						{ "tipo": "nota", "texto": "Mientras más rápido se resuelve cada día, más fácil es: la persona todavía se acuerda de a qué hora salió." }
+					]
+				},
+				{
+					"id": "dashboard",
+					"titulo": "Dashboard",
+					"bloques": [
+						{ "tipo": "lista", "items": [
+							"Cuatro cifras del día: en el taller, llegaron tarde, sin marcar y solicitudes por decidir.",
+							"**Horas por día del mes:** una barra por día, con las horas normales y las extra encima. Al pasar el mouse por una barra ves el total del día. Un día sin salida marcada sale bajo hasta que se corrige.",
+							"**Requiere tu atención:** lo pendiente (ausentes, solicitudes, marcas por revisar, recibos, constancias, celulares por aprobar, la pantalla del QR sin conexión), cada uno con un botón para ir a resolverlo.",
+							"Los cumpleaños de los próximos 7 días."
+						] }
+					]
+				},
+				{
+					"id": "hoy",
+					"titulo": "Asistencia de hoy",
+					"bloques": [
+						{ "tipo": "lista", "items": [
+							"Una fila por persona con su situación: en el taller, sin marcar, llegó tarde, en comida, fuera, terminó o ausencia justificada.",
+							"Si alguien llegó tarde, junto a la hora se ve qué número de tardanza es.",
+							"Las pestañas de arriba filtran por situación, cada una con su número.",
+							"La pantalla se actualiza sola cada minuto."
+						] }
+					]
+				},
+				{
+					"id": "solicitudes",
+					"titulo": "Solicitudes",
+					"bloques": [
+						{ "tipo": "p", "texto": "El número junto a **Solicitudes** en el menú dice cuántas esperan respuesta." },
+						{ "tipo": "p", "texto": "**«Olvidé marcar» y correcciones.** Cada una se resuelve de una de estas tres formas, con una respuesta opcional que la persona ve en su app:" },
+						{ "tipo": "lista", "items": [
+							"**Aprobar tal como se pidió.**",
+							"**Aprobar con otra hora**, si la hora pedida no es la correcta.",
+							"**Rechazar.**"
+						] },
+						{ "tipo": "aviso", "texto": "Si una solicitud sale en rojo **No cuadra con su día**, no se puede aprobar tal cual. Toca **Abrir su día**, corrige ahí el día y después rechaza la solicitud con una respuesta." },
+						{ "tipo": "p", "texto": "**Marcas por revisar:** salidas por emergencia, trámite personal o salud, marcas en las que no se comprobó que la persona estaba en el taller y jornadas de más de 16 horas. Se aprueban o se rechazan." },
+						{ "tipo": "p", "texto": "**Cambios de feriado** (al final): pedidos de trabajar un feriado y descansar otro día. Se aprueban o se rechazan con un motivo. Los aprobados que todavía no pasan se pueden anular." },
+						{ "tipo": "nota", "texto": "Nadie puede aprobar lo suyo: en tus propias solicitudes, en lugar de los botones, dice que las decide otra persona." }
+					]
+				},
+				{
+					"id": "registros",
+					"titulo": "Registros y revisión: ver y corregir un día",
+					"bloques": [
+						{ "tipo": "lista", "items": [
+							"Todos los días de todas las personas, con los incompletos primero. Puedes filtrar por persona, fechas y estado.",
+							"**Editar** una marca cambia su hora, por ejemplo si marcó tarde por error."
+						] },
+						{ "tipo": "p", "texto": "Al abrir el día de una persona ves sus marcas en orden, sus horas y lo que falta. Ahí puedes:" },
+						{ "tipo": "lista", "items": [
+							"**Registrar marca manual:** agregar la marca que faltó (por ejemplo, la salida), con su hora.",
+							"**Anular** una marca hecha por error.",
+							"**Justificar falta**, si el día era falta y hubo un motivo."
+						] },
+						{ "tipo": "nota", "texto": "Todo cambio pide un **motivo**. Queda registrado con tu nombre, y la persona lo ve en su app. Tus propias marcas no las puedes corregir: lo hace otra persona." }
+					]
+				},
+				{
+					"id": "informe-persona",
+					"titulo": "Informe por persona",
+					"bloques": [
+						{ "tipo": "pasos", "items": [
+							"Elige a la persona y el mes, y toca **Ver informe**.",
+							"Verás su calendario y el detalle de cada día.",
+							"Si lo necesitas, usa **Descargar Excel** o **Imprimir o guardar PDF**."
+						] }
+					]
+				},
+				{
+					"id": "tardanzas-gerencia",
+					"titulo": "Tardanzas",
+					"bloques": [
+						{ "tipo": "p", "texto": "Están en la ficha de cada persona, pestaña **Tardanzas**." },
+						{ "tipo": "lista", "items": [
+							"El conteo de tardanzas, las amonestaciones y el historial (fecha, hora de llegada y minutos tarde).",
+							"**Justificar** una tardanza, con un motivo: deja de contar para las amonestaciones.",
+							"**Reiniciar conteo**, con un motivo (por ejemplo, después de conversar con la persona): vuelve a cero, pero el historial se conserva.",
+							"Desde la 4.ª tardanza, el Dashboard avisa que la persona debe conversar con gerencia."
+						] },
+						{ "tipo": "nota", "texto": "Justificar una tardanza no le devuelve los minutos. Si quieres que esos minutos cuenten como trabajados, usa **Ajustar las horas de un día** en Contabilidad de horas." }
+					]
+				},
+				{
+					"id": "faltas",
+					"titulo": "Faltas y tardanzas: cómo se subsanan",
+					"bloques": [
+						{ "tipo": "tabla", "columnas": [ "Qué pasó", "Qué hacer", "Dónde" ], "filas": [
+							[ "Vino pero no marcó, o marcó mal", "Aprobar su «olvidé marcar», o corregir el día", "Solicitudes, o Registros y revisión" ],
+							[ "Faltó con motivo (salud, permiso, vacaciones)", "Justificar la falta o registrar la ausencia", "Registros y revisión, o Ausencias" ],
+							[ "Llegó tarde por un motivo válido", "Justificar la tardanza", "Ficha de la persona → Tardanzas" ],
+							[ "Hay que reconocerle horas", "Ajustar las horas de ese día", "Contabilidad de horas" ],
+							[ "Fue a un evento de Pekokis", "Registrar el evento", "Eventos" ]
+						] },
+						{ "tipo": "lista", "items": [
+							"Las faltas y las tardanzas **no se descuentan solas** del honorario: solo quedan registradas. Si gerencia decide descontar algo, se registra un **Descuento** en la ficha de la persona.",
+							"Subsanar nunca baja el pago. Un día justificado cuenta como cumplido para la semana, y eso puede devolverle al sábado la tarifa extra."
+						] }
+					]
+				},
+				{
+					"id": "horarios",
+					"titulo": "Horarios",
+					"bloques": [
+						{ "tipo": "lista", "items": [
+							"**Por persona:** el horario de cada uno en la semana (‹ › cambia de semana). Ahí cambias su horario de siempre, con un motivo.",
+							"**+ Cambio por un día o un periodo:** un horario distinto para ciertos días (por ejemplo, un sábado de 9:00 a 14:00) o un día libre. Cuenta para las tardanzas y las horas, y se puede anular con un motivo.",
+							"**Horarios base:** los horarios tipo, con sus días, entrada, salida, comida y tolerancia. El de siempre es de 9:00 a 19:30."
+						] }
+					]
+				},
+				{
+					"id": "feriados",
+					"titulo": "Feriados",
+					"bloques": [
+						{ "tipo": "lista", "items": [
+							"La tabla del año con cada feriado, su tipo (nacional o del taller) y si ya pasó.",
+							"**+ Agregar feriado** suma un día del taller. **Editar** cambia el nombre o el tipo, o lo quita.",
+							"Quien trabaja un feriado cobra esas horas con su tarifa de feriado."
+						] }
+					]
+				},
+				{
+					"id": "ausencias",
+					"titulo": "Ausencias",
+					"bloques": [
+						{ "tipo": "p", "texto": "Para registrar una falta justificada, vacaciones, descanso médico, licencia, permiso u otra ausencia justificada." },
+						{ "tipo": "pasos", "items": [
+							"Elige a la persona, el tipo de ausencia y desde y hasta qué día.",
+							"Agrega una nota si hace falta y toca **Registrar ausencia**."
+						] },
+						{ "tipo": "lista", "items": [
+							"Esos días salen como **Ausencia justificada** en Asistencia de hoy y en la app de la persona. No cuentan como falta.",
+							"Se puede **Anular** con un motivo.",
+							"Nadie registra sus propias ausencias."
+						] }
+					]
+				},
+				{
+					"id": "eventos",
+					"titulo": "Eventos",
+					"bloques": [
+						{ "tipo": "p", "texto": "Para los días de un evento de Pekokis (una feria, una capacitación, una salida) en que no se puede marcar a la hora. Lo registra el administrador." },
+						{ "tipo": "pasos", "items": [
+							"Antes del evento, toca **+ Nuevo evento**.",
+							"Pon el nombre, la fecha, el horario del evento y los minutos de comida.",
+							"Elige quiénes van: un área entera o personas sueltas."
+						] },
+						{ "tipo": "lista", "items": [
+							"Ese día, para quienes van, la jornada cuenta como trabajada según su horario: sin tardanza ni descuento de comida.",
+							"Si el evento cae en su día libre (sábado, domingo o feriado), se pagan las horas del evento menos la comida, como las de ese día.",
+							"Un evento se puede **Anular** con un motivo; entonces vuelven a contar las marcas reales."
+						] }
+					]
+				},
+				{
+					"id": "celulares",
+					"titulo": "Celulares",
+					"bloques": [
+						{ "tipo": "lista", "items": [
+							"**Esperando aprobación:** registros nuevos, cambios de celular y pedidos de liberar. Se resuelven con **Aprobar** o **Rechazar**.",
+							"**Celular de cada persona:** qué equipo usa y desde cuándo. **Liberar celular** lo deja sin acceso; la persona tendrá que registrar otro en el taller. Sus datos y sus horas no se pierden."
+						] },
+						{ "tipo": "p", "texto": "**Enlace de activación** (para quien registra su celular por primera vez, lo perdió o vuelve a trabajar):" },
+						{ "tipo": "pasos", "items": [
+							"En **Perfiles**, abre a la persona → pestaña **Celular** → **Enlace de activación**.",
+							"Cópialo y envíaselo por WhatsApp. Vence en 24 horas, sirve una sola vez y no se vuelve a mostrar."
+						] }
+					]
+				},
+				{
+					"id": "perfiles",
+					"titulo": "Perfiles y áreas",
+					"bloques": [
+						{ "tipo": "lista", "items": [
+							"**+ Nuevo trabajador:** nombre, DNI, cumpleaños, teléfono, horario, áreas y honorario. Con el cumpleaños registrado, la persona puede activar su celular sola en el taller.",
+							"La **ficha** de cada persona tiene pestañas: Resumen, Asistencia, Pagos y recibos, Tardanzas, Celular y Cambios. El DNI se ve con **Mostrar**.",
+							"Una persona puede estar en **varias áreas**.",
+							"**Cesar:** cuando alguien deja de trabajar. Su celular se desactiva y su historial se conserva; pasa a la pestaña **Cesados**. Las personas no se borran: sus marcas y sus pagos son registro laboral.",
+							"**Reincorporar:** para quien vuelve a trabajar, o si el cese fue un error. Se pone el día en que vuelve y el motivo, y después se le envía un enlace de activación."
+						] },
+						{ "tipo": "p", "texto": "**Áreas** (Personas → Áreas): **+ Crear área**, **Renombrar** (cambia en todos los perfiles), **Unir con otra** (junta dos áreas escritas distinto) y **Archivar** (solo si nadie activo la tiene; se puede reactivar)." }
+					]
+				},
+				{
+					"id": "cumpleanos",
+					"titulo": "Cumpleaños",
+					"bloques": [
+						{ "tipo": "lista", "items": [
+							"El calendario del mes con los cumpleaños, con ‹ › para cambiar de mes.",
+							"Quien ocultó el suyo a sus compañeros aparece igual, con la marca «oculto»."
+						] }
+					]
+				},
+				{
+					"id": "calculo",
+					"titulo": "Cómo se calcula el pago",
+					"bloques": [
+						{ "tipo": "p", "texto": "El pago del mes es el **honorario mensual** más las **horas adicionales** por su tarifa, menos los **descuentos**. Las horas salen solas de las marcas: no se escriben a mano." },
+						{ "tipo": "tabla", "columnas": [ "Concepto", "Cómo se cuenta" ], "filas": [
+							[ "Horario de lunes a viernes", "Primero se completan las horas del horario. Si llegó tarde o salió antes, ese tiempo se cubre con lo que se quedó después de su salida." ],
+							[ "Hora extra", "Lo que sobra después de completar el horario. Después de la salida cuenta por minutos; antes de la entrada, solo horas completas." ],
+							[ "Comida", "Cuenta como mínimo lo de su horario (60 minutos). Si no la marcó, se descuentan 60 minutos." ],
+							[ "Sábado", "Con la tarifa extra si de lunes a viernes completó las horas de su horario; si no, a valor hora. Los feriados y los días justificados cuentan como cumplidos." ],
+							[ "Domingo y feriado", "Todas las horas de ese día, con su tarifa." ],
+							[ "Madrugada", "Lo trabajado entre las 00:00 y las 6:00, a valor hora × 1,5." ],
+							[ "Valor hora", "El honorario mensual dividido entre 192." ]
+						] },
+						{ "tipo": "lista", "items": [
+							"Las faltas y las tardanzas **no se descuentan solas**: solo quedan registradas.",
+							"Si alguien entra, cesa o vuelve a mitad de mes, el honorario se cuenta solo por los días que trabajó aquí.",
+							"**Por horas** (para quien no tiene horario fijo): se le paga cada hora trabajada por el valor hora, sin honorario. Se elige en su perfil."
+						] }
+					]
+				},
+				{
+					"id": "sueldos",
+					"titulo": "Sueldos y tarifas",
+					"bloques": [
+						{ "tipo": "lista", "items": [
+							"Una fila por persona: su honorario mensual y sus tarifas por hora (extra y sábado, domingo y feriado). El valor hora se calcula solo.",
+							"Lo cambiado se resalta. Al guardar eliges **desde cuándo rige**: los meses anteriores no cambian.",
+							"Cada cambio queda en la ficha de la persona."
+						] }
+					]
+				},
+				{
+					"id": "horas",
+					"titulo": "Contabilidad de horas",
+					"bloques": [
+						{ "tipo": "lista", "items": [
+							"**Todo el equipo:** por persona, las horas que tocaban, las trabajadas, lo que faltó, la extra, el sábado, el domingo, el feriado y la madrugada, y cuántas semanas completó.",
+							"**Una persona:** su mes día por día, agrupado por semana. Debajo de cada semana dice si la completó."
+						] },
+						{ "tipo": "p", "texto": "**Ajustar las horas de un día:** elige el día, las horas que sumas o restas (por ejemplo 1:30 o -0:45) y el motivo. Lo sumado completa primero su horario y lo que sobra es hora extra. Si el día era falta y se le reconocen horas, queda completo. Cada ajuste se puede **Anular** con un motivo." }
+					]
+				},
+				{
+					"id": "calculadora",
+					"titulo": "Calculadora de pagos",
+					"bloques": [
+						{ "tipo": "pasos", "items": [
+							"Elige el mes. Arriba ves el total del mes.",
+							"Revisa **Antes de pagar**: días por resolver, personas sin honorario y el estado de los recibos. Cada aviso te lleva a donde se arregla.",
+							"En cada persona, **Ver** muestra cómo se calculó su pago, línea por línea.",
+							"Cuando le pagues, toca **Marcar pagado**. Si fue un error, **Desmarcar**.",
+							"Descarga la **planilla** en Excel para pagar."
+						] },
+						{ "tipo": "lista", "items": [
+							"Si cambia una tarifa o se corrige un día, el cálculo se actualiza solo.",
+							"**Descuentos** (adelantos, préstamos…): en la ficha de la persona → **Pagos y recibos**, con monto y motivo. No se editan: se anulan con un motivo.",
+							"El recibo por honorarios no frena el pago: puede llegar después."
+						] }
+					]
+				},
+				{
+					"id": "simulador",
+					"titulo": "Simulador de pagos",
+					"bloques": [
+						{ "tipo": "p", "texto": "Para probar «¿y si…?» sin cambiar nada real." },
+						{ "tipo": "lista", "items": [
+							"**¿Y si…?:** eliges a una persona y un mes, cambias su honorario, sus tarifas o sus horas, y ves la diferencia con lo real.",
+							"**Todo el equipo:** subes o bajas un honorario o una tarifa a todos y ves cuánto cambia el total del mes.",
+							"**Desde cero:** calculas un pago con valores que tú escribes.",
+							"**Descargar simulación (Excel)** para compartirla."
+						] }
+					]
+				},
+				{
+					"id": "recibos",
+					"titulo": "Recibos por honorarios y constancias",
+					"bloques": [
+						{ "tipo": "lista", "items": [
+							"Por mes, con filtros: por revisar, recibidos, observados y faltan.",
+							"Abre el **PDF** desde el panel.",
+							"**Recibido** lo da por bueno. **Observar** lo devuelve con un comentario. **Recordar** le avisa a quien todavía no lo envía.",
+							"Pestaña **Constancias de retención:** la última constancia de cada persona y hasta cuándo vale (en ámbar si vence en 30 días o menos, en rojo si ya venció). Se marcan como **Recibida** u **Observada**."
+						] }
+					]
+				},
+				{
+					"id": "informes",
+					"titulo": "Resumen del mes e informes",
+					"bloques": [
+						{ "tipo": "lista", "items": [
+							"**Resumen del mes:** cómo va el mes, los totales por persona (días, tardanzas, horas, extras) y la comparación con los meses anteriores.",
+							"**Informes → Descargar un informe:** elige el mes o unas fechas y baja en Excel o PDF el resumen mensual, el detalle diario, las horas extra, las incidencias (faltas, días incompletos, tardanzas y correcciones) o los recibos.",
+							"**Registro oficial:** el Excel del registro de asistencia del mes, con todas las marcas. Es el que se guarda 5 años.",
+							"**Planilla de pagos:** el Excel del mes para pagar.",
+							"Cada mes se envía sola una copia del registro al correo de gerencia."
+						] }
+					]
+				},
+				{
+					"id": "filtros",
+					"titulo": "Filtros",
+					"bloques": [
+						{ "tipo": "lista", "items": [
+							"En varias pantallas, toca **Filtros** para ver solo ciertas áreas, una persona, un cargo, un horario o una forma de pago.",
+							"Con **Aplicar filtros**, las cifras, las tablas y los gráficos se recalculan, y arriba queda un aviso con lo filtrado.",
+							"Los filtros se recuerdan al pasar de una pantalla a otra. **Quitar filtros** los borra.",
+							"En Informes, el Excel y el PDF salen con los filtros elegidos."
+						] }
+					]
+				},
+				{
+					"id": "auditoria",
+					"titulo": "Auditoría",
+					"bloques": [
+						{ "tipo": "lista", "items": [
+							"Todo lo que se hizo en el sistema: aprobaciones, días corregidos, cambios de tarifas y horarios, celulares activados, DNI mostrados.",
+							"Cada fila dice cuándo, quién, qué cambió (lo anterior tachado y lo nuevo en verde) y el motivo.",
+							"Se filtra por quién, tipo, persona y fechas, y se puede exportar. Nadie puede borrarla ni editarla."
+						] }
+					]
+				},
+				{
+					"id": "roles",
+					"titulo": "Roles y permisos (administrador)",
+					"bloques": [
+						{ "tipo": "p", "texto": "Un rol dice qué pantallas ve una persona y de quiénes: de todo el taller o solo de ciertas áreas." },
+						{ "tipo": "p", "texto": "**Crear un rol:**" },
+						{ "tipo": "pasos", "items": [
+							"En **Personas → Roles y permisos**, toca **+ Nuevo rol**.",
+							"Ponle un nombre y marca las partes del panel que verá.",
+							"Elige **Todo el taller** o **Solo las personas de estas áreas**.",
+							"Toca **Guardar rol**."
+						] },
+						{ "tipo": "p", "texto": "**Dar acceso:** en **Dar acceso**, elige a la persona y su rol. Si todavía no tiene cuenta, escribe su correo: le llega un correo para crear su contraseña." },
+						{ "tipo": "lista", "items": [
+							"En **Personas con acceso** cambias el rol de cada uno, o tocas **Quitar acceso**.",
+							"**Ver como** te muestra el panel tal como lo ve esa persona, sin cambiar nada. Dura hasta 30 minutos.",
+							"Nadie aprueba sus propias marcas ni registra su propio honorario."
+						] }
+					]
+				},
+				{
+					"id": "ajustes",
+					"titulo": "Seguridad y reglas (administrador)",
+					"bloques": [
+						{ "tipo": "tabla", "columnas": [ "Pestaña", "Qué se cambia" ], "filas": [
+							[ "Presencia en el taller", "Cómo se comprueba que la persona está en el taller (el WiFi del taller, el QR o los dos), las redes del WiFi del taller y las pantallas del QR." ],
+							[ "Reglas de horas", "Los minutos de comida que se descuentan si no la marcan, desde cuándo cuenta la tardanza y el pago de la madrugada." ],
+							[ "Avisos", "Qué avisos llegan por correo a gerencia y a los trabajadores, y a qué correo." ],
+							[ "Avisos de campaña", "Un recordatorio que sale en la app antes de marcar, entre dos fechas (por ejemplo, en temporada escolar)." ],
+							[ "PIN de ingreso", "Si se permite entrar a la app con PIN." ],
+							[ "Empresa y datos personales", "Los datos de la empresa y el texto del aviso de datos personales. Si el texto cambia, todos lo vuelven a aceptar." ]
+						] },
+						{ "tipo": "nota", "texto": "Lo cambiado se resalta, y la pantalla avisa si sales sin guardar. Todo queda en la Auditoría." }
+					]
+				},
+				{
+					"id": "pantalla-qr",
+					"titulo": "La pantalla del QR",
+					"bloques": [
+						{ "tipo": "p", "texto": "Una tablet o una computadora en la entrada muestra un QR y un código de 6 números que cambian solos. Sirve para comprobar que la persona está en el taller." },
+						{ "tipo": "pasos", "items": [
+							"En ese equipo, entra al panel con un usuario administrador.",
+							"Abre **asistencia.pekokis.com/pantalla/**.",
+							"Ponle un nombre y toca **Usar este equipo como pantalla**.",
+							"Ya puedes cerrar la sesión: la pantalla sigue funcionando."
+						] },
+						{ "tipo": "lista", "items": [
+							"Déjala enchufada, con el brillo alto, con internet y sin que la pantalla se apague.",
+							"No borres los datos del navegador en ese equipo: habría que activarla de nuevo.",
+							"Si deja de conectarse, el Dashboard lo avisa."
+						] }
+					]
+				},
+				{
+					"id": "celular-gerencia",
+					"titulo": "El panel en el celular",
+					"bloques": [
+						{ "tipo": "tabla", "columnas": [ "Pestaña", "Qué muestra" ], "filas": [
+							[ "Inicio", "Las cifras del día, lo que hay por pagar y lo que requiere tu atención." ],
+							[ "Hoy", "Una tarjeta por persona con su situación. Al tocarla, ves su calendario del mes." ],
+							[ "Pagos", "El mes, cada persona con su estado, cómo se calculó y **Marcar como pagado**. Solo para quien ve sueldos." ],
+							[ "Solicitudes", "Las solicitudes pendientes. Al tocar una, ves su día y las tres opciones: tal cual, con otra hora o rechazar." ],
+							[ "Más", "El menú completo, la ayuda, activar huella o rostro, la versión de computadora y **Cerrar sesión**." ]
+						] },
+						{ "tipo": "nota", "texto": "Algunas cosas, como corregir un día o revisar los cambios de feriado, se hacen en la versión de computadora." }
+					]
+				}
+			]
+		}
+	],
+	"preguntas": [
+		{
+			"id": "p-marcar",
+			"titulo": "Marcar",
+			"items": [
+				{ "p": "La app dice «Para marcar tienes que estar en el taller», pero estoy en el taller.", "r": "Conéctate al WiFi del taller (no a los datos móviles) y toca **Ya me conecté: revisar otra vez**. Si te pide el QR, escanéalo en la pantalla de la entrada. Si aun así no puedes, avisa a gerencia y pide la marca con **¿Olvidaste marcar algo?**" },
+				{ "p": "Mi celular no me pide la huella, o dice «Este navegador no sirve».", "r": "Abre la app en **Chrome** (Android) o en **Safari** (iPhone), y revisa que tu celular tenga activado el bloqueo de pantalla con huella, rostro o PIN." },
+				{ "p": "¿Puedo marcar desde mi casa?", "r": "No. Solo se puede marcar en el taller. La única excepción es la salida por **Emergencia**, que se marca desde donde estés. Desde tu casa sí puedes ver tus horas, tu recibo y tu perfil." },
+				{ "p": "Me equivoqué de botón al marcar.", "r": "Pide la corrección con **¿Olvidaste marcar algo?** (o en Mis horas → el día → **Pedir corrección**) y cuenta en el comentario qué pasó. Gerencia corrige tu día." },
+				{ "p": "Salí a hacer un encargo de Pekokis. ¿Qué marco?", "r": "**Otra salida (encargo, salud…)** con el motivo **Encargo de Pekokis**. Ese tiempo cuenta como trabajado. Al volver, toca **Volver al taller**." },
+				{ "p": "Trabajé pasada la medianoche. ¿En qué día queda?", "r": "En el día en que entraste. La app sigue en ese día hasta que marques tu salida." }
+			]
+		},
+		{
+			"id": "p-olvidos",
+			"titulo": "Olvidos y correcciones",
+			"items": [
+				{ "p": "Ayer me olvidé de marcar mi salida.", "r": "Al abrir la app te aparece **Salí ayer y olvidé marcar**. Pon la hora real de tu salida y un comentario. Cuenta cuando gerencia lo aprueba." },
+				{ "p": "¿Cuándo cuenta la marca que pedí?", "r": "Cuando gerencia la aprueba. Mientras tanto, ese día puede salir incompleto. La respuesta la ves en **Mis horas**, al tocar el día." },
+				{ "p": "La app dice que mi pedido no cuadra con mi día.", "r": "Revisa el día y la hora: por ejemplo, las 8 de la noche son las 20:00. Si lo que está mal es una marca que ya tienes, cuéntalo en el comentario y toca **Enviar igual a gerencia**." },
+				{ "p": "Gerencia rechazó mi solicitud.", "r": "En Mis horas, al tocar el día, ves su respuesta. Si hace falta, vuelve a pedirla con la hora correcta o habla con gerencia." }
+			]
+		},
+		{
+			"id": "p-celular",
+			"titulo": "Celular y acceso",
+			"items": [
+				{ "p": "Cambié de celular.", "r": "En el celular nuevo, dentro del taller, toca **Cambié de celular**. Sigue marcando con el anterior hasta que gerencia apruebe el cambio." },
+				{ "p": "Perdí mi celular o me lo robaron.", "r": "Avisa a gerencia para que lo libere: así nadie puede marcar por ti. Después te envían un enlace de activación para registrar el nuevo. Tus horas no se pierden." },
+				{ "p": "El enlace de activación no funciona.", "r": "Vence en 24 horas y sirve una sola vez. Pídele a gerencia uno nuevo." },
+				{ "p": "Me registré, dice «Registro enviado» y no puedo entrar.", "r": "Falta que gerencia apruebe tu registro. Avísales." },
+				{ "p": "¿Otra persona puede usar mi celular para marcar?", "r": "No. Cada celular es de una sola persona, y cada marca pide tu huella o tu rostro." },
+				{ "p": "Mi huella no funciona.", "r": "Puedes entrar con tu **PIN de ingreso**, si lo creaste en Perfil. Para marcar, el celular te pide su propio bloqueo: la huella, el rostro o el PIN del celular." },
+				{ "p": "¿El sistema guarda mi huella o mi cara?", "r": "No. Tu huella y tu rostro se quedan en tu celular. El sistema solo recibe la confirmación de que eres tú." }
+			]
+		},
+		{
+			"id": "p-pagos",
+			"titulo": "Horas y pagos",
+			"items": [
+				{ "p": "¿Las tardanzas o las faltas se descuentan de mi pago?", "r": "No se descuentan solas: quedan registradas y las tardanzas cuentan para las amonestaciones. Pero los minutos que llegas tarde se cubren primero con el tiempo que te quedas después de tu salida, así que tienes menos horas extra. Y si en la semana no completas tus horas, el sábado se paga a valor hora en vez de con la tarifa extra." },
+				{ "p": "¿Cómo se cuentan las horas extra?", "r": "Es lo que trabajas después de completar tu horario. Después de tu salida cuenta por minutos; antes de tu entrada, solo horas completas. Se pagan aparte del honorario, con tu tarifa." },
+				{ "p": "¿Qué pasa si no marco la comida?", "r": "Se descuentan 60 minutos de tu día. Por eso conviene marcar siempre **Salir a comer** y **Volver de comer**." },
+				{ "p": "¿Cuándo envío mi recibo por honorarios?", "r": "Cuando cierra el mes, en **Mi recibo**. Si gerencia lo observa, corrígelo y vuelve a enviarlo." },
+				{ "p": "Un dato de mi perfil está mal.", "r": "Pídele a RR.HH. que lo corrija. Tus datos no se cambian desde la app." }
+			]
+		},
+		{
+			"id": "p-gerencia",
+			"titulo": "Para gerencia",
+			"items": [
+				{ "p": "No puedo aprobar una solicitud: dice «No cuadra con su día».", "r": "La marca pedida no encaja con las marcas que la persona ya tiene. Toca **Abrir su día**, corrige el día y después rechaza la solicitud con una respuesta." },
+				{ "p": "¿Por qué no puedo aprobar mis propias marcas?", "r": "Nadie aprueba lo suyo: lo decide otra persona del panel. Así el registro es confiable." },
+				{ "p": "Alguien faltó con permiso. ¿Cómo lo registro?", "r": "En **Registros y revisión**, toca **Justificar falta** en ese día, o registra la ausencia en **Ausencias**. Ese día ya no cuenta como falta." },
+				{ "p": "Una persona dejó de trabajar.", "r": "En **Perfiles**, toca **Cesar** y pon la fecha. Su celular se desactiva y su historial se conserva." },
+				{ "p": "¿Cómo le doy acceso al panel a alguien?", "r": "Lo hace el administrador en **Personas → Roles y permisos → Dar acceso**, eligiendo a la persona y su rol." },
+				{ "p": "No veo una pantalla del menú.", "r": "Tu rol no la incluye. Pídesela al administrador." },
+				{ "p": "La pantalla del QR no se conecta.", "r": "Revisa que esté encendida, enchufada y con internet. Si dice «Pantalla sin activar», vuelve a activarla (ver «La pantalla del QR»)." }
+			]
+		}
+	],
+	"cierre": "¿No encontraste lo que buscabas? Pregúntale a gerencia o a RR.HH."
+}
