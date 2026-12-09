@@ -365,8 +365,9 @@ Mientras dura la prueba piloto, se puede borrar lo registrado para empezar de ce
    - **Pagos marcados y descuentos**, marcado de entrada.
    - **Recibos y constancias, con sus PDF**, sin marcar: son documentos reales de SUNAT.
    - **Personas, usuarios del panel y redes de prueba**, opcional: se eligen uno por uno. Nunca aparece un administrador ni tu propio usuario.
+   - **Cuidado:** en esas listas también salen las personas reales y sus usuarios del panel. No los marques: una persona marcada se borra con su celular, su honorario y su historial, y un usuario marcado se borra de WordPress.
 4. **El registro cuenta desde el:** antes de ese día no hay jornadas, faltas ni horas. Lo ideal es el día 1 de un mes.
-5. **Terminar la prueba piloto**, marcado de entrada: desde ese momento la herramienta desaparece y ya no se puede borrar nada.
+5. **Terminar la prueba piloto**, marcado de entrada: desde ese momento la herramienta desaparece y ya no se puede borrar nada. Para reiniciar las horas y seguir con la prueba, **desmárcalo**.
 6. Para confirmar se escribe **BORRAR**.
 
 Se conservan:
@@ -472,4 +473,4 @@ En todos los casos: enchufada, con el brillo alto y con internet. No borres los 
 | La pantalla del QR dice *Pantalla sin activar* | Volver a activarla (ver *La pantalla del QR*) |
 | Algo no cuadra en las horas | Revisar el día en **Registros y revisión** y corregirlo con **Editar** (pide motivo). El pago se recalcula solo |
 
-**Pendiente de configurar:** el correo del sitio (SMTP). Hasta entonces no salen los correos de contraseña, avisos ni el respaldo mensual.
+**Correo del sitio (SMTP):** configurado desde el 04-12-2026. Envía desde asistencia@pekokis.com los correos de contraseña, los avisos y el respaldo mensual.

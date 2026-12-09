@@ -3,7 +3,7 @@
 Este archivo lleva lo hecho, lo pendiente y la bitácora del proyecto. Se actualiza cada vez que avanzamos.
 El detalle técnico de cada punto está en [docs/plan-tecnico.md](docs/plan-tecnico.md).
 
-**Estado actual (07-12-2026):** en producción está la **0.33.1**, con todo lo de las maquetas, los cambios pedidos por gerencia, roles y permisos, "Ver como", filtros, eventos, cambio de feriado y cumpleaños. Hay 4 trabajadores reales en prueba. **Siguiente:** el [plan de arranque](#plan-de-arranque-armado-el-03-12-2026), para empezar oficialmente el viernes 1 de enero de 2027.
+**Estado actual (09-12-2026):** en producción está la **0.33.4**, con todo lo de las maquetas, los cambios pedidos por gerencia, roles y permisos, "Ver como", filtros, eventos, cambio de feriado y cumpleaños. Hay 4 trabajadores reales en prueba. **Siguiente:** el [plan de arranque](#plan-de-arranque-armado-el-03-12-2026), para empezar oficialmente el viernes 1 de enero de 2027.
 
 **Estrategia:** primero un MVP con las fases 0 y 1 del plan (registro de asistencia funcionando y conforme a la norma). Después, mejoras por etapas según lo que opine gerencia.
 
@@ -24,9 +24,9 @@ Leyenda: `[x]` hecho · `[ ]` pendiente · `[~]` en curso
 El martes 8 y el miércoles 9 son feriado.
 - [x] **(Maycol) Correo del sistema (SMTP).** Hecho el 04-12: envía desde asistencia@pekokis.com por mail.pekokis.com, y la prueba llegó a la bandeja de admin1@pekokis.com (ver bitácora). Opcional: probar "Enviar respaldo" en Informes.
 - [ ] **(Maycol, o Claude con su OK) Presencia en el taller:**
-  - Quitar las 2 redes de la casa de Maycol (187.102.208.128 y .129) antes del martes 15. El 07-12 Maycol prefirió dejarlas por ahora.
+  - Quitar las 2 redes de la casa de Maycol (187.102.208.128 y .129) antes del martes 15. El 07-12 y otra vez el 09-12, Maycol prefirió dejarlas por ahora.
   - Preguntar al proveedor de internet si la IP del taller es fija, porque ya tuvo 3 distintas.
-  - Confirmar el modo. Desde el 07-12 se ve en "WiFi del taller y QR", que es lo acordado. Si la IP no es fija, conviene "WiFi del taller o QR", para que un cambio de IP no deje a todos sin poder marcar.
+  - [x] Confirmar el modo. El 09-12 a las 09:39, Marcos lo cambió de "WiFi del taller y QR" a **"Solo WiFi del taller"**; su rol lo permite. Sin la tablet, con "WiFi y QR" nadie podía marcar. Maycol decidió dejar **Solo WiFi** para el piloto. Cuando la tablet esté en la entrada, se vuelve a decidir; si la IP no es fija, conviene "WiFi del taller o QR".
   - Si el modo usa QR: la tablet en la entrada, con su soporte y su cargador, y la pantalla del QR conectada. Las 3 registradas están sin conexión desde el 30-11.
 - [ ] **(Maycol → abogado) Aviso de datos personales.** Mandar el texto de `/privacidad/`, que ya tiene la razón social, el RUC y la dirección de FUSION ART SAC. Aplicar sus cambios **antes** de activar a la gente: si el texto cambia después, todos tienen que volver a aceptarlo.
   - [x] 07-12: preparado para enviar, con 7 preguntas y un texto corregido: [Aviso para revisión legal](https://claude.ai/artifact/7zVMJrs9E348zykwaRsKAo). El texto publicado no menciona pagos, recibos, constancias, amonestaciones ni salud, y dice que gerencia entra "solo para consulta".
@@ -57,13 +57,19 @@ El martes 8 y el miércoles 9 son feriado.
   - [ ] Que entre gerencia (`admin1`).
   - [x] 07-12: 0.33.0 subida por Maycol y verificada en producción. Trae "Ver como" y corrige el error del enlace: los perfiles de Reyna y de Marcos ya se pueden editar.
   - [x] 07-12: 0.33.1 subida por Maycol y verificada en producción. En Solicitudes y en el día de cada persona ya no salen los botones en lo propio.
-- [ ] **(Maycol) Encender los avisos a gerencia** en Seguridad y reglas → Avisos, si el correo ya funciona. Para empezar, los de ausencias y salidas sin marcar.
+- [x] **Encender los avisos a gerencia.** Hecho el 09-12 con el OK de Maycol: **No llegó**, **Solicitud nueva de "olvidé marcar"** y **Jornada muy larga**. Llegan a admin1@pekokis.com; el resto sigue apagado.
 - [ ] **Probar con un celular lo que falta:**
   - pedir un cambio de feriado y aprobarlo;
   - ver el calendario de cumpleaños y ocultar el propio.
 
 ### Etapa 3 — Piloto con todos (martes 15 a jueves 31 de diciembre)
 El lunes 14 es la cena de Navidad y no se trabaja; el viernes 25 es feriado.
+- [ ] **(Maycol) Reiniciar las horas de todos antes de empezar**, en Seguridad y reglas → Prueba piloto. Así se borran las marcas, las solicitudes y las tardanzas de noviembre y diciembre. El 09-12 Maycol prefirió no cambiar la herramienta; al usarla:
+  - **Desmarcar "Terminar la prueba piloto"**, que viene marcado. Si no, la herramienta se cierra para siempre y no se puede volver a usar el 31.
+  - No marcar a nadie en "Personas de prueba" ni en "Usuarios del panel de prueba". Ahí salen Maycol, Reyna, Marcos y Brigitte, y los usuarios de Reyna y Marcos. Una persona marcada se borra con su celular y su honorario, y un usuario marcado se borra de WordPress.
+  - "Pagos marcados y descuentos" viene marcado: se borran. Los recibos por honorarios no se tocan, porque esa casilla viene sin marcar.
+  - En "El registro cuenta desde el", poner el día en que empieza el piloto.
+  - Se conservan las personas con su celular activado, los usuarios y roles, los horarios, los feriados, las redes, las pantallas, los ajustes, los honorarios y la auditoría.
 - Todos marcan con el sistema y **en paralelo se sigue con el método actual**, que es el oficial en diciembre.
 - **Cada día (unos 10 minutos, RR.HH. o Maycol):** revisar "Requiere tu atención" en el Dashboard y resolver lo del día anterior: salidas sin marcar, faltas y solicitudes de "olvidé marcar".
 - [ ] **Viernes 18, primer corte:**
@@ -354,6 +360,14 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 ---
 
 ## Bitácora
+
+### 09-12-2026 (noche, 2) — avisos encendidos y repaso del plan
+- **Modo de marcar:** en la Auditoría consta que Marcos lo cambió a "Solo WiFi del taller" el 09-12 a las 09:39. Sin la tablet, "WiFi y QR" no dejaba marcar a nadie. Maycol decidió dejarlo así para el piloto.
+- **Avisos encendidos** con el OK de Maycol: No llegó, Solicitud nueva de "olvidé marcar" y Jornada muy larga. Van a admin1@pekokis.com. Quedó en la Auditoría (11:46).
+- **Redes de la casa de Maycol** (.128 y .129): siguen activas porque él lo decidió. Hay que quitarlas antes del martes 15.
+- **Herramienta de reinicio:** no borra personas, usuarios ni redes salvo que se marquen una por una. Pero en sus listas salen las personas reales y sus usuarios (un usuario marcado se borra de WordPress), y "Terminar la prueba piloto" viene marcado. Maycol prefirió no cambiarla, así que queda anotado qué desmarcar (Etapa 3) y el manual lo advierte (manual y Claude Doc, rev 51).
+- **Manual:** se quitó el "Pendiente de configurar: SMTP", que ya está configurado desde el 04-12.
+- **Sin cambios:** las 3 pantallas del QR siguen sin conexión. `admin1` no ha activado huella ni rostro, y el panel no guarda quién inició sesión, así que no se puede comprobar si entró.
 
 ### 09-12-2026 (noche) — usuarios de prueba sin acceso
 - **Decisión de Maycol:** no se corrigen los días de Marcos (27/11) ni de Reyna (30/11 y 03/12). En unos días se reinician las horas de todos con la herramienta de la prueba piloto, que borra también esas 5 solicitudes.
