@@ -82,7 +82,7 @@ El lunes 14 es la cena de Navidad y no se trabaja; el viernes 25 es feriado.
 - [ ] **Jueves 31, al cerrar el día (Maycol, o Claude con su OK),** en Seguridad y reglas → Prueba piloto:
   - Descargar el registro de noviembre y el de diciembre, y el Resumen mensual de diciembre en Excel. Sirven para la comparación final con la planilla de diciembre.
   - Borrar la asistencia del piloto.
-  - Quitar solo a las personas de prueba (Julia, Ana, Beto y Carla) y sus usuarios. En esa lista también salen las personas reales: no marcarlas. Ana, Beto y Carla ya están cesadas desde el 07-12 (con fecha 30-11), pero siguen sus datos y sus 4 usuarios.
+  - Quitar solo a las personas de prueba (Julia, Ana, Beto y Carla) y sus usuarios. En esa lista también salen las personas reales: no marcarlas. Las 4 personas de prueba están cesadas (fecha 30-11). El 09-12 sus 4 usuarios (`prueba.jefe`, `prueba.rrhh`, `prueba.gerencia`, `carla.prueba`) quedaron sin perfil, por pedido de Maycol: ya no entran al panel. Ojo: sin perfil ya no salen en la lista de "Usuarios del panel de prueba" de la limpieza. Si se quieren borrar del todo, se borran desde Usuarios de WordPress.
   - No borrar los recibos por honorarios si son reales.
   - Terminar la prueba piloto.
 - [ ] **Viernes 1 de enero:** desde este día todo cuenta, y el registro oficial de asistencia es el del sistema.
@@ -354,6 +354,12 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 ---
 
 ## Bitácora
+
+### 09-12-2026 (noche) — usuarios de prueba sin acceso
+- **Decisión de Maycol:** no se corrigen los días de Marcos (27/11) ni de Reyna (30/11 y 03/12). En unos días se reinician las horas de todos con la herramienta de la prueba piloto, que borra también esas 5 solicitudes.
+- **Personas de prueba:** Julia, Ana, Beto y Carla ya estaban cesadas, con fecha 30-11. En la limpieza siguen saliendo para quitarlas del todo.
+- **Usuarios de prueba** (`prueba.jefe`, `prueba.rrhh`, `prueba.gerencia` y `carla.prueba`): quedaron sin perfil, desde Usuarios de WordPress con "Cambiar perfil a… → No hay perfil para este sitio". Se comprobó que no les quedan permisos sueltos. No se borraron.
+- Siguen igual `admin`, `admin1`, Reyna y Marcos.
 
 ### 09-12-2026 (tarde) — 0.33.4: revisar el día al pedir "olvidé marcar"
 - **Por qué:** el celular enviaba la solicitud sin revisar nada, y la regla de entradas y salidas recién se aplicaba al aprobar. Así llegaron a gerencia los dos pedidos de Marcos del 27/11, que no se podían aprobar.
