@@ -50,8 +50,8 @@ El martes 8 y el miércoles 9 son feriado.
   - [x] 07-12: `admin1` es la cuenta de gerencia (dicho por Maycol). No tiene perfil de trabajador; solo habría que enlazarla si esa persona llega a marcar asistencia.
   - [x] Subir la 0.33.2 y enlazar el usuario `admin` al perfil de Maycol (07-12, fila 54 de la guía de despliegue).
   - [x] Subir la 0.33.3, con el arreglo de "Hoy/Ayer" en "¿Olvidaste marcar algo?" (09-12). En producción ya se ven la versión y el `app.js` nuevo.
-  - [ ] Verlo en un celular real: Maycol, desde su propia app (fila 55).
-  - [ ] **(Maycol) Subir la 0.33.4**: el celular revisa el día antes de enviar "olvidé marcar" (fila 56).
+  - [x] Subir la 0.33.4 (09-12): en Solicitudes, las 5 de Marcos y Reyna ya salen en rojo, "No cuadra con su día", con "Abrir su día".
+  - [ ] Ver en un celular real lo de la 0.33.3 y la 0.33.4 (filas 55 y 56): los días con su fecha, las marcas del día y el aviso al pedir algo que no cuadra. Lo hace Maycol desde su propia app.
   - [x] 07-12: Reyna ya entró al panel y activó su huella o rostro en un Mac o iPad (se ve en la Auditoría).
   - [x] Que entre Marcos: el 07-12 a las 17:03 ya aprobó una solicitud de Reyna.
   - [ ] Que entre gerencia (`admin1`).
@@ -364,7 +364,7 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
   - Si una marca suya quedó mal, puede tocar "Enviar igual a gerencia", pero solo con un comentario.
 - **Gerencia:** en Solicitudes (computadora y /gerencia/), lo que no cuadra sale en rojo, "No cuadra con su día", con el motivo y el enlace "Abrir su día".
 - **Código:** `Nucleo/RevisionPedido` (la regla, con 10 pruebas unitarias con los casos reales), `Correcciones::problemaAlPedir`, `pedidasDelDia` y `problemaDe`, y el error `pka_no_cuadra` en `POST /correcciones` (se salta con `igual`).
-- **Pruebas:** 198 unitarias, y de punta a punta con todo el flujo funcionando, incluida la sección 36. Se vio en pantalla en local: el celular con el día de Marcos y Solicitudes con el aviso. Manual actualizado.
+- **Pruebas:** 198 unitarias, y de punta a punta con todo el flujo funcionando, incluida la sección 36. Se vio en pantalla en local: el celular con el día de Marcos y Solicitudes con el aviso. Manual actualizado. En producción el 09-12: versión 0.33.4, `app.js` nuevo y las 5 solicitudes en rojo.
 
 ### 09-12-2026 — "No se puede aprobar" en Solicitudes y fallo de "Hoy/Ayer" en la app
 - **Por qué sale el aviso:** antes de aprobar, el sistema junta la marca pedida con las del día y revisa que entradas y salidas se alternen. Marcos pidió, para el 27/11, dos "Salida · Refrigerio" (14:00 y 15:00), pero ya tenía su salida de las 14:03. La de las 15:00 era su regreso: ese día marcó la entrada y el fin de jornada juntos a las 22:20.
