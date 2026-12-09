@@ -352,6 +352,12 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
+### 09-12-2026 — "No se puede aprobar" en Solicitudes y fallo de "Hoy/Ayer" en la app
+- **Por qué sale el aviso:** antes de aprobar, el sistema junta la marca pedida con las del día y revisa que entradas y salidas se alternen. Marcos pidió, para el 27/11, dos "Salida · Refrigerio" (14:00 y 15:00), pero ya tenía su salida de las 14:03. La de las 15:00 era su regreso: ese día marcó la entrada y el fin de jornada juntos a las 22:20.
+- **Fallo encontrado (sin corregir):** en "¿Olvidaste marcar algo?", si la jornada de ayer sigue abierta, la app toma ese día como "Hoy" y el anterior como "Ayer", así que la solicitud cae un día antes. Es la fecha `fecha` de `Api.php`, que es el día de la jornada, y no la del reloj (`vistaOlvido` en `app.js`). Le pasó dos veces a Reyna: pidió 29/11 por 30/11, y 02/12 (08:00 y 20:00) por 03/12.
+- **Jornada de 17 h aprobada:** el 30/11 de Reyna va de 15:47 a 09:05 del 01/12, porque marcó el fin de jornada a la mañana siguiente. Marcos la aprobó hoy a las 09:47 y ahora cuenta 17 h, con madrugada. Seguramente salió a las 20:30, como pidió.
+- **Pendiente:** confirmar las horas con Marcos y Reyna; corregir sus días 27/11, 30/11 y 03/12 desde "Ver y corregir" y rechazar las 5 solicitudes con una respuesta; corregir el fallo de la app.
+
 ### 07-12-2026 (noche) — 0.33.2 en producción y `admin` enlazado
 - Maycol subió la 0.33.2. El perfil de Maycol quedó enlazado con `admin` y sin jefe; guardó sin error y la auditoría lo registró ("Íntegra").
 - En Solicitudes, los días de Maycol dicen "Ver". Al abrir uno sale "Son tus marcas: las corrige otra persona con permiso", sin botones.
