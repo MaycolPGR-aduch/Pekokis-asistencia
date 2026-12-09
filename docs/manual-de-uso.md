@@ -73,7 +73,7 @@ Debajo, **Tu día** muestra los pasos (Entrada, Inicio de comida, Fin de comida,
 | Emergencia | No | Sí (es la única que se puede marcar fuera del taller) |
 | Fin de jornada | — | No |
 
-**Si se olvidó de marcar**, toca **¿Olvidaste marcar algo?**, elige la marca que falta y la hora → **Enviar a gerencia**. La marca cuenta recién cuando la aprueban. Si ayer no marcó la salida, la app lo avisa al día siguiente (**Salí ayer y olvidé marcar**). Si la jornada pasa la medianoche, la app sigue en el día en que entró.
+**Si se olvidó de marcar**, toca **¿Olvidaste marcar algo?**, elige el día, la marca que falta y la hora → **Enviar a gerencia**. Cada día dice su fecha (por ejemplo, *Ayer, martes 8*), y si la jornada de ayer quedó abierta, ya viene elegido ese día. La marca cuenta recién cuando la aprueban. Si ayer no marcó la salida, la app lo avisa al día siguiente (**Salí ayer y olvidé marcar**). Si la jornada pasa la medianoche, la app sigue en el día en que entró.
 
 **Si llega tarde** (más de 5 minutos después de su hora de entrada), al marcar la app le muestra un aviso con los minutos de tardanza. Las tardanzas se acumulan: en la 2.ª y la 3.ª se registra una amonestación, y desde la 4.ª debe acercarse a conversar con gerencia. El conteo solo lo reinicia gerencia.
 

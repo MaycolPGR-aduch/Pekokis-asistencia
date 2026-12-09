@@ -1458,14 +1458,11 @@
 
 	function vistaOlvido() {
 		mostrarPestanas( 'marcar' );
-		var ayer = new Date( yo.fecha + 'T12:00:00' );
-		ayer.setDate( ayer.getDate() - 1 );
-		var fechaAyer = ayer.toISOString().slice( 0, 10 );
-
-		var fecha = el( 'select', { id: 'olvido-fecha' }, [
-			el( 'option', { value: yo.fecha, texto: 'Hoy' } ),
-			el( 'option', { value: fechaAyer, texto: 'Ayer' } ),
-		] );
+		// Hoy y ayer del calendario, con la fecha a la vista (no los del día de la jornada:
+		// con la de ayer abierta, "Ayer" caía un día antes). Viene elegido el día de la jornada.
+		var fecha = el( 'select', { id: 'olvido-fecha' }, ( yo.olvido_dias || [ { fecha: yo.fecha, texto: 'Hoy', elegido: true } ] ).map( function ( d ) {
+			return el( 'option', { value: d.fecha, texto: d.texto, selected: d.elegido ? 'selected' : null } );
+		} ) );
 		var tipo = el( 'select', { id: 'olvido-tipo' }, yo.olvido.map( function ( o ) {
 			return el( 'option', { value: o.clave, texto: o.etiqueta } );
 		} ) );

@@ -834,6 +834,12 @@ $comprobar( 'cerrada la de ayer, lo siguiente ya es hoy', $hoyN === $J0::diaActu
 
 $olvido = Trabajadores::guardar( array( 'dni' => '70000002', 'nombres' => 'Omar', 'apellidos' => 'Olvido', 'horario_id' => $horario ) );
 $entrar( $olvido, $ayerN, '09:00' );
+// "¿Olvidaste marcar algo?": hoy y ayer son los del calendario aunque la jornada de ayer siga abierta.
+$diasOlv  = ( new ReflectionMethod( \Pekokis\Asistencia\WordPress\Api::class, 'estadoDe' ) )->invoke( null, $olvido )['olvido_dias'];
+$relojHoy = wp_date( 'Y-m-d', null, \Pekokis\Asistencia\WordPress\Ajustes::zona() );
+$elegidos = array_values( array_filter( $diasOlv, static fn( array $d ): bool => $d['elegido'] ) );
+$comprobar( 'olvidé marcar: "Hoy" es la fecha del reloj y "Ayer" la anterior, con el día a la vista', $relojHoy === $diasOlv[0]['fecha'] && str_starts_with( $diasOlv[0]['texto'], 'Hoy, ' ) && gmdate( 'Y-m-d', strtotime( $relojHoy . ' -1 day' ) ) === $diasOlv[1]['fecha'] && str_starts_with( $diasOlv[1]['texto'], 'Ayer, ' ), wp_json_encode( $diasOlv ) );
+$comprobar( 'con la jornada de ayer abierta, viene elegido ese día', 1 === count( $elegidos ) && $J0::diaActual( $olvido ) === $elegidos[0]['fecha'], wp_json_encode( $diasOlv ) );
 $tkOlv      = \Pekokis\Asistencia\WordPress\Temporales::guardar( 'ticket', array( 'trabajador_id' => $olvido, 'credencial_id' => 0, 'dispositivo_id' => null ), 120 );
 [ $st, $r ] = $api( 'POST', 'identificar/opciones' ); // Solo para no dejar el ticket sin uso: el estado sale de "yo".
 \Pekokis\Asistencia\WordPress\Correcciones::solicitar( $olvido, $ayerN, '19:30', \Pekokis\Asistencia\Nucleo\Accion::FIN_JORNADA, null, 'Salí ayer y olvidé marcar' );

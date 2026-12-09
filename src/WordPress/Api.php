@@ -468,6 +468,7 @@ final class Api {
 			'fecha'    => $dia,
 			'ayer'     => self::pendienteAnterior( $trabajadorId, $dia ),
 			'olvido'   => self::opcionesCorreccion(),
+			'olvido_dias' => self::diasOlvido( $dia, $ahoraUtc ),
 			'hoy'      => array_map(
 				static fn( $m ): array => array(
 					'hora'  => Marcas::horaLocal( $m->marcadoUtc ),
@@ -1051,6 +1052,35 @@ final class Api {
 			'de_ayer'  => $dia < Ajustes::diaLaboral()->de( $ahora ),
 			'otro_dia' => $dia !== $ahora->setTimezone( $zona )->format( 'Y-m-d' ),
 		);
+	}
+
+	/**
+	 * Días para "¿Olvidaste marcar algo?": hoy y ayer del calendario, con su fecha a la vista.
+	 * No salen del día de la jornada: si la de ayer sigue abierta, ese día es "Ayer" y no "Hoy".
+	 * Viene elegido el día de la jornada, el más probable cuando falta la salida.
+	 *
+	 * @return array<int, array{fecha: string, texto: string, elegido: bool}>
+	 */
+	private static function diasOlvido( string $jornada, DateTimeImmutable $ahora ): array {
+		$zona  = Ajustes::zona();
+		$hoy   = $ahora->setTimezone( $zona )->format( 'Y-m-d' );
+		$dias  = array(
+			$hoy => 'Hoy, ',
+			( new DateTimeImmutable( $hoy ) )->modify( '-1 day' )->format( 'Y-m-d' ) => 'Ayer, ',
+		);
+		$dias += array( $jornada => '' ); // Una jornada abierta de antes de ayer (no debería pasar).
+		$salida = array();
+
+		foreach ( $dias as $fecha => $prefijo ) {
+			$texto    = wp_date( 'l j', ( new DateTimeImmutable( $fecha . ' 12:00', $zona ) )->getTimestamp(), $zona );
+			$salida[] = array(
+				'fecha'   => (string) $fecha,
+				'texto'   => '' === $prefijo ? ucfirst( (string) $texto ) : $prefijo . $texto,
+				'elegido' => $fecha === $jornada,
+			);
+		}
+
+		return $salida;
 	}
 
 	/** "09:00:00" → "9:00". */
