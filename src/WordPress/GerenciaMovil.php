@@ -450,6 +450,8 @@ final class GerenciaMovil {
 				<?php $choca = Correcciones::problemaDe( $c ); ?>
 				<?php if ( null !== $choca ) : ?>
 					<p class="gm-aviso">No cuadra con su día: <?php echo esc_html( $choca ); ?> Corrige el día desde la computadora («Ver y corregir») y luego rechaza esta solicitud con una respuesta.</p>
+				<?php elseif ( Correcciones::sostieneSuDia( $c ) ) : ?>
+					<p class="gm-aviso">Después marcó en el taller contando con este pedido. Si lo rechazas, su día no cuadrará: corrígelo desde la computadora.</p>
 				<?php endif; ?>
 				<?php if ( $propia ) : ?>
 					<p class="gm-aviso">Es tu propia solicitud: la decide otra persona con permiso.</p>

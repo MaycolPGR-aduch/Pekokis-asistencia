@@ -168,6 +168,7 @@
 						] },
 						{ "tipo": "lista", "items": [
 							"La marca cuenta **recién cuando gerencia la aprueba**. La respuesta la ves en **Mis horas**, al tocar ese día.",
+							"Si lo que pides es de **hoy**, la app ya lo toma en cuenta para tus siguientes marcas. Por ejemplo, si pides tu salida a comer, el botón pasa a **Volver de comer**. En **Tu día** sale como «pedida» hasta que gerencia responda.",
 							"Antes de enviar, la app revisa que la marca cuadre con tu día. Si no cuadra (por ejemplo, pides una salida cuando a esa hora ya habías salido), te explica qué pasa y qué quisiste pedir.",
 							"Si una marca tuya quedó mal y por eso no cuadra, cuéntalo en el comentario y toca **Enviar igual a gerencia**.",
 							"Si ayer no marcaste tu salida, al abrir la app te lo recuerda con **Salí ayer y olvidé marcar**.",
@@ -335,6 +336,7 @@
 							"**Rechazar.**"
 						] },
 						{ "tipo": "aviso", "texto": "Si una solicitud sale en rojo **No cuadra con su día**, no se puede aprobar tal cual. Toca **Abrir su día**, corrige ahí el día y después rechaza la solicitud con una respuesta." },
+						{ "tipo": "nota", "texto": "Si sale **Después marcó en el taller contando con este pedido**, la persona pidió una marca de hoy (por ejemplo, su salida a comer) y luego marcó la siguiente (su regreso). Lo normal es aprobarla. Si la rechazas, su día deja de cuadrar y hay que corregirlo." },
 						{ "tipo": "p", "texto": "**Marcas por revisar:** salidas por emergencia, trámite personal o salud, marcas en las que no se comprobó que la persona estaba en el taller y jornadas de más de 16 horas. Se aprueban o se rechazan." },
 						{ "tipo": "p", "texto": "**Cambios de feriado** (al final): pedidos de trabajar un feriado y descansar otro día. Se aprueban o se rechazan con un motivo. Los aprobados que todavía no pasan se pueden anular." },
 						{ "tipo": "nota", "texto": "Nadie puede aprobar lo suyo: en tus propias solicitudes, en lugar de los botones, dice que las decide otra persona." }
@@ -703,7 +705,8 @@
 			"titulo": "Olvidos y correcciones",
 			"items": [
 				{ "p": "Ayer me olvidé de marcar mi salida.", "r": "Al abrir la app te aparece **Salí ayer y olvidé marcar**. Pon la hora real de tu salida y un comentario. Cuenta cuando gerencia lo aprueba." },
-				{ "p": "¿Cuándo cuenta la marca que pedí?", "r": "Cuando gerencia la aprueba. Mientras tanto, ese día puede salir incompleto. La respuesta la ves en **Mis horas**, al tocar el día." },
+				{ "p": "¿Cuándo cuenta la marca que pedí?", "r": "Cuando gerencia la aprueba; mientras tanto, ese día puede salir incompleto. Si es de hoy, la app ya la toma en cuenta para tus siguientes marcas. La respuesta la ves en **Mis horas**, al tocar el día." },
+				{ "p": "Olvidé marcar mi salida a comer y ya la pedí. ¿Cómo marco mi regreso?", "r": "Toca **Volver de comer**, como siempre. Apenas envías el pedido, la app ya cuenta esa salida y te muestra el botón de regreso. No vuelvas a tocar **Salir a comer**." },
 				{ "p": "La app dice que mi pedido no cuadra con mi día.", "r": "Revisa el día y la hora: por ejemplo, las 8 de la noche son las 20:00. Si lo que está mal es una marca que ya tienes, cuéntalo en el comentario y toca **Enviar igual a gerencia**." },
 				{ "p": "Gerencia rechazó mi solicitud.", "r": "En Mis horas, al tocar el día, ves su respuesta. Si hace falta, vuelve a pedirla con la hora correcta o habla con gerencia." }
 			]

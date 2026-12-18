@@ -364,6 +364,26 @@ Vienen de la sección 16 del plan; se resuelven con gerencia y el contador.
 
 ## Bitácora
 
+### 18-12-2026 — 0.35.0: lo pedido hoy cuenta para seguir marcando
+- **Observación del 16-12 (audio de WhatsApp, transcrito en la PC):** una persona olvidó marcar su salida a comer y la pidió con **¿Olvidaste marcar algo?**. Al volver, el botón seguía diciendo **Salir a comer** y no **Volver de comer**: el botón solo contaba las marcas aprobadas.
+- **Arreglo:** el botón grande y la validación al marcar ahora cuentan también lo pedido para ese día que espera respuesta. Solo cuenta lo que ya pasó y solo si el día cuadra con eso (lo «enviado igual» que no cuadra no cambia nada). El cálculo está en `DiaConPedidos`.
+  - También cubre «olvidé la entrada, la pedí»: ya no ofrece marcar la entrada otra vez.
+- **En la app:**
+  - en *Tu día*, lo pedido lleva la etiqueta ámbar «pedida»;
+  - un aviso dice «Ya cuenta lo que pediste a gerencia: …»;
+  - al enviar un pedido de hoy, la pantalla de confirmación avisa que las siguientes marcas ya lo toman en cuenta.
+- **Gerencia:**
+  - al aprobar, si el día cuadra con todos los pedidos pendientes de ese día, se puede aprobar en cualquier orden (olvidó entrada y comida, y marcó el regreso);
+  - en Solicitudes (computadora y celular) sale «Después marcó en el taller contando con este pedido»: si lo rechaza, el día deja de cuadrar.
+- **Ayuda:** 1 punto nuevo en «Si te olvidaste de marcar», 1 pregunta frecuente nueva (son 30) y una nota en Solicitudes. También se actualizaron el manual y el documento compartido (rev 54).
+- **Pruebas:**
+  - 209 unitarias (6 nuevas en `DiaConPedidosTest`);
+  - 465 de punta a punta (sección 38, 12 nuevas);
+  - vista en celular en local.
+  - Nota: la prueba de punta a punta falla en 2 comprobaciones (secciones 28 y 30) si corre antes de las 9:00, porque registran una marca de las 09:00 de hoy. No es un error del sistema.
+- **Word:** regenerado con `scripts/manual-word.js` (`documentos/asistencia/Manual-de-uso-Asistencia-Pekokis.docx`); ya trae la pregunta nueva.
+- **Pendiente:** Maycol sube el zip y Claude revisa producción (fila 58 de la guía de despliegue).
+
 ### 09-12-2026 (noche, 3) — 0.34.0: ayuda y preguntas frecuentes
 - **Pedido de Maycol:** un manual en Word y una sección en la web sobre cómo usar el sistema, con preguntas frecuentes. Debe cubrir todas las secciones y todo lo que se puede hacer, y servirle a cualquier persona, sin cosas técnicas.
 - **Página `/ayuda/`:** pública (no muestra datos de nadie) y sin buscadores. Tiene tres partes:

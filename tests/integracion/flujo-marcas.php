@@ -2320,6 +2320,72 @@ $RO::quitar( (int) $u37 );
 require_once ABSPATH . 'wp-admin/includes/user.php';
 wp_delete_user( (int) $u37 );
 
+// ---- 38. Lo pedido hoy por "olvidé marcar" cuenta para el botón (0.35.0): la observación del 16-12.
+WP_CLI::line( '38. Lo pedido hoy cuenta para seguir marcando' );
+$_SERVER['REMOTE_ADDR'] = '203.0.113.10';
+update_option( \Pekokis\Asistencia\WordPress\Ajustes::OPCION, array( 'modo_presencia' => 'wifi_o_qr' ) + (array) get_option( \Pekokis\Asistencia\WordPress\Ajustes::OPCION, array() ) );
+$CO      = \Pekokis\Asistencia\WordPress\Correcciones::class;
+$lima38  = new DateTimeZone( 'America/Lima' );
+$ahora38 = new DateTimeImmutable( 'now', $lima38 );
+$hoy38   = \Pekokis\Asistencia\WordPress\Ajustes::diaLaboral()->de( $ahora38 );
+$hace38  = static fn( int $min ): DateTimeImmutable => $ahora38->modify( '-' . $min . ' minutes' );
+$ticket38 = static fn( int $p ): string => \Pekokis\Asistencia\WordPress\Temporales::guardar( 'ticket', array( 'trabajador_id' => $p, 'credencial_id' => 0, 'dispositivo_id' => null ), 300 );
+$estado38 = static fn( int $p ): array => ( new ReflectionMethod( \Pekokis\Asistencia\WordPress\Api::class, 'estadoDe' ) )->invoke( null, $p );
+$pedir38  = static fn( int $p, int $min, string $accion, string $motivo = '' ): array => $api( 'POST', 'correcciones', array( 'ticket' => $ticket38( $p ), 'fecha' => $hace38( $min )->format( 'Y-m-d' ), 'hora' => $hace38( $min )->format( 'H:i' ), 'accion' => $accion, 'motivo' => $motivo, 'justificacion' => 'Olvidé marcar' ) );
+$suyas38  = static fn( int $p ): array => array_values( array_filter( $CO::pendientes( null ), static fn( array $c ): bool => (int) $c['trabajador_id'] === $p ) );
+
+if ( $hace38( 150 )->format( 'Y-m-d' ) !== $hoy38 || $ahora38->format( 'Y-m-d' ) !== $hoy38 ) {
+	WP_CLI::line( '   (se salta: corre muy temprano para armar un día con comida)' );
+} else {
+	// Como en el audio: entró, olvidó marcar su salida a comer, la pidió y al volver quiere marcar.
+	$p38 = (int) Trabajadores::guardar( array( 'dni' => '70000038', 'nombres' => 'Rita', 'apellidos' => 'Refrigerio', 'horario_id' => $horario ) );
+	\Pekokis\Asistencia\WordPress\Marcas::registrar( array( 'trabajador_id' => $p38, 'tipo' => \Pekokis\Asistencia\Nucleo\TipoMarca::ENTRADA, 'motivo_clave' => null, 'nota' => '', 'marcado' => $hace38( 120 ), 'prueba' => \Pekokis\Asistencia\Nucleo\PruebaPresencia::WIFI, 'requiere_revision' => false, 'dispositivo_id' => null, 'credencial_id' => null, 'pantalla_id' => null, 'origen' => 'trabajador' ) );
+	$comprobar( 'antes de pedir, el botón dice "Salir a comer"', 'Salir a comer' === ( $estado38( $p38 )['vista']['siguiente']['etiqueta'] ?? '' ) );
+	[ $st, $r ] = $pedir38( $p38, 60, 'salida_refrigerio', 'refrigerio' );
+	$comprobar( 'pide su salida a comer de hace una hora', 200 === $st, wp_json_encode( $r ) );
+	$e38 = $estado38( $p38 );
+	$comprobar(
+		'con el pedido enviado, el botón ya dice "Volver de comer" y la comida sale como pedida',
+		'Volver de comer' === ( $e38['vista']['siguiente']['etiqueta'] ?? '' ) && true === $e38['vista']['pasos'][1]['pedida'] && false === $e38['vista']['pasos'][0]['pedida']
+		&& array( 'Salida · Refrigerio a las ' . $hace38( 60 )->format( 'H:i' ) ) === $e38['pedidas_hoy'],
+		wp_json_encode( array( $e38['vista']['siguiente'] ?? null, $e38['pedidas_hoy'] ?? null ) )
+	);
+	[ $st, $r ] = $api( 'POST', 'marcas', array( 'ticket' => $ticket38( $p38 ), 'accion' => 'regreso' ) );
+	$comprobar( 'marca "Volver de comer" en el taller', 200 === $st && 'aceptada' === ( $r['resultado'] ?? '' ) && 'Marcar salida' === ( $r['vista']['siguiente']['etiqueta'] ?? '' ), wp_json_encode( $r ) );
+	$sol38 = $suyas38( $p38 );
+	$html38 = $dibujar( static fn() => \Pekokis\Asistencia\WordPress\Admin\PantallaDia::bandejas( null, $hoy38 ) );
+	$comprobar(
+		'en Solicitudes se puede aprobar y avisa que después marcó contando con ese pedido',
+		1 === count( $sol38 ) && null === $CO::problemaDe( $sol38[0] ) && $CO::sostieneSuDia( $sol38[0] ) && str_contains( $html38, 'Después marcó en el taller contando con este pedido' )
+	);
+	$comprobar( 'al aprobarlo, el día queda entrada, comida y regreso, y cuadra', true === $CO::aprobar( (int) $sol38[0]['id'], 'Ok' ) && 3 === count( \Pekokis\Asistencia\WordPress\Marcas::delDia( $p38, $hoy38 ) ) && null === \Pekokis\Asistencia\Nucleo\MaquinaEstados::problemaEnSecuencia( \Pekokis\Asistencia\WordPress\Marcas::delDia( $p38, $hoy38 ) ) );
+	$comprobar( 'ya aprobado, no queda nada "pedido"', array() === $estado38( $p38 )['pedidas_hoy'] && 'Marcar salida' === $estado38( $p38 )['vista']['siguiente']['etiqueta'] );
+
+	// Olvidó su entrada y su salida a comer: pide las dos, vuelve y gerencia aprueba en cualquier orden.
+	$q38 = (int) Trabajadores::guardar( array( 'dni' => '70000039', 'nombres' => 'Olga', 'apellidos' => 'Olvido', 'horario_id' => $horario ) );
+	[ $st1 ] = $pedir38( $q38, 120, 'entrada' );
+	$comprobar( 'sin marcas, pide su entrada y el botón ya no dice "Marcar entrada"', 200 === $st1 && 'Salir a comer' === ( $estado38( $q38 )['vista']['siguiente']['etiqueta'] ?? '' ) );
+	[ $st2 ] = $pedir38( $q38, 60, 'salida_refrigerio', 'refrigerio' );
+	[ $st3, $r3 ] = $api( 'POST', 'marcas', array( 'ticket' => $ticket38( $q38 ), 'accion' => 'regreso' ) );
+	$comprobar( 'pide su salida a comer y marca su regreso en el taller', 200 === $st2 && 200 === $st3, wp_json_encode( $r3 ) );
+	$sol38b = $suyas38( $q38 );
+	$entrada38 = array_values( array_filter( $sol38b, static fn( array $c ): bool => 'entrada' === $c['tipo'] ) )[0] ?? array();
+	$comprobar( 'gerencia aprueba primero la entrada, aunque la comida sigue pendiente', 2 === count( $sol38b ) && true === $CO::aprobar( (int) ( $entrada38['id'] ?? 0 ), 'Ok' ) );
+	$resto38 = $suyas38( $q38 );
+	$comprobar( 'y después la comida: el día queda completo', 1 === count( $resto38 ) && true === $CO::aprobar( (int) $resto38[0]['id'], 'Ok' ) && null === \Pekokis\Asistencia\Nucleo\MaquinaEstados::problemaEnSecuencia( \Pekokis\Asistencia\WordPress\Marcas::delDia( $q38, $hoy38 ) ) );
+
+	// Un pedido que no cuadra ("Enviar igual") no cambia el botón.
+	$r38 = (int) Trabajadores::guardar( array( 'dni' => '70000040', 'nombres' => 'Raúl', 'apellidos' => 'Raro', 'horario_id' => $horario ) );
+	\Pekokis\Asistencia\WordPress\Marcas::registrar( array( 'trabajador_id' => $r38, 'tipo' => \Pekokis\Asistencia\Nucleo\TipoMarca::ENTRADA, 'motivo_clave' => null, 'nota' => '', 'marcado' => $hace38( 120 ), 'prueba' => \Pekokis\Asistencia\Nucleo\PruebaPresencia::WIFI, 'requiere_revision' => false, 'dispositivo_id' => null, 'credencial_id' => null, 'pantalla_id' => null, 'origen' => 'trabajador' ) );
+	[ $st ] = $api( 'POST', 'correcciones', array( 'ticket' => $ticket38( $r38 ), 'fecha' => $hace38( 90 )->format( 'Y-m-d' ), 'hora' => $hace38( 90 )->format( 'H:i' ), 'accion' => 'entrada', 'igual' => true, 'justificacion' => 'Olvidé marcar: la de las 9 fue al llegar' ) );
+	$comprobar( 'una entrada "enviada igual" que no cuadra no cambia el botón', 200 === $st && 'Salir a comer' === ( $estado38( $r38 )['vista']['siguiente']['etiqueta'] ?? '' ) && array() === $estado38( $r38 )['pedidas_hoy'] );
+	$CO::rechazar( (int) ( $suyas38( $r38 )[0]['id'] ?? 0 ), 'Prueba' );
+
+	foreach ( array( $p38, $q38, $r38 ) as $x38 ) {
+		Trabajadores::cesar( $x38, $hoy, 'Prueba' );
+	}
+}
+
 $comprobar( 'presencia por IP del taller', ( $_SERVER['REMOTE_ADDR'] = '203.0.113.10' ) && Presencia::enRedDelTaller() );
 
 // Deja los ajustes como estaban (la prueba cambia el aviso y el webhook).

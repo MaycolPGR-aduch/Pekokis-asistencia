@@ -170,6 +170,9 @@ button.cuad {
 .linea .tx span { font-weight: 600; color: var(--pk-verde); font-size: 14.5px; }
 .linea .tx b { font-variant-numeric: tabular-nums; color: var(--pk-verde); font-size: 15.5px; }
 .linea .tx b.pd { font-weight: 400; font-size: 13px; color: var(--pk-apagado); }
+/* Pedida por "¿Olvidaste marcar algo?" y aún sin respuesta de gerencia. */
+.linea li.pedida .pt { background: var(--pk-aviso-borde); }
+.linea .tx b small.pedida { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--pk-aviso-suave); color: var(--pk-aviso); font-size: 11.5px; font-weight: 600; vertical-align: 1px; }
 .linea li.pend .tx span, .linea li.omitido .tx span { color: var(--pk-apagado); font-weight: 400; }
 .linea li.sig .tx { background: var(--pk-rosa-suave); border: 2px solid var(--pk-rosa); border-radius: 12px; padding: 3px 12px; min-height: 34px; margin-top: -2px; }
 .linea .tx em { font-style: normal; font-size: 11.5px; font-weight: 700; color: #fff; background: var(--pk-rosa); border-radius: 99px; padding: 2px 10px; }

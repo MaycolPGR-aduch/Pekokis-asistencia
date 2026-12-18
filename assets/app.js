@@ -1047,6 +1047,7 @@
 			yo.aviso_pendiente ? aviso( 'info', 'Actualizamos el aviso de datos personales. Te lo mostraremos al marcar.' ) : null,
 			tarjetaPresencia( p ),
 			heroDelDia( v ),
+			yo.pedidas_hoy && yo.pedidas_hoy.length ? aviso( 'info', 'Ya cuenta lo que pediste a gerencia: ' + yo.pedidas_hoy.join( ', ' ) + '. Puedes seguir marcando; gerencia lo revisará.' ) : null,
 			el( 'p', { class: 'etq', texto: 'Tu día' } ),
 			lineaDelDia( v.pasos, false ),
 			p.cumple ? null : bloqueoPresencia( p ),
@@ -1175,7 +1176,10 @@
 			}
 			var punto = 'hecho' === estado ? icono( 'check' ) : ( 'sig' === estado ? el( 'i', {} ) : null );
 			var derecha;
-			if ( 'hecho' === estado ) {
+			if ( 'hecho' === estado && paso.pedida && ! pasado ) {
+				// Pedida por "¿Olvidaste marcar algo?": cuenta para seguir marcando, gerencia aún no responde.
+				derecha = el( 'b', {}, [ paso.hora, el( 'small', { class: 'pedida', texto: 'pedida' } ) ] );
+			} else if ( 'hecho' === estado ) {
 				derecha = el( 'b', { texto: paso.hora } );
 			} else if ( 'sig' === estado ) {
 				derecha = el( 'em', { texto: 'Siguiente' } );
@@ -1184,7 +1188,7 @@
 			} else {
 				derecha = el( 'b', { class: 'pd', texto: 'omitido' === estado ? 'Sin marcar' : 'Pendiente' } );
 			}
-			return el( 'li', { class: estado }, [
+			return el( 'li', { class: estado + ( 'hecho' === estado && paso.pedida && ! pasado ? ' pedida' : '' ) }, [
 				el( 'span', { class: 'pt', 'aria-hidden': 'true' }, [ punto ] ),
 				el( 'div', { class: 'tx' }, [ el( 'span', { texto: paso.nombre } ), derecha ] ),
 			] );
@@ -1584,6 +1588,8 @@
 					el( 'div', { class: 'medallon espera' }, [ icono( 'reloj' ) ] ),
 					el( 'h1', {}, [ 'Solicitud ', el( 'em', { texto: 'enviada' } ) ] ),
 					el( 'p', { texto: 'Gerencia la revisará. La marca cuenta recién cuando la aprueban.' } ),
+					// Lo pedido para hoy ya cuenta para el botón: si pidió su salida a comer, le toca volver.
+					datos.fecha === yo.fecha && ! datos.igual ? el( 'p', { texto: 'Mientras tanto, tus siguientes marcas de hoy ya la toman en cuenta.' } ) : null,
 					el( 'p', { class: 'ayuda', texto: 'Verás la respuesta en Mis horas, al tocar el día.' } ),
 				] ),
 				el( 'div', { class: 'pie-fila' }, [ boton( 'principal', 'Listo', alTerminar ) ] )

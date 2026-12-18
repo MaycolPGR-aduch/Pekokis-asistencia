@@ -18,6 +18,8 @@ use Pekokis\Asistencia\Nucleo\TotalesDia;
 use Pekokis\Asistencia\Nucleo\ValidadorMarca;
 use Pekokis\Asistencia\Nucleo\VistaDia;
 use Pekokis\Asistencia\Nucleo\CalculoJornada;
+use Pekokis\Asistencia\Nucleo\DiaConPedidos;
+use Pekokis\Asistencia\Nucleo\RevisionPedido;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -299,7 +301,8 @@ final class Api {
 			$ahora     = new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) );
 			// Si la jornada de ayer sigue abierta (pasó la medianoche), la marca va a ese día.
 			$dia       = Jornadas::diaActual( $trabajadorId, $ahora );
-			$delDia    = Marcas::delDia( $trabajadorId, $dia );
+			// Con lo pedido hoy por "olvidé marcar": si pidió su salida a comer, ahora le toca volver.
+			$delDia    = DiaConPedidos::de( Marcas::delDia( $trabajadorId, $dia ), Correcciones::pedidasDelDia( $trabajadorId, $dia ), $ahora )['marcas'];
 			$contexto  = Presencia::contexto();
 			$validador = new ValidadorMarca( Ajustes::modoPresencia(), (int) Ajustes::todos()['antirrebote_seg'] );
 			$resultado = $validador->decidir( $delDia, new SolicitudMarca( $accion->tipo(), $motivo ), $contexto, $ahora );
@@ -405,7 +408,10 @@ final class Api {
 		$trabajador = Trabajadores::buscar( $trabajadorId );
 		$ahoraUtc   = new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) );
 		$dia        = $diaJornada ?? Jornadas::diaActual( $trabajadorId, $ahoraUtc );
-		$marcas     = MaquinaEstados::ordenar( Marcas::delDia( $trabajadorId, $dia ) );
+		// Lo pedido hoy por "olvidé marcar" ya cuenta para el botón (DiaConPedidos).
+		$conPedidos = DiaConPedidos::de( Marcas::delDia( $trabajadorId, $dia ), Correcciones::pedidasDelDia( $trabajadorId, $dia ), $ahoraUtc );
+		$marcas     = $conPedidos['marcas'];
+		$pedidas    = $conPedidos['pedidas'];
 		$estado     = MaquinaEstados::estadoActual( $marcas );
 		$ultima     = $marcas ? $marcas[ count( $marcas ) - 1 ] : null;
 
@@ -425,7 +431,7 @@ final class Api {
 
 		$zona    = Ajustes::zona();
 		$horario = $trabajador ? Horarios::deTrabajador( $trabajador, $dia ) : \Pekokis\Asistencia\Nucleo\HorarioDelDia::libre();
-		$vista   = VistaDia::de( $marcas, $horario, $dia, $zona, new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) ) );
+		$vista   = VistaDia::de( $marcas, $horario, $dia, $zona, new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) ), $pedidas );
 
 		if ( $vista['terminado'] ) {
 			$calculo        = CalculoJornada::calcular( $marcas, $horario, $dia, $zona, Ajustes::reglasPago() );
@@ -472,10 +478,16 @@ final class Api {
 			'olvido_dias' => self::diasOlvido( $trabajadorId, $dia, $ahoraUtc ),
 			'hoy'      => array_map(
 				static fn( $m ): array => array(
-					'hora'  => Marcas::horaLocal( $m->marcadoUtc ),
-					'texto' => $m->motivo ? 'Salida · ' . $m->motivo->nombre : 'Entrada',
+					'hora'   => Marcas::horaLocal( $m->marcadoUtc ),
+					'texto'  => $m->motivo ? 'Salida · ' . $m->motivo->nombre : 'Entrada',
+					'pedida' => DiaConPedidos::esPedida( $m, $pedidas ),
 				),
 				$marcas
+			),
+			// "Salida · Refrigerio a las 13:00": lo pedido que ya cuenta para el botón.
+			'pedidas_hoy' => array_map(
+				static fn( $m ): string => RevisionPedido::etiqueta( $m ) . ' a las ' . Marcas::horaLocal( $m->marcadoUtc ),
+				MaquinaEstados::ordenar( $pedidas )
 			),
 		);
 	}

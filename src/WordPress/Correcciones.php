@@ -416,14 +416,15 @@ final class Correcciones {
 	/**
 	 * Marcas que el trabajador pidió para ese día laboral y esperan respuesta.
 	 *
+	 * @param int $sin Una solicitud que no se cuenta (la que se está revisando).
 	 * @return Marca[]
 	 */
-	public static function pedidasDelDia( int $trabajadorId, string $dia ): array {
+	public static function pedidasDelDia( int $trabajadorId, string $dia, int $sin = 0 ): array {
 		global $wpdb;
 
 		$desde = ( new DateTimeImmutable( $dia . ' 00:00', Ajustes::zona() ) )->modify( '-1 day' )->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
 		$hasta = ( new DateTimeImmutable( $dia . ' 00:00', Ajustes::zona() ) )->modify( '+2 days' )->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
-		$filas = $wpdb->get_results( $wpdb->prepare( 'SELECT tipo, motivo_clave, marcado_utc FROM ' . Tablas::nombre( 'correcciones' ) . ' WHERE trabajador_id = %d AND estado = %s AND accion = %s AND marcado_utc >= %s AND marcado_utc < %s', $trabajadorId, self::PENDIENTE, self::AGREGAR, $desde, $hasta ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$filas = $wpdb->get_results( $wpdb->prepare( 'SELECT tipo, motivo_clave, marcado_utc FROM ' . Tablas::nombre( 'correcciones' ) . ' WHERE trabajador_id = %d AND estado = %s AND accion = %s AND marcado_utc >= %s AND marcado_utc < %s AND id <> %d', $trabajadorId, self::PENDIENTE, self::AGREGAR, $desde, $hasta, $sin ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		$salida = array();
 
 		foreach ( $filas as $f ) {
@@ -447,10 +448,33 @@ final class Correcciones {
 		return self::AGREGAR === ( $c['accion'] ?? '' ) && null !== TipoMarca::tryFrom( (string) ( $c['tipo'] ?? '' ) ) ? self::problemaAlAgregar( $c ) : null;
 	}
 
+	/**
+	 * Para gerencia: después de pedir esta marca, ¿la persona marcó en el taller contando
+	 * con ella? (Pidió su salida a comer y luego marcó "Volver de comer".) Si se rechaza,
+	 * su día deja de cuadrar y hay que corregirlo.
+	 *
+	 * @param array<string, mixed> $c Fila de pendientes().
+	 */
+	public static function sostieneSuDia( array $c ): bool {
+		if ( self::AGREGAR !== ( $c['accion'] ?? '' ) || null === TipoMarca::tryFrom( (string) ( $c['tipo'] ?? '' ) ) ) {
+			return false;
+		}
+
+		$trabajador = (int) $c['trabajador_id'];
+		$dia        = Ajustes::diaLaboral()->de( new DateTimeImmutable( $c['marcado_utc'], new DateTimeZone( 'UTC' ) ) );
+		$marcas     = Marcas::delDia( $trabajador, $dia );
+		$otras      = self::pedidasDelDia( $trabajador, $dia, (int) ( $c['id'] ?? 0 ) );
+		$esta       = new Marca( TipoMarca::from( $c['tipo'] ), new DateTimeImmutable( $c['marcado_utc'], new DateTimeZone( 'UTC' ) ), Motivos::porClave( $c['motivo_clave'] ) );
+
+		return null !== MaquinaEstados::problemaEnSecuencia( array_merge( $marcas, $otras ) )
+			&& null === MaquinaEstados::problemaEnSecuencia( array_merge( $marcas, $otras, array( $esta ) ) );
+	}
+
 	/** @param array<string, mixed> $c Corrección de tipo "agregar". */
 	private static function problemaAlAgregar( array $c ): ?string {
 		$momento = new DateTimeImmutable( $c['marcado_utc'], new DateTimeZone( 'UTC' ) );
-		$marcas  = Marcas::delDia( (int) $c['trabajador_id'], Ajustes::diaLaboral()->de( $momento ) );
+		$dia     = Ajustes::diaLaboral()->de( $momento );
+		$marcas  = Marcas::delDia( (int) $c['trabajador_id'], $dia );
 
 		foreach ( $marcas as $m ) {
 			if ( $m->marcadoUtc == $momento ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- compara instantes.
@@ -459,8 +483,19 @@ final class Correcciones {
 		}
 
 		$marcas[] = new Marca( TipoMarca::from( $c['tipo'] ), $momento, Motivos::porClave( $c['motivo_clave'] ) );
+		$problema = MaquinaEstados::problemaEnSecuencia( $marcas, Ajustes::zona() );
 
-		return MaquinaEstados::problemaEnSecuencia( $marcas, Ajustes::zona() );
+		// Si después marcó en el taller contando con varios pedidos de ese día (olvidó su
+		// entrada y su salida a comer), cada uno se aprueba si con todos el día cuadra.
+		if ( null !== $problema ) {
+			$otras = self::pedidasDelDia( (int) $c['trabajador_id'], $dia, (int) ( $c['id'] ?? 0 ) );
+
+			if ( $otras && null === MaquinaEstados::problemaEnSecuencia( array_merge( $marcas, $otras ), Ajustes::zona() ) ) {
+				return null;
+			}
+		}
+
+		return $problema;
 	}
 
 	/** @param array<string, mixed> $c */

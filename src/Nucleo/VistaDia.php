@@ -33,14 +33,15 @@ final class VistaDia {
 
 	/**
 	 * @param Marca[] $marcasDelDia
+	 * @param Marca[] $pedidas Las de $marcasDelDia que son pedidos a gerencia aún sin respuesta (DiaConPedidos).
 	 * @return array{
-	 *   estado: string, pasos: array<int, array{clave: string, nombre: string, hora: ?string, estado: string}>,
+	 *   estado: string, pasos: array<int, array{clave: string, nombre: string, hora: ?string, estado: string, pedida: bool}>,
 	 *   siguiente: ?array{accion: string, etiqueta: string}, otras: array<int, array{accion: string, etiqueta: string}>,
 	 *   trabajado: int, esperados: int, faltan: int, terminado: bool,
 	 *   comida: ?array{desde: string, minutos: int}, fuera: ?array{desde: string, minutos: int, motivo: string}
 	 * }
 	 */
-	public static function de( array $marcasDelDia, HorarioDelDia $horario, string $dia, DateTimeZone $zona, DateTimeImmutable $ahora ): array {
+	public static function de( array $marcasDelDia, HorarioDelDia $horario, string $dia, DateTimeZone $zona, DateTimeImmutable $ahora, array $pedidas = array() ): array {
 		$marcas = MaquinaEstados::ordenar( $marcasDelDia );
 		$estado = MaquinaEstados::estadoActual( $marcas );
 		$ultima = $marcas ? $marcas[ count( $marcas ) - 1 ] : null;
@@ -48,14 +49,17 @@ final class VistaDia {
 
 		// Los cuatro pasos.
 		$horas    = array_fill_keys( array_keys( self::PASOS ), null );
+		$pedido   = array_fill_keys( array_keys( self::PASOS ), false );
 		$enComida = false;
 
 		foreach ( $marcas as $m ) {
 			if ( TipoMarca::ENTRADA === $m->tipo ) {
 				if ( null === $horas['entrada'] ) {
-					$horas['entrada'] = $hora( $m );
+					$horas['entrada']  = $hora( $m );
+					$pedido['entrada'] = DiaConPedidos::esPedida( $m, $pedidas );
 				} elseif ( $enComida && null === $horas['fin_comida'] ) {
-					$horas['fin_comida'] = $hora( $m );
+					$horas['fin_comida']  = $hora( $m );
+					$pedido['fin_comida'] = DiaConPedidos::esPedida( $m, $pedidas );
 				}
 
 				$enComida = false;
@@ -65,10 +69,12 @@ final class VistaDia {
 			$categoria = $m->motivo?->categoria;
 
 			if ( CategoriaMotivo::REFRIGERIO === $categoria && null === $horas['inicio_comida'] ) {
-				$horas['inicio_comida'] = $hora( $m );
-				$enComida               = true;
+				$horas['inicio_comida']  = $hora( $m );
+				$pedido['inicio_comida'] = DiaConPedidos::esPedida( $m, $pedidas );
+				$enComida                = true;
 			} elseif ( CategoriaMotivo::FIN_JORNADA === $categoria ) {
-				$horas['salida'] = $hora( $m );
+				$horas['salida']  = $hora( $m );
+				$pedido['salida'] = DiaConPedidos::esPedida( $m, $pedidas );
 			}
 		}
 
@@ -125,6 +131,8 @@ final class VistaDia {
 				'nombre' => $nombre,
 				'hora'   => $horas[ $clave ],
 				'estado' => null !== $horas[ $clave ] ? 'hecho' : ( $clave === $pasoSiguiente ? 'sig' : ( $terminado ? 'omitido' : 'pend' ) ),
+				// Pedida a gerencia y aún sin respuesta: la app la muestra como "pedida".
+				'pedida' => null !== $horas[ $clave ] && $pedido[ $clave ],
 			);
 		}
 

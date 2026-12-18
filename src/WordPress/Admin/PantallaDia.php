@@ -224,6 +224,8 @@ final class PantallaDia {
 							<?php if ( null !== $choca ) : ?>
 								<br><span class="pk-txt-error">No cuadra con su día: <?php echo esc_html( $choca ); ?></span>
 								<a href="<?php echo esc_url( self::url( (int) $c['trabajador_id'], Ajustes::diaLaboral()->de( $momento ) ) ); ?>">Abrir su día</a>
+							<?php elseif ( Correcciones::sostieneSuDia( $c ) ) : ?>
+								<br><span class="pk-txt-aviso">Después marcó en el taller contando con este pedido. Si lo rechazas, corrige su día.</span>
 							<?php endif; ?>
 						</td>
 						<td><?php echo esc_html( $c['justificacion'] ); ?></td>
